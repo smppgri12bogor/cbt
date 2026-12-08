@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PHELAS CBT Online — gas2 CBT v1.0 (Full-Stack App)</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;family=Source+Code+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Noto+Sans+Arabic:wght@400;600;700&amp;family=Amiri:wght@400;700&amp;family=Scheherazade+New:wght@400;700&amp;family=Source+Code+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet" />
   <script>
     tailwind.config = {
@@ -176,12 +176,6 @@
 
       <!-- Right Controls: Quick Role Switcher, Dark Mode, Active User, Logout -->
       <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <div class="hidden md:flex items-center gap-1 p-1 rounded-full bg-brand-surfaceLow border border-brand-border/60 text-xs">
-          <button type="button" id="rolePill-admin" onclick="switchDemoRole('admin')" class="px-3 py-1 rounded-full font-semibold transition">Super Admin (14)</button>
-          <button type="button" id="rolePill-guru" onclick="switchDemoRole('guru')" class="px-3 py-1 rounded-full font-semibold transition">Guru (9)</button>
-          <button type="button" id="rolePill-siswa" onclick="switchDemoRole('siswa')" class="px-3 py-1 rounded-full font-semibold transition">Siswa (5)</button>
-        </div>
-
         <button type="button" onclick="toggleDarkMode()" aria-label="Mode Terang / Gelap" class="min-h-[40px] min-w-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center hover:bg-brand-surfaceHigh transition">
           <span id="darkModeIcon" class="material-symbols-outlined text-[20px]">dark_mode</span>
         </button>
@@ -209,11 +203,6 @@
       <span class="font-headline text-lg">Navigasi PHELAS</span>
       <button type="button" onclick="toggleMobileSidebar(false)" class="p-2 rounded-btn bg-brand-surfaceLow"><span class="material-symbols-outlined text-[20px]">close</span></button>
     </div>
-    <div class="flex md:hidden gap-1 p-1 rounded-full bg-brand-surfaceLow border border-brand-border/60 text-xs mb-3">
-      <button type="button" onclick="switchDemoRole('admin'); toggleMobileSidebar(false);" class="flex-1 py-1.5 rounded-full font-semibold bg-brand-surfaceCard">Admin</button>
-      <button type="button" onclick="switchDemoRole('guru'); toggleMobileSidebar(false);" class="flex-1 py-1.5 rounded-full font-semibold">Guru</button>
-      <button type="button" onclick="switchDemoRole('siswa'); toggleMobileSidebar(false);" class="flex-1 py-1.5 rounded-full font-semibold">Siswa</button>
-    </div>
     <div id="mobileNavContainer" class="flex flex-col gap-3"></div>
   </aside>
 
@@ -223,17 +212,7 @@
     <!-- Desktop Sidebar -->
     <aside id="desktopSidebar" class="hidden lg:flex lg:w-72 shrink-0 flex-col justify-between p-4 border-r border-brand-border/60 bg-brand-surfaceLow/80 min-h-[calc(100vh-65px)] transition-all no-print">
       <div id="desktopNavContainer" class="flex flex-col gap-3.5"></div>
-
-      <div class="mt-6 pt-4 border-t border-brand-border/60 flex flex-col gap-2">
-        <div class="p-3 rounded-panel bg-brand-surfaceCard border border-brand-border/70 text-xs">
-          <div class="flex items-center justify-between mb-1">
-            <span class="font-semibold text-brand-muted">Arsitektur GAS Turbo</span>
-            <span class="px-2 py-0.5 rounded-full bg-success-container text-success-onContainer font-mono text-[10px] font-bold">500+ SIAP</span>
-          </div>
-          <p class="text-[11px] text-brand-muted leading-relaxed">15 Tab Sheets + CacheService + Jitter 5–10 mnt + Batch setValues().</p>
-        </div>
-      </div>
-    </aside>
+</aside>
 
     <!-- Main Content Viewport -->
     <main id="appMain" class="flex-1 min-w-0 p-4 sm:p-6 pb-24 lg:pb-10">
@@ -301,19 +280,19 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div class="lg:col-span-7 rounded-card bg-brand-primary text-brand-onPrimary p-6 flex items-center justify-between gap-4 shadow-sm">
             <div class="flex flex-col gap-1.5">
-              <span class="px-3 py-0.5 rounded-full bg-white/15 text-[11px] font-mono w-fit">Dashboard Utama · Super Admin</span>
+              <div class="flex items-center gap-2"><span class="px-3 py-0.5 rounded-full bg-white/15 text-[11px] font-mono w-fit">Dashboard Utama · Super Admin</span><button type="button" onclick="loadAdminDashboard()" class="px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">Muat Ulang</button></div>
               <h2 class="font-headline text-xl sm:text-2xl">Halo, Super Admin! Semangat mengelola asesmen ya</h2>
-              <p class="text-sm opacity-90">Kuota Google Apps Script aman (14% terpakai) · CacheService aktif · 487 dari 500 peserta online.</p>
+              <p class="text-sm opacity-90" id="dashDataNote">Ringkasan dihitung langsung dari data Spreadsheet yang terhubung.</p>
             </div>
             <div class="w-16 h-16 rounded-card bg-white/15 flex items-center justify-center text-3xl shrink-0 hidden sm:flex mascot-el">🦉</div>
           </div>
 
           <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 flex flex-col justify-between shadow-sm">
-              <span class="text-xs font-semibold uppercase text-brand-muted">Status Sistem &amp; Kuota GAS</span>
+              <span class="text-xs font-semibold uppercase text-brand-muted">Status Sistem &amp; Koneksi Spreadsheet</span>
               <div class="mt-2">
-                <p class="font-headline text-lg text-success">Optimal · 14% Kuota</p>
-                <p class="font-mono text-xs text-brand-muted mt-0.5">Batch 3–5 mnt · Jitter 5–10 mnt</p>
+                <p class="font-headline text-lg text-success" id="dashSystemStatus">Menunggu koneksi</p>
+                <p class="font-mono text-xs text-brand-muted mt-0.5">Status koneksi Spreadsheet</p>
               </div>
             </div>
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 flex flex-col justify-between shadow-sm">
@@ -322,8 +301,8 @@
                 <span class="px-2 py-0.5 rounded-full bg-success-container text-success-onContainer text-[11px] font-semibold">LIVE</span>
               </div>
               <div class="mt-2">
-                <p class="font-headline text-2xl tabular-nums">487 <span class="text-sm font-body text-brand-muted">/ 500</span></p>
-                <p class="text-xs text-brand-muted">10 ruang ujian terpantau</p>
+                <p class="font-headline text-2xl tabular-nums" id="dashOnlineCount">—</p>
+                <p class="text-xs text-brand-muted" id="dashOnlineMeta">Respons siswa aktual</p>
               </div>
             </div>
           </div>
@@ -331,135 +310,17 @@
 
         <!-- 6 KPI Summary Cards -->
         <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3.5 tabular-nums">
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Total Siswa</span><p class="font-headline text-2xl text-brand-primary mt-1">500</p><span class="text-[11px] text-brand-muted">15 Rombel</span></div>
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Jadwal Aktif</span><p class="font-headline text-2xl text-info mt-1" id="kpiScheduleCount">4</p><span class="text-[11px] text-brand-muted">3 Sesi Ujian</span></div>
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Mata Pelajaran</span><p class="font-headline text-2xl text-brand-secondary mt-1" id="kpiSubjectCount">11</p><span class="text-[11px] text-brand-muted">AKM &amp; Mapel</span></div>
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Ruang Ujian</span><p class="font-headline text-2xl text-success mt-1" id="kpiRoomCount">10</p><span class="text-[11px] text-brand-muted">Kapasitas 50/ruang</span></div>
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Bank Soal</span><p class="font-headline text-2xl text-warning mt-1" id="kpiQuestionCount">6</p><span class="text-[11px] text-brand-muted">6 Bentuk AKM</span></div>
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Kehadiran</span><p class="font-headline text-2xl text-success mt-1">97,4%</p><span class="text-[11px] text-brand-muted">13 belum masuk</span></div>
+          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Total Siswa</span><p id="kpiStudentCount" class="font-headline text-2xl text-brand-primary mt-1">—</p><span id="kpiClassCount" class="text-[11px] text-brand-muted">Rombel terdata</span></div>
+          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Jadwal Aktif</span><p class="font-headline text-2xl text-info mt-1" id="kpiScheduleCount">—</p><span class="text-[11px] text-brand-muted" id="kpiScheduleMeta">Jadwal berlangsung</span></div>
+          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Mata Pelajaran</span><p class="font-headline text-2xl text-brand-secondary mt-1" id="kpiSubjectCount">—</p><span class="text-[11px] text-brand-muted">Dari Data Master</span></div>
+          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Ruang Ujian</span><p class="font-headline text-2xl text-success mt-1" id="kpiRoomCount">—</p><span class="text-[11px] text-brand-muted">Dari Data Master</span></div>
+          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Bank Soal</span><p class="font-headline text-2xl text-warning mt-1" id="kpiQuestionCount">—</p><span class="text-[11px] text-brand-muted">Butir Bank Soal</span></div>
+          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Kehadiran</span><p id="kpiAttendance" class="font-headline text-2xl text-success mt-1">—</p><span id="kpiAttendanceMeta" class="text-[11px] text-brand-muted">Berdasarkan respons ujian</span></div>
         </div>
 
-        <!-- Data Terisi vs Keadaan Kosong Toggle -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h3 class="font-headline text-xl">Analitik Jawaban, Nilai Mapel &amp; Tingkat Kesukaran</h3>
-            <p class="text-xs text-brand-muted">Uji tampilan grafik saat terisi maupun saat kosong ("Belum ada data").</p>
-          </div>
-          <div class="inline-flex rounded-full bg-brand-surfaceHigh p-1 border border-brand-border/60">
-            <button type="button" id="dashModeDataBtn" onclick="toggleDashboardEmptyMode(false)" class="px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">Data Terisi</button>
-            <button type="button" id="dashModeEmptyBtn" onclick="toggleDashboardEmptyMode(true)" class="px-4 py-1.5 rounded-full text-brand-muted text-xs font-semibold">Keadaan Kosong</button>
-          </div>
-        </div>
-
-        <!-- 3 Charts -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4">
-            <h4 class="font-semibold text-base">Kualitas Jawaban Siswa</h4>
-            <div class="dash-data-view flex flex-col gap-3 text-xs tabular-nums">
-              <div>
-                <div class="flex justify-between mb-1"><span>Matematika</span><span class="font-semibold">68% Benar · 18% Sebagian · 14% Salah</span></div>
-                <div class="h-3 rounded-full bg-brand-surfaceHigh overflow-hidden flex"><div class="bg-success h-full" style="width:68%"></div><div class="bg-warning h-full" style="width:18%"></div><div class="bg-danger h-full" style="width:14%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>Bahasa Indonesia</span><span class="font-semibold">76% Benar · 14% Sebagian · 10% Salah</span></div>
-                <div class="h-3 rounded-full bg-brand-surfaceHigh overflow-hidden flex"><div class="bg-success h-full" style="width:76%"></div><div class="bg-warning h-full" style="width:14%"></div><div class="bg-danger h-full" style="width:10%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>Bahasa Arab (RTL)</span><span class="font-semibold">71% Benar · 17% Sebagian · 12% Salah</span></div>
-                <div class="h-3 rounded-full bg-brand-surfaceHigh overflow-hidden flex"><div class="bg-success h-full" style="width:71%"></div><div class="bg-warning h-full" style="width:17%"></div><div class="bg-danger h-full" style="width:12%"></div></div>
-              </div>
-            </div>
-            <div class="dash-empty-view hidden py-8 rounded-panel bg-brand-surfaceLow text-center text-xs text-brand-muted">Belum ada data kualitas jawaban.</div>
-          </div>
-
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4">
-            <h4 class="font-semibold text-base">Nilai per Mapel</h4>
-            <div class="dash-data-view grid grid-cols-5 items-end gap-3 h-36 pt-3 tabular-nums">
-              <div class="flex flex-col items-center gap-1 h-full justify-end"><span class="text-xs font-semibold">78.4</span><div class="w-full rounded-t-btn bg-brand-primary" style="height:78%"></div><span class="text-[11px] font-mono">MTK</span></div>
-              <div class="flex flex-col items-center gap-1 h-full justify-end"><span class="text-xs font-semibold">84.2</span><div class="w-full rounded-t-btn bg-brand-primaryHover" style="height:84%"></div><span class="text-[11px] font-mono">IND</span></div>
-              <div class="flex flex-col items-center gap-1 h-full justify-end"><span class="text-xs font-semibold">76.0</span><div class="w-full rounded-t-btn bg-brand-secondary" style="height:76%"></div><span class="text-[11px] font-mono">IPA</span></div>
-              <div class="flex flex-col items-center gap-1 h-full justify-end"><span class="text-xs font-semibold">81.5</span><div class="w-full rounded-t-btn bg-info" style="height:81%"></div><span class="text-[11px] font-mono">ING</span></div>
-              <div class="flex flex-col items-center gap-1 h-full justify-end"><span class="text-xs font-semibold">79.8</span><div class="w-full rounded-t-btn bg-success" style="height:80%"></div><span class="text-[11px] font-mono">ARB</span></div>
-            </div>
-            <div class="dash-empty-view hidden py-8 rounded-panel bg-brand-surfaceLow text-center text-xs text-brand-muted">Belum ada data rekap nilai mapel.</div>
-          </div>
-
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4">
-            <h4 class="font-semibold text-base">Analisis Tingkat Kesukaran</h4>
-            <div class="dash-data-view flex flex-col gap-2 text-xs tabular-nums">
-              <div class="flex justify-between p-3 rounded-btn bg-success-container text-success-onContainer font-semibold"><span>Mudah (p &gt; 0.70)</span><span>48 Butir</span></div>
-              <div class="flex justify-between p-3 rounded-btn bg-warning-container text-warning-onContainer font-semibold"><span>Sedang (0.30 – 0.70)</span><span>82 Butir</span></div>
-              <div class="flex justify-between p-3 rounded-btn bg-danger-container text-danger-onContainer font-semibold"><span>Sukar (p &lt; 0.30)</span><span>30 Butir</span></div>
-            </div>
-            <div class="dash-empty-view hidden py-8 rounded-panel bg-brand-surfaceLow text-center text-xs text-brand-muted">Belum ada data tingkat kesukaran butir.</div>
-          </div>
-        </div>
-
-        <!-- Expandable Panels: Data Ruang, Jumlah Siswa L/P, Jadwal Asesmen per Kelas -->
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <details open class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
-            <summary class="px-5 py-4 bg-success-container text-success-onContainer cursor-pointer flex items-center justify-between font-semibold text-sm list-none">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">meeting_room</span>Data Ruang Ujian (Klik Buka/Tutup)</span>
-              <span class="font-mono text-xs tabular-nums">487/500</span>
-            </summary>
-            <div class="p-4 flex flex-col gap-2 text-xs tabular-nums">
-              <div class="flex justify-between py-1.5 border-b border-brand-border/40"><span>Ruang 01 · Lab Komputer 1</span><span class="font-semibold text-success">50/50 Hadir</span></div>
-              <div class="flex justify-between py-1.5 border-b border-brand-border/40"><span>Ruang 02 · Lab Komputer 2</span><span class="font-semibold text-success">49/50 Hadir</span></div>
-              <div class="flex justify-between py-1.5 border-b border-brand-border/40"><span>Ruang 03 · Rombel 8A</span><span class="font-semibold text-warning">46/50 Hadir</span></div>
-              <div class="flex justify-between py-1.5"><span>Ruang 04–10 · Reguler</span><span class="font-semibold">342/350 Hadir</span></div>
-            </div>
-          </details>
-
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
-            <div class="flex items-center justify-between">
-              <h4 class="font-semibold text-base">Jumlah Siswa per Kelas (L / P)</h4>
-              <span class="text-xs font-mono text-brand-muted">Total 500</span>
-            </div>
-            <div class="flex flex-col gap-2.5 text-xs tabular-nums">
-              <div>
-                <div class="flex justify-between mb-1"><span>Kelas 7 (5 Rombel)</span><span class="font-semibold">82 L · 88 P (170)</span></div>
-                <div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden flex"><div class="bg-info h-full" style="width:48%"></div><div class="bg-brand-primary h-full" style="width:52%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>Kelas 8 (5 Rombel)</span><span class="font-semibold">79 L · 86 P (165)</span></div>
-                <div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden flex"><div class="bg-info h-full" style="width:48%"></div><div class="bg-brand-primary h-full" style="width:52%"></div></div>
-              </div>
-              <div>
-                <div class="flex justify-between mb-1"><span>Kelas 9 (5 Rombel)</span><span class="font-semibold">80 L · 85 P (165)</span></div>
-                <div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden flex"><div class="bg-info h-full" style="width:48%"></div><div class="bg-brand-primary h-full" style="width:52%"></div></div>
-              </div>
-            </div>
-          </div>
-
-          <details open class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
-            <summary class="px-5 py-4 bg-brand-secondarySoft text-brand-onSecondarySoft cursor-pointer flex items-center justify-between font-semibold text-sm list-none">
-              <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[20px]">event_note</span>Jadwal Asesmen per Kelas</span>
-              <span class="font-mono text-xs">Sesi 1–3</span>
-            </summary>
-            <div class="p-4 flex flex-col gap-2 text-xs">
-              <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center"><div><p class="font-semibold">Matematika · Kelas 7 &amp; 8</p><p class="text-brand-muted">07.30–09.30 WIB</p></div><span class="px-2 py-0.5 rounded-full bg-warning-container text-warning-onContainer font-semibold">Berlangsung</span></div>
-              <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center"><div><p class="font-semibold">Bahasa Indonesia · Kelas 7–9</p><p class="text-brand-muted">10.00–11.30 WIB</p></div><span class="px-2 py-0.5 rounded-full bg-info-container text-info-onContainer font-semibold">Terjadwal</span></div>
-            </div>
-          </details>
-        </div>
-
-        <!-- Grade Readiness Progress Panels (Kelas 7, 8, 9) -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 tabular-nums">
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm">
-            <div class="flex justify-between items-center mb-2"><h4 class="font-headline text-base">Kesiapan Kelas 7</h4><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-onContainer text-xs font-semibold">95%</span></div>
-            <div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden mb-2"><div class="h-full bg-success" style="width:95%"></div></div>
-            <p class="text-xs text-brand-muted">Soal terverifikasi: 190/200 butir · Plotting ruang 100%.</p>
-          </div>
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm">
-            <div class="flex justify-between items-center mb-2"><h4 class="font-headline text-base">Kesiapan Kelas 8</h4><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-onContainer text-xs font-semibold">100%</span></div>
-            <div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden mb-2"><div class="h-full bg-success" style="width:100%"></div></div>
-            <p class="text-xs text-brand-muted">Soal terverifikasi: 200/200 butir · Siap penuh.</p>
-          </div>
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm">
-            <div class="flex justify-between items-center mb-2"><h4 class="font-headline text-base">Kesiapan Kelas 9</h4><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-warning-onContainer text-xs font-semibold">88%</span></div>
-            <div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden mb-2"><div class="h-full bg-warning" style="width:88%"></div></div>
-            <p class="text-xs text-brand-muted">Soal terverifikasi: 176/200 butir · Menunggu tinjauan draf AI.</p>
-          </div>
+        <div id="dashboardRealPanels" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5"><h3 class="font-semibold">Ringkasan per Mata Pelajaran</h3><div id="dashSubjectSummary" class="mt-3 text-xs text-brand-muted">Memuat data...</div></div>
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5"><h3 class="font-semibold">Jadwal Asesmen</h3><div id="dashScheduleSummary" class="mt-3 text-xs text-brand-muted">Memuat data...</div></div>
         </div>
       </section>
 
@@ -472,84 +333,6 @@
             <h2 class="font-headline text-xl sm:text-2xl">Manajemen Akun &amp; Hak Akses</h2>
             <p class="text-xs text-brand-muted">Kelola akun Super Admin, Guru (kode ≥ 10 karakter), dan Siswa (8 karakter) bebas huruf/angka mirip (0/O, 1/I/L).</p>
           </div>
-          <button type="button" onclick="exportAccountsCsv()" class="min-h-[42px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">download</span>Ekspor Excel / CSV
-          </button>
-        </div>
-
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <div class="xl:col-span-8 rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2.5">
-              <input id="accSearch" type="search" oninput="renderAccountsTable()" placeholder="Cari nama, kode, atau email..." class="flex-1 min-w-[200px] min-h-[40px] px-3.5 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm" />
-              <select id="accRoleFilter" onchange="renderAccountsTable()" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs">
-                <option value="">Semua Peran</option>
-                <option value="SUPER_ADMIN">Super Admin</option>
-                <option value="GURU">Guru / Pembuat Soal</option>
-                <option value="SISWA">Siswa</option>
-              </select>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead class="bg-brand-surfaceLow border-b border-brand-border/60 text-xs uppercase text-brand-muted">
-                  <tr>
-                    <th class="px-4 py-3 cursor-pointer" onclick="sortAccounts('name')">Nama Lengkap ↕</th>
-                    <th class="px-4 py-3 cursor-pointer" onclick="sortAccounts('role')">Peran ↕</th>
-                    <th class="px-4 py-3">Kode Unik</th>
-                    <th class="px-4 py-3">Status</th>
-                    <th class="px-4 py-3 text-right">Aksi</th>
-                  </tr>
-                </thead>
-                <tbody id="accountsTableBody" class="divide-y divide-brand-border/40"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="xl:col-span-4 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3.5">
-            <h3 class="font-headline text-lg">Tambah Akun Baru</h3>
-            <form onsubmit="event.preventDefault(); addNewAccount();" class="flex flex-col gap-3 text-xs">
-              <div>
-                <label class="block font-semibold mb-1">Nama Lengkap</label>
-                <input id="newAccName" type="text" required placeholder="Contoh: Ahmad Fauzi, S.Pd" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" />
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">Peran Pengguna</label>
-                <select id="newAccRole" onchange="generatePreviewAccountCode()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm">
-                  <option value="GURU">Guru / Pembuat Soal (12 Karakter)</option>
-                  <option value="SUPER_ADMIN">Super Admin (12 Karakter)</option>
-                  <option value="SISWA">Siswa (8 Karakter)</option>
-                </select>
-              </div>
-              <div>
-                <label class="block font-semibold mb-1">Kode Akses Unik Otomatis</label>
-                <div class="flex gap-2">
-                  <input id="newAccCode" type="text" required class="flex-1 min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 font-mono text-sm font-bold uppercase" />
-                  <button type="button" onclick="generatePreviewAccountCode()" class="px-3 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Acak</button>
-                </div>
-              </div>
-              <button type="submit" class="min-h-[42px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Simpan Akun</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- Matriks Hak Akses -->
-        <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm overflow-x-auto">
-          <h3 class="font-semibold text-base mb-3">Matriks Hak Akses Peran (Ditegakkan di Server GAS)</h3>
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="bg-brand-surfaceLow border-b border-brand-border/60 uppercase text-brand-muted">
-              <tr>
-                <th class="px-4 py-2.5">Fitur / Modul</th>
-                <th class="px-4 py-2.5 text-center">Super Admin</th>
-                <th class="px-4 py-2.5 text-center">Guru / Pembuat Soal</th>
-                <th class="px-4 py-2.5 text-center">Siswa</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-brand-border/40">
-              <tr><td class="px-4 py-2.5 font-medium">Bank Soal, Impor .docx &amp; Koreksi Uraian</td><td class="px-4 py-2.5 text-center text-success font-bold">Penuh</td><td class="px-4 py-2.5 text-center text-success font-bold">Penuh</td><td class="px-4 py-2.5 text-center text-brand-muted">—</td></tr>
-              <tr><td class="px-4 py-2.5 font-medium">Generator Soal AI (Status: Draf)</td><td class="px-4 py-2.5 text-center text-success font-bold">Ya + Setting API</td><td class="px-4 py-2.5 text-center text-info font-bold">Ya (Tanpa Setting API)</td><td class="px-4 py-2.5 text-center text-brand-muted">—</td></tr>
-              <tr><td class="px-4 py-2.5 font-medium">Monitoring Real-Time &amp; Tindakan Pengawas</td><td class="px-4 py-2.5 text-center text-success font-bold">Penuh + Aksi</td><td class="px-4 py-2.5 text-center text-warning font-bold">Hanya Lihat</td><td class="px-4 py-2.5 text-center text-brand-muted">—</td></tr>
-              <tr><td class="px-4 py-2.5 font-medium">Manajemen Akun, Backup, Token &amp; Rilis Nilai</td><td class="px-4 py-2.5 text-center text-success font-bold">Penuh</td><td class="px-4 py-2.5 text-center text-danger font-bold">Ditolak Server</td><td class="px-4 py-2.5 text-center text-danger font-bold">Ditolak Server</td></tr>
-            </tbody>
-          </table>
         </div>
       </section>
 
@@ -570,6 +353,10 @@
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div><label class="block font-semibold mb-1">Nama Sekolah</label><input id="setSchoolName" type="text" value="SMP Phelas Nusantara" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
                 <div><label class="block font-semibold mb-1">Tahun Ajaran &amp; Semester</label><input id="setSchoolYear" type="text" value="2026/2027 · Ganjil" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Kepala Sekolah · Spreadsheet C2</label><input id="setPrincipal" type="text" placeholder="Nama kepala sekolah" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Logo · Spreadsheet D2</label><input id="setLogo" type="text" placeholder="URL atau ID Drive logo" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Kop Surat · Spreadsheet E2</label><input id="setLetterhead" type="text" placeholder="Teks atau URL kop surat" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Tanda Tangan · Spreadsheet F2</label><input id="setSignature" type="text" placeholder="URL atau ID Drive tanda tangan" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
               </div>
             </div>
 
@@ -590,7 +377,7 @@
                   <option>Rata-rata Percobaan</option>
                 </select>
               </div>
-              <button type="button" onclick="showToast('Pengaturan sekolah & keamanan disimpan ke tab Settings.', 'success')" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold w-fit">Simpan Pengaturan</button>
+              <button type="button" onclick="saveSchoolBranding()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold w-fit">Simpan Pengaturan</button>
             </div>
           </div>
 
@@ -661,7 +448,7 @@
               <select id="mClassGrade" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5 text-xs"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select>
               <button type="submit" class="px-3.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tambah</button>
             </form>
-            <div id="masterClassList" class="flex flex-wrap gap-2 text-xs"></div>
+            
           </div>
 
           <!-- Mata Pelajaran & KKM -->
@@ -709,6 +496,10 @@
             <p class="text-xs text-brand-muted">Kelola biodata peserta, kode unik 8 karakter, impor CSV massal, serta pratinjau cetak Kartu Peserta.</p>
           </div>
           <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="downloadStudentTemplate()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">Template</button>
+            <button type="button" onclick="exportStudentsExcel()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Ekspor Excel</button>
+            <button type="button" onclick="refreshStudentsFromSheet()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">Muat Ulang</button>
+            <button type="button" onclick="setGasUrl()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">Hubungkan</button>
             <button type="button" onclick="regenerateAllStudentCodes()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">Buat Kode Otomatis</button>
             <label class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer">
               <span>Impor CSV</span>
@@ -796,9 +587,9 @@
                   <tr>
                     <th class="px-3 py-2.5">Mapel &amp; Paket</th>
                     <th class="px-3 py-2.5">Kelas / Sesi</th>
-                    <th class="px-3 py-2.5">Durasi</th>
+                    <th class="px-3 py-2.5">Tanggal &amp; Waktu</th><th class="px-3 py-2.5">Durasi</th>
                     <th class="px-3 py-2.5">Token Ujian</th>
-                    <th class="px-3 py-2.5">Status</th>
+                    <th class="px-3 py-2.5">Status</th><th class="px-3 py-2.5">Aksi</th>
                   </tr>
                 </thead>
                 <tbody id="schedulesTableBody" class="divide-y divide-brand-border/40"></tbody>
@@ -812,10 +603,14 @@
               <form onsubmit="event.preventDefault(); addNewSchedule();" class="flex flex-col gap-2.5">
                 <input id="newSchedMapel" type="text" required placeholder="Mata Pelajaran (mis. IPA Terpadu)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
                 <div class="grid grid-cols-2 gap-2">
-                  <input id="newSchedClass" type="text" value="Kelas 8" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-                  <input id="newSchedDur" type="number" value="90" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                  <input id="newSchedClass" type="text" value="Kelas 8" placeholder="Kelas" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                  <input id="newSchedDur" type="number" value="90" placeholder="Durasi (menit)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                  <input id="newSchedDate" type="date" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
+                  <input id="newSchedStart" type="time" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
+                  <input id="newSchedEnd" type="time" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
                 </div>
-                <button type="submit" class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Jadwal + Token</button>
+                <input id="editingScheduleId" type="hidden" value="" />
+                <button id="scheduleSubmitBtn" type="submit" class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Jadwal + Token</button>
               </form>
             </div>
 
@@ -960,16 +755,18 @@
             <h2 class="font-headline text-xl sm:text-2xl">Rekap Nilai, Leger, Peringkat &amp; Analisis Butir</h2>
             <p class="text-xs text-brand-muted">Nilai sama = peringkat sama · Ekspor leger kelas · Peringkat 10 besar · Reliabilitas KR-20.</p>
           </div>
-          <button type="button" onclick="exportLegerCsv()" class="min-h-[40px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Ekspor Leger CSV</button>
+          <div class="flex flex-wrap gap-2"><button type="button" onclick="exportLegerCsv()" class="min-h-[40px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Ekspor Leger CSV</button><button type="button" onclick="exportAssessmentWorkbook()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Ekspor Laporan Excel</button></div>
         </div>
 
         <div class="flex flex-wrap gap-2 border-b border-brand-border/60 pb-3">
           <button type="button" id="rekTab-leger" onclick="switchRekapSubTab('leger')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">Leger Nilai per Kelas</button>
           <button type="button" id="rekTab-rank" onclick="switchRekapSubTab('rank')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">Peringkat 10 Besar Angkatan</button>
-          <button type="button" id="rekTab-butir" onclick="switchRekapSubTab('butir')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">Analisis Butir Soal (KR-20)</button>
+          <button type="button" id="rekTab-butir" onclick="switchRekapSubTab('butir')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">Analisis Butir Soal</button>
+          <button type="button" id="rekTab-domain" onclick="switchRekapSubTab('domain')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">Capaian Literasi &amp; Numerasi</button>
         </div>
 
         <div id="rekPanel-leger" class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
+          <div id="legerClassStats" class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4"></div>
           <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2">
             <input id="rekSearch" type="search" oninput="renderRekapModule()" placeholder="Cari nama atau kode siswa..." class="flex-1 min-w-[200px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" />
             <select id="rekClassFilter" onchange="renderRekapModule()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs">
@@ -990,6 +787,9 @@
                   <th class="px-4 py-3">MTK</th>
                   <th class="px-4 py-3">IND</th>
                   <th class="px-4 py-3">ARB</th>
+                  <th class="px-4 py-3">Skor Objektif</th>
+                  <th class="px-4 py-3">Skor Uraian</th>
+                  <th class="px-4 py-3">Nilai Akhir</th>
                   <th class="px-4 py-3">Rata-rata</th>
                   <th class="px-4 py-3">Peringkat</th>
                   <th class="px-4 py-3">Status KKM</th>
@@ -1007,9 +807,9 @@
 
         <div id="rekPanel-butir" class="hidden flex flex-col gap-4">
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
-            <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Reliabilitas Tes (KR-20)</span><p class="font-headline text-2xl text-success mt-1">0.86 (Tinggi)</p></div>
-            <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Daya Pembeda Rata-rata</span><p class="font-headline text-2xl text-brand-primary mt-1">0.48</p></div>
-            <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Efektivitas Pengecoh</span><p class="font-headline text-2xl text-info mt-1">92% Berfungsi</p></div>
+            <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Jumlah Butir Dianalisis</span><p id="itemAnalysisCount" class="font-headline text-2xl text-success mt-1">—</p></div>
+            <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Daya Pembeda Rata-rata</span><p id="itemAnalysisAvgD" class="font-headline text-2xl text-brand-primary mt-1">—</p></div>
+            <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-4"><span class="text-xs text-brand-muted">Efektivitas Pengecoh</span><p id="itemAnalysisDistractors" class="font-headline text-2xl text-info mt-1">—</p></div>
           </div>
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 overflow-x-auto">
             <table class="w-full text-left border-collapse text-xs sm:text-sm tabular-nums">
@@ -1022,13 +822,13 @@
                   <th class="px-4 py-3">Rekomendasi</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-brand-border/40">
-                <tr><td class="px-4 py-3 font-medium">Q-01 · Literasi Ekosistem</td><td class="px-4 py-3">0.68 (Sedang)</td><td class="px-4 py-3">0.54 (Baik)</td><td class="px-4 py-3">Aktif</td><td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-onContainer font-semibold">Dipertahankan</span></td></tr>
-                <tr><td class="px-4 py-3 font-medium">Q-02 · Numerasi Aljabar</td><td class="px-4 py-3">0.52 (Sedang)</td><td class="px-4 py-3">0.46 (Baik)</td><td class="px-4 py-3">Aktif</td><td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-onContainer font-semibold">Dipertahankan</span></td></tr>
-                <tr><td class="px-4 py-3 font-medium">Q-03 · Bahasa Arab RTL</td><td class="px-4 py-3">0.23 (Sukar)</td><td class="px-4 py-3">0.19 (Lemah)</td><td class="px-4 py-3">Opsi C pasif</td><td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full bg-warning-container text-warning-onContainer font-semibold">Direvisi</span></td></tr>
-              </tbody>
+              <tbody id="itemAnalysisBody" class="divide-y divide-brand-border/40"><tr><td colspan="5" class="p-4 text-center text-brand-muted">Analisis akan dihitung dari respons siswa aktual.</td></tr></tbody>
             </table>
           </div>
+        </div>
+        <div id="rekPanel-domain" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-brand-border/60"><h3 class="font-semibold">Diagnostik Capaian Literasi &amp; Numerasi per Siswa</h3><p class="text-xs text-brand-muted">Level: Perlu Intervensi Khusus (&lt;50%), Dasar (50–69%), Cakap (70–84%), Mahir (85–100%).</p></div>
+          <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-brand-surfaceLow text-brand-muted"><tr><th class="p-3">Siswa / Kelas</th><th class="p-3">Literasi</th><th class="p-3">Numerasi</th><th class="p-3">Tindak Lanjut</th></tr></thead><tbody id="domainDiagnosticsBody"><tr><td colspan="4" class="p-4 text-center">Memuat data aktual...</td></tr></tbody></table></div>
         </div>
       </section>
 
@@ -1192,10 +992,21 @@
             <h3 class="font-semibold text-base flex items-center gap-1.5"><span class="material-symbols-outlined text-brand-primary">auto_awesome</span>Generator Soal &amp; Gambar AI</h3>
             <form onsubmit="event.preventDefault(); generateAiDraftItem();" class="flex flex-col gap-2.5">
               <div class="grid grid-cols-2 gap-2">
-                <select id="aiGenMapel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Arab</option></select>
-                <select id="aiGenCat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Numerasi</option><option>Literasi</option></select>
+                <select id="aiGenMapel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Arab</option><option>IPA</option><option>Bahasa Inggris</option></select>
+                <select id="aiGenCat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Campuran</option><option>Literasi</option><option>Numerasi</option></select>
+                <select id="aiGenLevel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="L1">L1</option><option value="L2" selected>L2</option><option value="L3">L3</option></select>
+                <select id="aiGenGrade" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>SD</option><option selected>SMP</option><option>SMA</option></select>
               </div>
-              <input id="aiGenPrompt" type="text" value="Perbandingan senilai & grafik debit air" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <textarea id="aiGenPrompt" rows="3" placeholder="Masukkan topik atau teks stimulus" class="min-h-[70px] rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
+              <div class="grid grid-cols-2 gap-2"><input id="aiTotalQuestions" type="number" min="1" value="10" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" placeholder="Total soal" /><input id="aiLiteracyPct" type="number" min="0" max="100" value="50" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" placeholder="Literasi %" /><input id="aiNumeracyPct" type="number" min="0" max="100" value="50" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" placeholder="Numerasi %" /></div>
+              <div class="rounded-panel bg-brand-surfaceLow p-3"><b>Komposisi bentuk soal (%) — harus tepat 100%</b><div class="grid grid-cols-3 gap-2 mt-2">
+                <label>PG<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="PG" oninput="validateQuestionMix()" type="number" min="0" max="100" value="60" /></label>
+                <label>PGK<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="PGK" oninput="validateQuestionMix()" type="number" min="0" max="100" value="15" /></label>
+                <label>JODOH<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="JODOH" oninput="validateQuestionMix()" type="number" min="0" max="100" value="10" /></label>
+                <label>BS<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="BS" oninput="validateQuestionMix()" type="number" min="0" max="100" value="5" /></label>
+                <label>ISIAN<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="ISIAN" oninput="validateQuestionMix()" type="number" min="0" max="100" value="5" /></label>
+                <label>URAIAN<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="URAIAN" oninput="validateQuestionMix()" type="number" min="0" max="100" value="5" /></label>
+              </div><p id="mixValidation" class="mt-2 text-brand-muted">Total komposisi: 100%</p></div>
               <button type="submit" class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Draf Soal + Ilustrasi SVG (Status: Draf)</button>
             </form>
             <div id="aiApiAdminBox" class="pt-2 border-t border-brand-border/60 flex items-center justify-between">
@@ -1224,13 +1035,15 @@
           <button type="button" id="gTab-bank" onclick="switchGuruBankSubTab('bank')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">1. Bank Soal (6 Bentuk AKM)</button>
           <button type="button" id="gTab-impor" onclick="switchGuruBankSubTab('impor')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">2. Impor Word (.docx) &amp; Ekspor</button>
           <button type="button" id="gTab-paket" onclick="switchGuruBankSubTab('paket')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">3. Paket Soal &amp; Pratinjau HP</button>
+          <button type="button" onclick="navigateTo('kisi-ai')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">Generator AI</button>
+          <button type="button" onclick="navigateTo('rekap','butir')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">Analisis Butir</button>
           <button type="button" id="gTab-koreksi" onclick="switchGuruBankSubTab('koreksi')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">4. Koreksi Uraian</button>
         </div>
 
         <!-- Subtab Bank Soal -->
         <div id="gPanel-bank" class="flex flex-col gap-4">
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
-            <h3 class="font-semibold text-base">Tambah Butir Soal Baru</h3>
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold text-base">Tambah Butir Soal Baru</h3><div class="flex gap-2"><button type="button" onclick="exportQuestionDocx()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Ekspor Word</button><button type="button" onclick="exportQuestionPdf()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Ekspor PDF</button><button type="button" onclick="exportAssessmentWorkbook()" class="px-3 py-1.5 rounded-btn bg-success-container text-xs font-semibold">Laporan Excel</button></div></div>
             <form onsubmit="event.preventDefault(); addBankQuestion();" class="grid grid-cols-1 md:grid-cols-3 gap-3">
               <select id="bqType" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3">
                 <option>Pilihan Ganda</option>
@@ -1248,7 +1061,26 @@
                 <option value="LTR">Teks Latin (LTR)</option>
                 <option value="RTL">Bahasa Arab (RTL)</option>
               </select>
-              <textarea id="bqStem" rows="2" required placeholder="Tulis pertanyaan, stimulus bacaan, atau rumus..." class="md:col-span-3 rounded-btn bg-brand-surfaceLow border border-brand-border p-3 text-sm"></textarea>
+              <div class="md:col-span-3 flex flex-wrap gap-2">
+                <button type="button" onclick="formatQuestionText('bold')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Tebal</button>
+                <button type="button" onclick="formatQuestionText('italic')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Miring</button>
+                <button type="button" onclick="insertQuestionTable()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Sisipkan Tabel</button>
+                <button type="button" onclick="toggleQuestionRTL()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">RTL Arab</button>
+                <button type="button" onclick="insertQuestionEquation()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Rumus LaTeX</button>
+                <label class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold cursor-pointer">Unggah Gambar<input id="bqImage" type="file" accept="image/*" class="hidden" onchange="previewQuestionImage(event)" /></label>
+              </div>
+              <textarea id="bqStem" rows="4" required placeholder="Tulis stimulus/wacana dan pertanyaan. Format teks, tabel, rumus, serta Arab RTL didukung." class="md:col-span-3 rounded-btn bg-brand-surfaceLow border border-brand-border p-3 text-sm"></textarea>
+              <div id="bqImagePreview" class="md:col-span-3"></div>
+              <div class="md:col-span-3 flex items-center gap-2"><button type="button" onclick="cropQuestionImage()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Pangkas gambar (crop tengah)</button><span class="text-[11px] text-brand-muted">Pratinjau crop diterapkan sebelum gambar disimpan.</span></div>
+              <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                <input id="bqOptions" type="text" placeholder="Opsi (pisahkan dengan |), contoh: A. ...|B. ...|C. ...|D. ..." class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="bqKey" type="text" placeholder="Kunci jawaban (contoh A atau A,C)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <textarea id="bqIdeal" rows="2" placeholder="Kunci Jawaban Ideal (wajib untuk uraian)" class="rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
+                <textarea id="bqRubric" rows="2" placeholder="Rubrik penskoran / kata kunci (wajib untuk uraian)" class="rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
+              </div>
+              <div class="md:col-span-3 rounded-panel bg-brand-surfaceLow p-3 text-xs text-brand-muted">
+                <b>Aturan &amp; Tips Penyusunan Soal:</b> PG satu jawaban benar; PG Kompleks lebih dari satu jawaban/pernyataan benar-salah; Menjodohkan dua lajur; Isian singkat satu jawaban pasti; Uraian wajib kunci ideal dan rubrik; Benar/Salah satu pernyataan yang dapat diverifikasi.
+              </div>
               <div class="md:col-span-3 flex justify-end">
                 <button type="submit" class="min-h-[40px] px-5 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Simpan ke Bank Soal</button>
               </div>
@@ -1279,17 +1111,30 @@
           </div>
         </div>
 
-        <!-- Subtab Impor Word (.docx) -->
+        <!-- Subtab Import Massal -->
         <div id="gPanel-impor" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4 text-xs sm:text-sm">
-          <h3 class="font-semibold text-base">Impor Soal dari Word (.docx) / Excel dengan Validasi Otomatis</h3>
-          <p class="text-brand-muted">Sistem memvalidasi struktur nomor, bentuk soal AKM, kunci jawaban, dan teks Arab RTL sebelum dimasukkan ke Bank Soal.</p>
+          <h3 class="font-semibold text-base">Download Template Resmi &amp; Import Massal Word, Excel, PDF</h3>
           <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="runDocxImportValidation()" class="min-h-[42px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Simulasi Unggah &amp; Validasi Template .docx</button>
-            <button type="button" onclick="exportBankQuestionsCsv()" class="min-h-[42px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Ekspor Bank Soal CSV</button>
+            <button type="button" onclick="downloadQuestionTemplate('docx')" class="min-h-[42px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Template Word (.docx)</button>
+            <button type="button" onclick="downloadQuestionTemplate('xlsx')" class="min-h-[42px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Template Excel (.xlsx)</button>
+            <label class="min-h-[42px] px-4 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold cursor-pointer">Upload Word / Excel / PDF<input id="questionImportFile" type="file" accept=".docx,.xlsx,.xls,.pdf" class="hidden" onchange="importQuestionFile(event)" /></label>
+            <button type="button" onclick="exportBankQuestionsCsv()" class="min-h-[42px] px-4 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">Ekspor Bank Soal CSV</button>
           </div>
-          <div id="docxValidationReport" class="hidden p-4 rounded-panel bg-success-container text-success-onContainer text-xs">
-            <strong>Laporan Validasi .docx:</strong> 3 butir valid (Pilihan Ganda, PG Kompleks, Bahasa Arab RTL) · 0 galat format · Berhasil ditambahkan ke Bank Soal!
+          <div class="rounded-panel bg-brand-surfaceLow p-4">
+            <h4 class="font-semibold mb-2">Petunjuk &amp; Aturan Format Import</h4>
+            <p>Setiap soal wajib memiliki tag kategori [LITERASI] atau [NUMERASI]. Gunakan satu tag bentuk di awal soal:</p>
+            <ul class="list-disc pl-5 mt-2 space-y-1">
+              <li>[PG] untuk pilihan ganda; opsi A–D/A–E dan tulis KUNCI: A.</li>
+              <li>[PGK] untuk pilihan ganda kompleks; kunci dapat lebih dari satu, misalnya KUNCI: A,C.</li>
+              <li>[JODOH] untuk menjodohkan; cantumkan pasangan kolom premis dan respon.</li>
+              <li>[ISIAN] untuk jawaban pasti; beberapa jawaban setara dipisahkan tanda titik koma.</li>
+              <li>[URAIAN] wajib memuat KUNCI IDEAL: dan RUBRIK:.</li>
+              <li>[BS] untuk benar/salah; KUNCI: BENAR atau SALAH.</li>
+            </ul>
+            <p class="mt-2">Contoh: [LITERASI] [PG] Kembangkan simpulan dari stimulus berikut. A. ... B. ... C. ... D. ... KUNCI: B.</p>
+            <p class="mt-2 text-brand-muted">PDF memerlukan teks yang dapat diekstrak; PDF hasil scan memerlukan OCR dan perlu pemeriksaan ulang. File Word/Excel diproses sesuai struktur template.</p>
           </div>
+          <div id="questionImportReport" class="hidden p-3 rounded-panel bg-success-container text-success-onContainer"></div>
         </div>
 
         <!-- Subtab Paket Soal & Pratinjau HP -->
@@ -1315,10 +1160,12 @@
               <p id="essaySelectedAnswer" class="text-sm"></p>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div class="sm:col-span-3"><label class="block font-semibold mb-1">Butir Uraian</label><select id="essayQuestionSelect" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"></select></div>
               <div><label class="block font-semibold mb-1">Skor (0–10)</label><input id="essayScoreVal" type="number" min="0" max="10" value="9" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
               <div class="sm:col-span-2"><label class="block font-semibold mb-1">Catatan Koreksi Guru</label><input id="essayCommentVal" type="text" value="Analisis logis dan runtut." class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
             </div>
-            <button type="button" onclick="saveEssayGrading()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold w-fit">Simpan Skor &amp; Perbarui Nilai</button>
+            <div class="flex flex-wrap gap-2"><button type="button" onclick="requestEssayAiGrade()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Rekomendasi Skor AI</button><button type="button" onclick="saveEssayGrading()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Setujui / Simpan Skor &amp; Perbarui Nilai</button></div>
+            <p id="essayAiFeedback" class="text-xs text-brand-muted"></p>
           </div>
         </div>
       </section>
@@ -1326,32 +1173,7 @@
       <!-- =================================================================== -->
       <!-- ADMIN TOOLS: ARSITEKTUR & SKRIP BACKEND GAS (15 TAB + TURBO)        -->
       <!-- =================================================================== -->
-      <section id="view-admin-gas" class="spa-view hidden flex flex-col gap-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="font-headline text-xl sm:text-2xl">Arsitektur &amp; Skrip Backend Google Apps Script</h2>
-            <p class="text-xs text-brand-muted">15 tab Google Sheets (<span class="font-mono">Users..Settings</span>), hashing SHA-256 + salt, <span class="font-mono">CacheService</span>, <span class="font-mono">LockService</span>, batch <span class="font-mono">setValues()</span>, &amp; jitter 500 peserta.</p>
-          </div>
-          <button type="button" onclick="simulate15SheetsMigration()" class="min-h-[40px] px-4 py-2 rounded-btn bg-success text-white text-xs font-semibold">Simulasi Migrasi 15 Tab Sheets</button>
-        </div>
-
-        <div id="gas15TabsGrid" class="grid grid-cols-3 sm:grid-cols-5 gap-2 text-xs font-mono"></div>
-
-        <div class="flex flex-wrap gap-2">
-          <button type="button" id="gasTab-code" onclick="switchGasCodeTab('code')" class="px-3.5 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">Code.gs</button>
-          <button type="button" id="gasTab-db" onclick="switchGasCodeTab('db')" class="px-3.5 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">DatabaseMigration.gs</button>
-          <button type="button" id="gasTab-sec" onclick="switchGasCodeTab('sec')" class="px-3.5 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">SecurityVault.gs</button>
-          <button type="button" id="gasTab-turbo" onclick="switchGasCodeTab('turbo')" class="px-3.5 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">ScaleTurboCache.gs</button>
-        </div>
-
-        <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-2">
-          <div class="flex items-center justify-between">
-            <span id="gasCodeTitle" class="font-mono text-xs font-bold text-brand-primary">Code.gs</span>
-            <button type="button" onclick="copyCurrentGasCode()" class="px-3 py-1 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">Salin Skrip</button>
-          </div>
-          <pre id="gasCodePre" class="p-4 rounded-panel bg-[#14121B] text-[#EFEAF7] font-mono text-xs overflow-x-auto leading-relaxed"></pre>
-        </div>
-      </section>
+      
 
       <!-- =================================================================== -->
       <!-- SISWA MENU 2: BERANDA SISWA (MOBILE-FIRST + SAPAAN + JADWAL)        -->
@@ -2019,7 +1841,6 @@ function writeResponsesBatch_(sessionId, rows) {
           items: [
             { view: 'admin-pengaturan', label: '3. Sekolah, Keamanan & Tema', icon: 'palette', color: 'text-brand-primary' },
             { view: 'admin-backup', label: '12. Backup, Restore & Audit', icon: 'backup', color: 'text-warning' },
-            { view: 'admin-gas', label: 'Arsitektur & Skrip GAS', icon: 'terminal', color: 'text-success' }
           ]
         }
       ];
@@ -2111,25 +1932,25 @@ function writeResponsesBatch_(sessionId, rows) {
       const isExam = viewName === 'siswa-ujian';
       document.getElementById('topBar').classList.toggle('hidden', isLogin);
       document.getElementById('desktopSidebar').classList.toggle('hidden', isLogin || isExam);
+      ['mobileSidebar','mobileSidebarBackdrop','mobileBottomNav','globalAnnouncementBar'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle('hidden', isLogin || isExam); });
 
       updateTopBarSession();
       renderRoleSidebars();
 
-      if (viewName === 'admin-akun') { renderAccountsTable(); generatePreviewAccountCode(); }
-      if (viewName === 'admin-pengaturan') renderThemePresetCards();
+      if (viewName === 'admin-dashboard') loadAdminDashboard();
+      if (viewName === 'admin-pengaturan') { renderThemePresetCards(); ['setPrincipal','setLogo','setLetterhead','setSignature'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[state.schoolPrincipal,state.schoolLogo,state.schoolLetterhead,state.schoolSignature][i]||'';}); }
       if (viewName === 'admin-master') renderDataMasterLists();
       if (viewName === 'admin-peserta') renderStudentsTable();
       if (viewName === 'admin-jadwal') renderSchedulesTable();
       if (viewName === 'admin-plotting') renderPlottingRooms();
       if (viewName === 'monitoring') renderMonitoringTable();
-      if (viewName === 'rekap') { renderRekapModule(); if (subTab) switchRekapSubTab(subTab); }
+      if (viewName === 'rekap') { renderRekapModule(); loadItemAnalysis(); loadDomainDiagnostics(); if (subTab) switchRekapSubTab(subTab); }
       if (viewName === 'admin-berita') renderBeritaAcaraList();
       if (viewName === 'admin-pengumuman') renderAnnouncementsList();
       if (viewName === 'admin-backup') { renderBackupSnapshots(); renderAuditLogs(); }
       if (viewName === 'rapor') { populateRaporStudentSelect(); loadStudentRaporFields(); }
       if (viewName === 'kisi-ai') renderAiDraftQueue();
       if (viewName === 'guru-bank-soal') { renderBankQuestionsTable(); renderEssayGradingQueue(); if (subTab) switchGuruBankSubTab(subTab); }
-      if (viewName === 'admin-gas') { renderGas15TabsGrid(); switchGasCodeTab(activeGasCodeTab); }
       if (viewName === 'siswa-konfirmasi') populateStudentConfirmation();
       if (viewName === 'siswa-ujian') { startExamCountdownLoop(); renderExamQuestion(); }
       if (viewName === 'siswa-hasil') renderStudentResultsView();
@@ -2293,11 +2114,6 @@ function writeResponsesBatch_(sessionId, rows) {
     // DATA MASTER, STUDENTS, SCHEDULES & PLOTTING
     // =====================================================================
     function renderDataMasterLists() {
-      document.getElementById('masterClassList').innerHTML = state.classes.map(c => `
-        <span class="px-3 py-1.5 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold inline-flex items-center gap-1.5">
-          Kelas ${esc(c.name)} <button type="button" onclick="deleteMasterItem('classes','${c.id}')" class="text-danger font-bold">×</button>
-        </span>
-      `).join('');
       document.getElementById('masterSubjectList').innerHTML = state.subjects.map(s => `
         <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
           <span><strong>${esc(s.name)}</strong> · KKM ${s.kkm}</span>
@@ -2408,10 +2224,19 @@ function writeResponsesBatch_(sessionId, rows) {
       persistState(); renderStudentsTable();
     }
 
-    function regenerateAllStudentCodes() {
+    async function regenerateAllStudentCodes() {
+      if (!confirm('Kode akses seluruh peserta akan diganti. Peserta harus menggunakan kode baru untuk masuk. Lanjutkan?')) return;
+      if (window.phelasApi && window.phelasSession?.token) {
+        try {
+          const result=await window.phelasApi('regenerateStudentCodes',{});
+          state.students=(result.students||[]).map(s=>({id:s.Kode,code:s.Kode,name:s.Nama,nis:s.NIS,kelas:s.Kelas,ruang:s.Ruang}));
+          persistState();renderStudentsTable();
+          notifyToast(result.count+' kode peserta berhasil diperbarui di Spreadsheet.','success');return;
+        } catch(e) { return notifyToast(e.message,'error'); }
+      }
       state.students.forEach(s => { s.code = makeCleanCode(8); });
       persistState(); renderStudentsTable();
-      notifyToast('Kode unik 8 karakter baru dibuat untuk seluruh peserta.', 'success');
+      notifyToast('Kode diubah pada mode lokal. Hubungkan Spreadsheet untuk mengubah data produksi.', 'warning');
     }
 
     function importStudentsCsv(e) {
@@ -2444,7 +2269,8 @@ function writeResponsesBatch_(sessionId, rows) {
           <div class="p-3.5 rounded-panel border border-brand-border bg-brand-surfaceLow text-xs">
             <div class="flex justify-between items-center mb-1"><span class="font-semibold text-brand-muted">KARTU PESERTA CBT</span><span class="px-2 py-0.5 rounded-full bg-brand-primary text-brand-onPrimary font-mono font-bold">${esc(s.code)}</span></div>
             <p class="font-semibold text-sm">${esc(s.name)}</p>
-            <p class="font-mono text-brand-muted">NIS ${esc(s.nis)} · ${esc(s.kelas)} · ${esc(s.ruang)}</p>
+            <p class="font-mono text-brand-muted">${esc(s.kelas)} · ${esc(s.ruang)}</p>
+            <div class="mt-2 text-[11px]"><b>Jadwal &amp; Mata Pelajaran</b>${(state.schedules.map(sc => `<p>${esc(sc.mapel)} · ${esc(sc.date || '')} ${esc(sc.startTime || '')}-${esc(sc.endTime || '')}</p>`).join('')) || '<p>Belum ada jadwal ujian</p>'}</div>
           </div>
         `).join('');
       }
@@ -2455,6 +2281,7 @@ function writeResponsesBatch_(sessionId, rows) {
         <tr>
           <td class="px-3 py-3 font-semibold">${esc(sc.mapel)}</td>
           <td class="px-3 py-3 text-xs">${esc(sc.kelas)} · ${esc(sc.sesi)}</td>
+          <td class="px-3 py-3 text-xs">${esc(sc.date || '-')}<br><span class="font-mono">${esc(sc.startTime || '-')}–${esc(sc.endTime || '-')}</span></td>
           <td class="px-3 py-3 font-mono text-xs">${sc.durasi} mnt</td>
           <td class="px-3 py-3">
             <div class="flex items-center gap-2">
@@ -2464,6 +2291,7 @@ function writeResponsesBatch_(sessionId, rows) {
             </div>
           </td>
           <td class="px-3 py-3 text-xs font-semibold">${esc(sc.status)}</td>
+          <td class="px-3 py-3 text-xs whitespace-nowrap"><button type="button" onclick="editSchedule('${sc.id}')" class="text-brand-primary font-semibold">Edit</button> · <button type="button" onclick="deleteSchedule('${sc.id}')" class="text-danger font-semibold">Hapus</button></td>
         </tr>
       `).join('');
       const sel = document.getElementById('globalReleaseSelect');
@@ -2474,10 +2302,40 @@ function writeResponsesBatch_(sessionId, rows) {
       const mapel = document.getElementById('newSchedMapel').value.trim();
       const kelas = document.getElementById('newSchedClass').value.trim();
       const durasi = Number(document.getElementById('newSchedDur').value || 90);
-      state.schedules.push({ id: 'SCH' + Date.now(), mapel, kelas, sesi: 'Sesi 2', durasi, token: makeCleanCode(6), tokenActive: true, status: 'Terjadwal' });
-      document.getElementById('newSchedMapel').value = '';
+      const date = document.getElementById('newSchedDate').value;
+      const startTime = document.getElementById('newSchedStart').value;
+      const endTime = document.getElementById('newSchedEnd').value;
+      const editingId = document.getElementById('editingScheduleId').value;
+      if (!mapel || !date || !startTime || !endTime || endTime <= startTime) { notifyToast('Lengkapi mapel, tanggal, jam mulai, dan jam selesai. Jam selesai harus setelah jam mulai.', 'warning'); return; }
+      if (editingId) {
+        const sc = state.schedules.find(x => x.id === editingId);
+        if (sc) Object.assign(sc, { mapel, kelas, durasi, date, startTime, endTime });
+        document.getElementById('editingScheduleId').value = '';
+        document.getElementById('scheduleSubmitBtn').textContent = 'Buat Jadwal + Token';
+      } else {
+        state.schedules.push({ id: 'SCH' + Date.now(), mapel, kelas, sesi: 'Sesi 1', durasi, date, startTime, endTime, token: makeCleanCode(6), tokenActive: true, status: 'Terjadwal' });
+      }
       persistState(); renderSchedulesTable();
-      notifyToast('Jadwal ujian & token 6 digit dibuat.', 'success');
+      document.getElementById('newSchedMapel').value = '';
+      notifyToast(editingId ? 'Jadwal berhasil diperbarui.' : 'Jadwal ujian & token dibuat.', 'success');
+    }
+
+    function editSchedule(id) {
+      const sc = state.schedules.find(x => x.id === id); if (!sc) return;
+      document.getElementById('newSchedMapel').value = sc.mapel || '';
+      document.getElementById('newSchedClass').value = sc.kelas || '';
+      document.getElementById('newSchedDur').value = sc.durasi || 90;
+      document.getElementById('newSchedDate').value = sc.date || '';
+      document.getElementById('newSchedStart').value = sc.startTime || '';
+      document.getElementById('newSchedEnd').value = sc.endTime || '';
+      document.getElementById('editingScheduleId').value = id;
+      document.getElementById('scheduleSubmitBtn').textContent = 'Simpan Perubahan';
+      document.getElementById('newSchedMapel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+    function deleteSchedule(id) {
+      if (!confirm('Hapus jadwal ujian ini?')) return;
+      state.schedules = state.schedules.filter(x => x.id !== id);
+      persistState(); renderSchedulesTable(); notifyToast('Jadwal dihapus.', 'success');
     }
 
     function regenScheduleToken(id) {
@@ -2659,35 +2517,44 @@ function writeResponsesBatch_(sessionId, rows) {
     // REKAP, LEGER, BERITA ACARA, PENGUMUMAN, BACKUP & RAPOR A4
     // =====================================================================
     function switchRekapSubTab(tab) {
-      ['leger', 'rank', 'butir'].forEach(t => {
+      ['leger', 'rank', 'butir', 'domain'].forEach(t => {
         document.getElementById('rekPanel-' + t).classList.toggle('hidden', t !== tab);
         document.getElementById('rekTab-' + t).className = t === tab ? 'min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold' : 'min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold';
       });
     }
 
     function avgScore(m) {
-      return Number(((m.scores.mtk + m.scores.ind + m.scores.arb) / 3).toFixed(2));
+      if(m.scores && m.scores.final!==null && m.scores.final!==undefined && m.scores.final!=='' && Number.isFinite(Number(m.scores.final))) return Number(Number(m.scores.final).toFixed(2));
+      const values=['mtk','ind','arb'].map(k=>m.scores?.[k]).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);
+      return values.length?Number((values.reduce((a,b)=>a+b,0)/values.length).toFixed(2)):0;
     }
 
     function renderRekapModule() {
-      const sorted = state.monitoring.map(m => ({ ...m, avg: avgScore(m) })).sort((a, b) => b.avg - a.avg);
+      const sorted = state.monitoring.filter(m => Object.values(m.scores||{}).some(v=>v!==null && v!==undefined && v!=='' && Number.isFinite(Number(v)))).map(m => ({ ...m, avg: avgScore(m) })).sort((a, b) => b.avg - a.avg);
       let rank = 1;
       sorted.forEach((r, i) => {
         if (i > 0 && r.avg < sorted[i - 1].avg) rank = i + 1;
         r.rank = rank;
       });
       const q = (document.getElementById('rekSearch')?.value || '').toLowerCase();
-      const cf = document.getElementById('rekClassFilter')?.value || '';
+      const classSel=document.getElementById('rekClassFilter'); const oldClass=classSel?.value||'';
+      if(classSel){const classes=[...new Set(state.monitoring.map(m=>m.kelas).filter(Boolean))].sort();classSel.innerHTML='<option value="">Semua Kelas</option>'+classes.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');classSel.value=classes.includes(oldClass)?oldClass:'';}
+      const cf = classSel?.value || '';
       const filtered = sorted.filter(r => (!q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)) && (!cf || r.kelas === cf));
+      const classVals=filtered.map(r=>r.avg).filter(Number.isFinite), avg=classVals.length?classVals.reduce((a,b)=>a+b,0)/classVals.length:null;
+      const stats=document.getElementById('legerClassStats');if(stats)stats.innerHTML=[['Rata-rata Kelas',avg===null?'—':avg.toFixed(2)],['Nilai Tertinggi',classVals.length?Math.max(...classVals).toFixed(2):'—'],['Nilai Terendah',classVals.length?Math.min(...classVals).toFixed(2):'—']].map(x=>`<div class="p-3 rounded-panel bg-brand-surfaceLow"><p class="text-xs text-brand-muted">${x[0]}</p><p class="font-headline text-xl">${x[1]}</p></div>`).join('');
 
       document.getElementById('legerTableBody').innerHTML = filtered.map(r => `
         <tr>
           <td class="px-4 py-3 font-mono text-xs font-bold text-brand-primary">${esc(r.code)}</td>
           <td class="px-4 py-3 font-semibold">${esc(r.name)}</td>
           <td class="px-4 py-3 text-xs">${esc(r.kelas)}</td>
-          <td class="px-4 py-3">${r.scores.mtk}</td>
-          <td class="px-4 py-3">${r.scores.ind}</td>
-          <td class="px-4 py-3">${r.scores.arb}</td>
+          <td class="px-4 py-3">${r.scores.mtk ?? '—'}</td>
+          <td class="px-4 py-3">${r.scores.ind ?? '—'}</td>
+          <td class="px-4 py-3">${r.scores.arb ?? '—'}</td>
+          <td class="px-4 py-3">${r.scores.obj===null||r.scores.obj===undefined?'—':r.scores.obj.toFixed(2)}</td>
+          <td class="px-4 py-3">${r.essayScore===null||r.essayScore===undefined?(r.scores.essay===null||r.scores.essay===undefined?'—':r.scores.essay.toFixed(2)):r.essayScore.toFixed(2)}</td>
+          <td class="px-4 py-3 font-semibold">${r.scores.final===null||r.scores.final===undefined?'—':r.scores.final.toFixed(2)}</td>
           <td class="px-4 py-3 font-bold text-brand-primary">${r.avg.toFixed(2)}</td>
           <td class="px-4 py-3 font-bold">#${r.rank}</td>
           <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${r.avg >= 75 ? 'bg-success-container text-success-onContainer' : 'bg-danger-container text-danger-onContainer'}">${r.avg >= 75 ? 'Tuntas' : 'Remedial'}</span></td>
@@ -2819,6 +2686,11 @@ function writeResponsesBatch_(sessionId, rows) {
       persistState(); renderRaporA4Sheet(m);
     }
 
+    function driveAssetUrl(v) {
+      const x=String(v||'').trim();if(!x)return '';
+      if(/^https?:\/\//i.test(x))return x;
+      return 'https://drive.google.com/uc?export=view&id='+encodeURIComponent(x);
+    }
     function renderRaporA4Sheet(m) {
       const mapels = [
         { no: 1, nama: 'Matematika', nilai: m.scores.mtk },
@@ -2827,8 +2699,8 @@ function writeResponsesBatch_(sessionId, rows) {
       ];
       document.getElementById('raporA4Container').innerHTML = `
         <div class="flex items-center justify-between pb-3 border-b-2 border-gray-800">
-          <div class="w-11 h-11 rounded-btn bg-gray-900 text-white flex items-center justify-center font-headline text-lg">P</div>
-          <div class="text-center flex-1"><h3 class="font-headline text-lg">${esc(state.schoolName)}</h3><p class="text-[11px] text-gray-600">Laporan Hasil Asesmen · ${esc(state.schoolYear)} · Format A4 Satu Siswa Satu Lembar</p></div>
+          <div class="w-14 h-14 flex items-center justify-center">${state.schoolLogo?`<img src="${esc(driveAssetUrl(state.schoolLogo))}" alt="Logo sekolah" class="max-w-full max-h-full object-contain">`:'<span class="w-11 h-11 rounded-btn bg-gray-900 text-white flex items-center justify-center font-headline text-lg">P</span>'}</div>
+          <div class="text-center flex-1"><h3 class="font-headline text-lg">${esc(state.schoolName)}</h3>${state.schoolLetterhead?`<p class="text-[11px] text-gray-700">${esc(state.schoolLetterhead)}</p>`:''}<p class="text-[11px] text-gray-600">Laporan Hasil Asesmen · ${esc(state.schoolYear)} · Format A4 Satu Siswa Satu Lembar</p></div>
           <div class="w-11"></div>
         </div>
         <div class="grid grid-cols-2 gap-2 p-3 rounded-btn bg-gray-50 border border-gray-200 text-xs">
@@ -2842,14 +2714,14 @@ function writeResponsesBatch_(sessionId, rows) {
           </tbody>
         </table>
         <div class="grid grid-cols-2 gap-2 text-xs">
-          <div class="p-2.5 rounded-btn border border-gray-200"><strong>Pengembangan Diri:</strong> ${esc(m.ekskul)}</div>
-          <div class="p-2.5 rounded-btn border border-gray-200"><strong>Akhlak &amp; Kepribadian:</strong> ${esc(m.akhlak)}</div>
+          <div class="p-2.5 rounded-btn border border-gray-200"><strong>KEGIATAN PENGEMBANGAN DIRI</strong><table class="w-full mt-1"><tr><th class="text-left">KEGIATAN PENGEMBANGAN DIRI</th><th class="text-left">PREDIKAT</th></tr>${String(m.ekskul || '').split(/[;,\n]/).filter(Boolean).map((v,i)=>`<tr><td>${i+1}. ${esc(v.trim())}</td><td>Baik</td></tr>`).join('') || '<tr><td>1. -</td><td>-</td></tr>'}</table></div>
+          <div class="p-2.5 rounded-btn border border-gray-200"><strong>ASPEK AKHLAK DAN KEPRIBADIAN</strong><table class="w-full mt-1"><tr><th class="text-left">ASPEK AKHLAK DAN KEPRIBADIAN</th><th class="text-left">PREDIKAT</th></tr><tr><td>1. Akhlak</td><td>${esc(m.akhlak || 'Baik')}</td></tr><tr><td>2. Kepribadian</td><td>Baik</td></tr></table></div>
         </div>
         <div class="p-2.5 rounded-btn bg-gray-50 border border-gray-200 text-xs"><strong>Catatan Wali Kelas:</strong> ${esc(m.catatan)}</div>
         <div class="grid grid-cols-3 gap-3 pt-3 text-center text-xs">
           <div><p>Orang Tua / Wali</p><div class="h-10"></div><p>( ...................... )</p></div>
           <div><p>Wali Kelas ${esc(m.kelas)}</p><div class="h-10"></div><p class="font-semibold underline">Siti Aminah, M.Pd</p></div>
-          <div><p>Bogor, 18 Des 2026</p><p>Kepala Sekolah</p><div class="h-10"></div><p class="font-semibold underline">Drs. Hendra Wijaya</p></div>
+          <div><p>Bogor, 18 Des 2026</p><p>Kepala Sekolah</p><div class="h-10"></div>${state.schoolSignature?`<img src="${esc(driveAssetUrl(state.schoolSignature))}" alt="Tanda tangan kepala sekolah" class="h-10 max-w-[120px] object-contain mx-auto">`:''}<p class="font-semibold underline">${esc(state.schoolPrincipal || 'Kepala Sekolah')}</p></div>
         </div>
       `;
     }
@@ -2881,6 +2753,161 @@ function writeResponsesBatch_(sessionId, rows) {
       });
     }
 
+
+    async function loadAdminDashboard() {
+      const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+      if (!window.phelasApi || !window.phelasSession?.token) { set('dashSystemStatus','Belum terhubung'); set('dashDataNote','Hubungkan ke Web App GAS dan login dengan akun asli untuk membaca data nyata.'); return; }
+      try {
+        const d=await window.phelasApi('getDashboardData'), k=d.kpi||{};
+        set('dashSystemStatus','Terhubung · Data Spreadsheet');
+        set('dashOnlineCount',String(k.pesertaOnline||0)+' online');
+        set('dashOnlineMeta',String(k.totalSiswa||0)+' siswa terdaftar · '+String(k.totalRespons||0)+' respons');
+        set('kpiStudentCount',k.totalSiswa??0); set('kpiClassCount',(d.kelas||[]).length+' rombel terdata');
+        set('kpiScheduleCount',k.jadwalAktif??0); set('kpiScheduleMeta',(k.totalJadwal||0)+' total jadwal');
+        set('kpiSubjectCount',k.totalMapel??0); set('kpiRoomCount',k.totalRuang??0); set('kpiQuestionCount',k.totalSoal??0);
+        set('kpiAttendance',(k.kehadiranPct??0)+'%'); set('kpiAttendanceMeta',(k.pesertaHadir||0)+' respons hadir · '+(k.pesertaSubmit||0)+' selesai');
+        set('dashDataNote','Diperbarui '+new Date().toLocaleString('id-ID')+' · '+(k.permintaanMenunggu||0)+' permintaan bantuan menunggu');
+        const sm=document.getElementById('dashSubjectSummary');
+        if(sm){const entries=Object.values(d.mapel||{});sm.innerHTML=entries.length?entries.map(x=>`<div class="flex justify-between gap-2 py-2 border-b border-brand-border/40"><span>${esc(x.mapel)}</span><span class="font-semibold">${x.jumlahRespons} respons · ${x.rataRata===null?'Belum ada nilai':x.rataRata}</span></div>`).join(''):'Belum ada jadwal atau data mata pelajaran.';}
+        const jm=document.getElementById('dashScheduleSummary');
+        if(jm){jm.innerHTML=(d.jadwals||[]).length?d.jadwals.map(x=>`<div class="flex justify-between gap-2 py-2 border-b border-brand-border/40"><span>${esc(x.Mapel)} · ${esc(x.Tingkat||'')}</span><span class="font-semibold">${esc(x.Tanggal||'')} ${esc(x.JamMulai||'')}–${esc(x.JamSelesai||'')} · ${esc(x.Status||'')}</span></div>`).join(''):'Belum ada jadwal asesmen.';}
+      } catch(e) { set('dashSystemStatus','Gagal memuat'); set('dashDataNote',e.message); }
+    }
+
+    async function refreshStudentsFromSheet() {
+      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Hubungkan dan login dengan akun asli terlebih dahulu.', 'warning');
+      try {
+        const d=await window.phelasApi('crudList',{sheet:'Akun'});
+        state.students=(d.rows||[]).filter(r=>String(r.Peran).toLowerCase()==='siswa').map(r=>({id:r.Kode,code:r.Kode,name:r.Nama,nis:r.NIS,kelas:r.Kelas,ruang:r.Ruang,status:r.Status}));
+        persistState(); renderStudentsTable(); notifyToast('Data peserta dimuat ulang dari Spreadsheet.', 'success');
+      } catch(e) { notifyToast(e.message,'error'); }
+    }
+    function downloadStudentTemplate() {
+      if (!window.XLSX) return notifyToast('Library Excel belum tersedia.', 'error');
+      const wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet([['NIS','Nama','Kelas','Ruang','NoWA'],['','Nama Siswa','7A','Ruang 01','']]);
+      XLSX.utils.book_append_sheet(wb,ws,'Template_Siswa'); XLSX.writeFile(wb,'Template_Import_Siswa_PHELAS.xlsx');
+    }
+    function exportStudentsExcel() {
+      if (!window.XLSX) return notifyToast('Library Excel belum tersedia.', 'error');
+      const rows=state.students.map(s=>({Kode:s.code,Nama:s.name,Kelas:s.kelas,Ruang:s.ruang,Status:s.status||'Aktif'}));
+      const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data_Siswa'); XLSX.writeFile(wb,'Data_Siswa_PHELAS.xlsx');
+    }
+    async function saveSchoolBranding() {
+      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Login dengan akun Super Admin dan hubungkan Spreadsheet terlebih dahulu.', 'warning');
+      try {
+        const branding={kepalaSekolah:document.getElementById('setPrincipal').value,logo:document.getElementById('setLogo').value,
+          kopSurat:document.getElementById('setLetterhead').value,tandaTangan:document.getElementById('setSignature').value};
+        await window.phelasApi('saveSchoolBranding',branding);
+        state.schoolPrincipal=branding.kepalaSekolah;state.schoolLogo=branding.logo;state.schoolLetterhead=branding.kopSurat;state.schoolSignature=branding.tandaTangan;persistState();
+        notifyToast('Identitas sekolah tersimpan ke Pengaturan_Sistem C2:F2.', 'success');
+      } catch(e) { notifyToast(e.message,'error'); }
+    }
+    function formatQuestionText(cmd) {
+      const el=document.getElementById('bqStem'); const a=el.selectionStart,b=el.selectionEnd,selected=el.value.slice(a,b)||'teks';
+      const wrap=cmd==='bold'?'**'+selected+'**':'*'+selected+'*';
+      el.setRangeText(wrap,a,b,'select'); el.focus();
+    }
+    function insertQuestionTable() {
+      const el=document.getElementById('bqStem'); el.value += '\\n| Kolom 1 | Kolom 2 |\\n|---|---|\\n| Isi 1 | Isi 2 |'; el.focus();
+    }
+    function toggleQuestionRTL() { const el=document.getElementById('bqStem'); el.dir=el.dir==='rtl'?'ltr':'rtl'; el.style.fontFamily=el.dir==='rtl'?'Noto Sans Arabic, sans-serif':''; }
+    function insertQuestionEquation() { const el=document.getElementById('bqStem'); el.value+=' \\\\(x^2 + y^2 = z^2\\\\) '; el.focus(); }
+    function previewQuestionImage(ev) {
+      const f=ev.target.files?.[0]; if(!f)return;
+      const reader=new FileReader(); reader.onload=()=>{window.__questionImageData=reader.result;document.getElementById('bqImagePreview').innerHTML='<img alt="Pratinjau gambar stimulus" class="max-h-40 rounded-panel border border-brand-border" src="'+reader.result+'">';};reader.readAsDataURL(f);
+    }
+    function cropQuestionImage() {
+      const src=window.__questionImageData;if(!src)return notifyToast('Unggah gambar terlebih dahulu.','warning');
+      const img=new Image();img.onload=()=>{const side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2,canvas=document.createElement('canvas');canvas.width=Math.min(1200,side);canvas.height=Math.min(1200,side);const ctx=canvas.getContext('2d');ctx.drawImage(img,sx,sy,side,side,0,0,canvas.width,canvas.height);window.__questionImageData=canvas.toDataURL('image/jpeg',0.82);document.getElementById('bqImagePreview').innerHTML='<img alt="Gambar setelah crop" class="max-h-40 rounded-panel border border-brand-border" src="'+window.__questionImageData+'">';};img.src=src;
+    }
+    function downloadQuestionTemplate(kind) {
+      if(kind==='xlsx' && window.XLSX) {
+        const rows=[['Kategori','Bentuk','Stimulus','Pertanyaan','Opsi','Kunci','Kunci Ideal','Rubrik','Level'],['Literasi','[PG]','Teks bacaan','Apa simpulan teks?','A. ...|B. ...|C. ...|D. ...','B','','','L2'],['Numerasi','[URAIAN]','Stimulus data','Jelaskan proses penyelesaian.','','','Jawaban ideal','Langkah 1=2; langkah 2=3','L3']];
+        const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Template_Soal');XLSX.writeFile(wb,'Template_Resmi_Soal_PHELAS.xlsx');return;
+      }
+      if(kind==='docx' && window.docx) {
+        const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType}=window.docx;
+        const doc=new Document({sections:[{children:[new Paragraph({children:[new TextRun({text:'TEMPLATE RESMI SOAL PHELAS CBT',bold:true})]}),new Paragraph('Tag wajib: [LITERASI] atau [NUMERASI]'),new Paragraph('[LITERASI] [PG] Tulis stimulus dan pertanyaan'),new Paragraph('A. Opsi A   B. Opsi B   C. Opsi C   D. Opsi D'),new Paragraph('KUNCI: A'),new Paragraph('[NUMERASI] [URAIAN] Pertanyaan uraian'),new Paragraph('KUNCI IDEAL: ...'),new Paragraph('RUBRIK: ...')]}]});
+        Packer.toBlob(doc).then(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Resmi_Soal_PHELAS.docx';a.click();URL.revokeObjectURL(a.href);});return;
+      }
+      notifyToast('Library pembuat template Word belum tersedia pada browser ini.', 'error');
+    }
+    async function importQuestionFile(ev) {
+      const f=ev.target.files?.[0];if(!f)return;
+      const report=document.getElementById('questionImportReport');report.classList.remove('hidden');report.textContent='Membaca file...';
+      try {
+        let parsed=[];
+        if(/\\.xlsx?$/.test(f.name) && window.XLSX) {
+          const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]];
+          const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+          parsed=rows.map(r=>({category:r.Kategori||r.kategori,type:r.Bentuk||r.BentukSoal||r.Bentuk||r.Tipe,stimulus:r.Stimulus,stem:r.Pertanyaan||r.Soal,options:String(r.Opsi||'').split('|').filter(Boolean),kunci:r.Kunci,ideal:r['Kunci Ideal'],rubric:r.Rubrik,level:r.Level}));
+        } else if(/\\.docx?$/.test(f.name) && window.mammoth) {
+          const raw=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
+          parsed=parseTaggedQuestionText(raw);
+        } else if(/\\.pdf$/i.test(f.name) && window.pdfjsLib) {
+          if(window.pdfjsLib?.GlobalWorkerOptions)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let raw='';
+          for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),c=await page.getTextContent();raw+=c.items.map(x=>x.str).join(' ')+'\\n';}
+          parsed=parseTaggedQuestionText(raw);
+        } else throw new Error('Format tidak didukung atau library ekstraksi belum dimuat.');
+        parsed=parsed.filter(q=>q.stem && ['Literasi','Numerasi'].includes(q.category));
+        parsed.forEach((q,i)=>state.questions.push({id:'IMP-'+Date.now()+'-'+i,type:q.type||'Pilihan Ganda',category:q.category,dir:/[\\u0600-\\u06FF]/.test(q.stem)?'RTL':'LTR',stem:q.stem,stimulus:q.stimulus||'',options:q.options||[],kunci:q.kunci||'',ideal:q.ideal||'',rubric:q.rubric||'',level:q.level||'L2',gambar:''}));
+        persistState();renderBankQuestionsTable();report.textContent=parsed.length+' butir berhasil dibaca. Periksa kembali kunci, rubrik, dan tampilan sebelum digunakan.';
+      } catch(e){report.textContent='Import gagal: '+e.message;}
+      ev.target.value='';
+    }
+    function parseTaggedQuestionText(raw) {
+      const blocks=String(raw||'').split(/(?=\\[(?:LITERASI|NUMERASI)\\])/i).filter(x=>/\\[(?:LITERASI|NUMERASI)\\]/i.test(x));
+      return blocks.map(b=>{const cat=/\\[NUMERASI\\]/i.test(b)?'Numerasi':'Literasi';const typeTag=(b.match(/\\[(PGK|PG|JODOH|ISIAN|URAIAN|BS)\\]/i)||[])[1]||'PG';const types={PG:'Pilihan Ganda',PGK:'Pilihan Ganda Kompleks',JODOH:'Menjodohkan',ISIAN:'Isian Singkat',URAIAN:'Uraian',BS:'Benar/Salah'};const k=(b.match(/KUNCI\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const ideal=(b.match(/KUNCI IDEAL\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const rubric=(b.match(/RUBRIK\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const stem=b.replace(/\\[(?:LITERASI|NUMERASI|PGK|PG|JODOH|ISIAN|URAIAN|BS)\\]/ig,'').replace(/KUNCI(?: IDEAL)?\\s*:[^\\n]+|RUBRIK\\s*:[^\\n]+/ig,'').trim();const options=(b.match(/(?:^|\\n)[A-E][.)]\\s*[^\\n]+/g)||[]).map(x=>x.trim());return{category:cat,type:types[typeTag],stem,options,kunci:k.trim(),ideal,rubric};});
+    }
+    async function loadDomainDiagnostics() {
+      const body=document.getElementById('domainDiagnosticsBody');if(!body)return;
+      if(!window.phelasApi||!window.phelasSession?.token){body.innerHTML='<tr><td colspan="4" class="p-4 text-center">Hubungkan Spreadsheet untuk diagnostik aktual.</td></tr>';return;}
+      try{const d=await window.phelasApi('getDomainDiagnostics',{});body.innerHTML=(d.students||[]).map(s=>`<tr><td class="p-3 font-semibold">${esc(s.nama)}<br><span class="text-brand-muted">${esc(s.kelas)}</span></td><td class="p-3">${s.literasi===null?'—':s.literasi+'%'}<br><span class="text-brand-muted">${esc(s.levelLiterasi)}</span></td><td class="p-3">${s.numerasi===null?'—':s.numerasi+'%'}<br><span class="text-brand-muted">${esc(s.levelNumerasi)}</span></td><td class="p-3">${esc(s.tindakLanjut)}</td></tr>`).join('')||'<tr><td colspan="4" class="p-4 text-center">Belum ada respons yang dapat dianalisis.</td></tr>';}catch(e){body.innerHTML='<tr><td colspan="4" class="p-4 text-danger">'+esc(e.message)+'</td></tr>';}
+    }
+    async function loadItemAnalysis() {
+      const body=document.getElementById('itemAnalysisBody');if(!body)return;
+      if(!window.phelasApi||!window.phelasSession?.token){body.innerHTML='<tr><td colspan="5" class="p-4 text-center text-brand-muted">Hubungkan Spreadsheet dan login untuk menghitung analisis dari respons nyata.</td></tr>';return;}
+      try {
+        const d=await window.phelasApi('analyzeItems',{}),items=d.items||[];
+        document.getElementById('itemAnalysisCount').textContent=items.length+' butir';
+        const ds=items.map(x=>x.discrimination).filter(x=>x!==null&&Number.isFinite(x));
+        document.getElementById('itemAnalysisAvgD').textContent=ds.length?(ds.reduce((a,b)=>a+b,0)/ds.length).toFixed(2):'—';
+        const opts=items.flatMap(x=>x.distractors||[]);const dead=opts.filter(x=>x.count===0).length;
+        document.getElementById('itemAnalysisDistractors').textContent=opts.length?Math.round((opts.length-dead)/opts.length*100)+'% aktif':'—';
+        body.innerHTML=items.map(x=>`<tr><td class="px-4 py-3">${esc(x.id)} · ${esc(x.mapel||x.kategori||'')}</td><td class="px-4 py-3">${x.correctPct===null?'Belum ada data':x.correctPct+'% benar / '+x.wrongPct+'% salah'}<br><span class="text-xs text-brand-muted">${esc(x.difficulty)}</span></td><td class="px-4 py-3">${x.discrimination===null?'—':x.discrimination.toFixed(2)}</td><td class="px-4 py-3">${(x.distractors||[]).map(o=>o.option+': '+o.pct+'%').join(' · ')||'—'}</td><td class="px-4 py-3 font-semibold">${esc(x.status)}</td></tr>`).join('')||'<tr><td colspan="5" class="p-4 text-center">Belum ada butir soal.</td></tr>';
+      }catch(e){body.innerHTML='<tr><td colspan="5" class="p-4 text-danger">'+esc(e.message)+'</td></tr>';}
+    }
+
+
+    function exportQuestionDocx() {
+      if(!window.docx)return notifyToast('Library Word belum tersedia.','error');
+      const {Document,Packer,Paragraph,TextRun}=window.docx;
+      const children=[new Paragraph({children:[new TextRun({text:'NASKAH SOAL PHELAS CBT',bold:true,size:30})]})];
+      state.questions.forEach((q,i)=>{children.push(new Paragraph({children:[new TextRun({text:(i+1)+'. ['+q.category+'] ['+q.type+'] ',bold:true}),new TextRun({text:q.stem||''})]}));(q.options||[]).forEach(o=>children.push(new Paragraph(String(o))));});
+      const doc=new Document({sections:[{children}]});Packer.toBlob(doc).then(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Naskah_Soal_PHELAS.docx';a.click();URL.revokeObjectURL(a.href);});
+    }
+    function exportQuestionPdf() {
+      if(!window.jspdf?.jsPDF)return notifyToast('Library PDF belum tersedia.','error');
+      const d=new jspdf.jsPDF();let y=18;d.setFontSize(14);d.text('NASKAH SOAL PHELAS CBT',14,y);y+=10;d.setFontSize(10);
+      state.questions.forEach((q,i)=>{const lines=d.splitTextToSize((i+1)+'. ['+q.category+'] ['+q.type+'] '+(q.stem||''),180);if(y+lines.length*5>275){d.addPage();y=18;}d.text(lines,14,y);y+=lines.length*5+3;(q.options||[]).forEach(o=>{if(y>280){d.addPage();y=18;}d.text(String(o),18,y);y+=5;});});
+      d.save('Naskah_Soal_PHELAS.pdf');
+    }
+    async function exportAssessmentWorkbook() {
+      if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');
+      const wb=XLSX.utils.book_new();
+      const students=state.monitoring.map(m=>({Kode:m.code,Nama:m.name,Kelas:m.kelas,NilaiRataRata:avgScore(m),SkorUraian:m.essayScore??'',Catatan:m.essayComment||''}));
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(students),'Rekap Nilai & Peringkat');
+      let domainRows=[], itemRows=[];
+      if(window.phelasApi&&window.phelasSession?.token){
+        try{const d=await window.phelasApi('getDomainDiagnostics',{});domainRows=d.students||[];}catch(e){}
+        try{const a=await window.phelasApi('analyzeItems',{});itemRows=(a.items||[]).map(x=>({ID:x.id,Mapel:x.mapel,Kategori:x.kategori,Bentuk:x.bentuk,PersenBenar:x.correctPct,PersenSalah:x.wrongPct,IndeksKesukaran:x.difficulty,IndeksD:x.discrimination,Pengecoh:JSON.stringify(x.distractors),Status:x.status}));}catch(e){}
+      }
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(domainRows),'Analisis Capaian Literasi Numerasi');
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(itemRows),'Analisis Butir & Kesukaran');
+      XLSX.writeFile(wb,'Laporan_Asesmen_PHELAS.xlsx');
+    }
+
     function renderBankQuestionsTable() {
       const q = (document.getElementById('bqSearch')?.value || '').toLowerCase();
       const ft = document.getElementById('bqFilterType')?.value || '';
@@ -2890,25 +2917,31 @@ function writeResponsesBatch_(sessionId, rows) {
           <td class="px-4 py-3 font-mono text-xs font-bold">${esc(item.id)}</td>
           <td class="px-4 py-3 text-xs sm:text-sm ${item.dir === 'RTL' ? 'font-arabic text-right text-base' : ''}" dir="${item.dir === 'RTL' ? 'rtl' : 'ltr'}">${esc(item.stem)}</td>
           <td class="px-4 py-3 text-xs font-semibold">${esc(item.type)}</td>
-          <td class="px-4 py-3 text-xs">${esc(item.category)}</td>
+          <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded-full ${item.category==='Literasi'?'bg-info-container text-info-onContainer':'bg-success-container text-success-onContainer'}">${esc(item.category)}</span></td>
           <td class="px-4 py-3 text-right text-xs"><button type="button" onclick="deleteBankQuestion('${item.id}')" class="text-danger font-semibold hover:underline">Hapus</button></td>
         </tr>
       `).join('');
+      if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise([document.getElementById('bankQuestionsBody')]);
     }
 
     function addBankQuestion() {
       const stem = document.getElementById('bqStem').value.trim();
+      const type = document.getElementById('bqType').value;
+      const ideal = document.getElementById('bqIdeal').value.trim(), rubric = document.getElementById('bqRubric').value.trim();
+      if (!stem) return notifyToast('Pertanyaan wajib diisi.', 'warning');
+      if (type === 'Uraian' && (!ideal || !rubric)) return notifyToast('Soal uraian wajib memiliki Kunci Jawaban Ideal dan Rubrik Penskoran.', 'warning');
+      const image = window.__questionImageData || '';
       state.questions.push({
-        id: 'Q-' + String(state.questions.length + 1).padStart(2, '0'),
-        type: document.getElementById('bqType').value,
-        category: document.getElementById('bqCat').value,
-        dir: document.getElementById('bqDir').value,
-        stem,
-        options: ['Pilihan A', 'Pilihan B', 'Pilihan C', 'Pilihan D']
+        id: 'Q-' + Date.now(), type, category: document.getElementById('bqCat').value,
+        dir: document.getElementById('bqDir').value, stem,
+        options: document.getElementById('bqOptions').value.split('|').map(x=>x.trim()).filter(Boolean),
+        kunci:document.getElementById('bqKey').value.trim(), ideal, rubric,
+        gambar:image, stimulus:'', level:'L2', mapel:'', status:'Draf'
       });
-      document.getElementById('bqStem').value = '';
+      ['bqStem','bqOptions','bqKey','bqIdeal','bqRubric'].forEach(id=>document.getElementById(id).value='');
+      document.getElementById('bqImagePreview').innerHTML=''; window.__questionImageData='';
       persistState(); renderBankQuestionsTable();
-      notifyToast('Soal baru ditambahkan ke Bank Soal.', 'success');
+      notifyToast('Soal disimpan sebagai draf dengan kategori domain.', 'success');
     }
 
     function deleteBankQuestion(id) {
@@ -2936,6 +2969,7 @@ function writeResponsesBatch_(sessionId, rows) {
     }
 
     function renderEssayGradingQueue() {
+      const qs=document.getElementById('essayQuestionSelect');if(qs){const essays=state.questions.filter(q=>String(q.type).toLowerCase()==='uraian');qs.innerHTML=essays.map(q=>`<option value="${esc(q.id)}">${esc(q.id)} · ${esc(q.stem.slice(0,90))}</option>`).join('')||'<option value="">Belum ada soal uraian</option>';}
       document.getElementById('essayStudentsQueue').innerHTML = state.monitoring.map(m => `
         <button type="button" onclick="selectEssayGrading('${m.id}')" class="p-3 rounded-panel border text-left flex justify-between items-center ${m.id === selectedEssayStudentId ? 'border-brand-primary bg-brand-secondarySoft/60' : 'border-brand-border/60 bg-brand-surfaceCard'}">
           <div><p class="text-xs font-semibold">${esc(m.name)}</p><p class="text-[11px] text-brand-muted">${esc(m.kelas)}</p></div>
@@ -2954,6 +2988,18 @@ function writeResponsesBatch_(sessionId, rows) {
       document.getElementById('essayCommentVal').value = m.essayComment || '';
     }
 
+    async function requestEssayAiGrade() {
+      const m=state.monitoring.find(x=>x.id===selectedEssayStudentId);const idSoal=document.getElementById('essayQuestionSelect')?.value;
+      if(!m||!idSoal)return notifyToast('Pilih siswa dan butir uraian terlebih dahulu.','warning');
+      if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan ke Spreadsheet terlebih dahulu.','warning');
+      try{const r=await window.phelasApi('gradeEssayAI',{kodeSiswa:m.code,idJadwal:m._jid,idSoal});
+        document.getElementById('essayScoreVal').value=r.score;
+        document.getElementById('essaySelectedAnswer').textContent=r.answer;
+        document.getElementById('essayCommentVal').value=(r.reason+' '+r.feedback).trim();
+        document.getElementById('essayAiFeedback').textContent='Rekomendasi AI: '+r.score+'/10. '+r.reason+' '+r.feedback+' Periksa dan setujui/ubah skor secara manual sebelum disimpan.';
+      }catch(e){notifyToast(e.message,'error');}
+    }
+
     function saveEssayGrading() {
       const m = state.monitoring.find(x => x.id === selectedEssayStudentId);
       if (!m) return;
@@ -2963,19 +3009,33 @@ function writeResponsesBatch_(sessionId, rows) {
       notifyToast(`Skor uraian ${m.name} disimpan & nilai akhir diperbarui.`, 'success');
     }
 
-    function generateAiDraftItem() {
+    function validateQuestionMix() {
+      const total=Array.from(document.querySelectorAll('.question-mix')).reduce((s,e)=>s+Number(e.value||0),0);
+      const el=document.getElementById('mixValidation');if(el){el.textContent='Total komposisi: '+total+'%'+(total===100?' · Valid':' · Harus tepat 100%');el.className=total===100?'mt-2 text-success':'mt-2 text-danger';}
+    }
+    async function generateAiDraftItem() {
       const mapel = document.getElementById('aiGenMapel').value;
-      const cat = document.getElementById('aiGenCat').value;
+      const kategori = document.getElementById('aiGenCat').value;
       const prompt = document.getElementById('aiGenPrompt').value.trim();
-      state.aiDrafts.unshift({
-        id: 'D' + Date.now(),
-        mapel,
-        cat,
-        stem: `[Draf AI + Ilustrasi SVG] ${mapel} (${cat}): Analisislah stimulus grafik mengenai "${prompt}" berikut ini!`,
-        status: 'Draf'
-      });
-      persistState(); renderAiDraftQueue();
-      notifyToast('Draf soal AI dibuat dengan status Draf (wajib ditinjau guru).', 'info');
+      const mix = {};
+      document.querySelectorAll('.question-mix').forEach(el => mix[el.dataset.kind] = Number(el.value || 0));
+      const mixTotal = Object.values(mix).reduce((a,b)=>a+b,0);
+      const lp = Number(document.getElementById('aiLiteracyPct').value || 0), np = Number(document.getElementById('aiNumeracyPct').value || 0);
+      if (!prompt) return notifyToast('Masukkan topik atau stimulus terlebih dahulu.', 'warning');
+      if (mixTotal !== 100) return notifyToast('Total komposisi bentuk soal harus tepat 100%.', 'warning');
+      if (lp + np !== 100) return notifyToast('Proporsi Literasi dan Numerasi harus tepat 100%.', 'warning');
+      if (kategori==='Literasi' && (lp!==100 || np!==0)) return notifyToast('Jika fokus Literasi dipilih, atur Literasi 100% dan Numerasi 0%.','warning');
+      if (kategori==='Numerasi' && (np!==100 || lp!==0)) return notifyToast('Jika fokus Numerasi dipilih, atur Numerasi 100% dan Literasi 0%.','warning');
+      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Hubungkan aplikasi ke Spreadsheet dan login dengan akun asli untuk menggunakan Generator AI.', 'warning');
+      try {
+        const result = await window.phelasApi('generateAISoal', {mapel, kategori, level:document.getElementById('aiGenLevel').value,
+          jenjang:document.getElementById('aiGenGrade').value, indikator:prompt, total:Number(document.getElementById('aiTotalQuestions').value||10), mix, literacyPct:lp, numeracyPct:np});
+        const items = result.items || [];
+        items.forEach((x,i)=>state.aiDrafts.unshift({id:(result.drafts||[])[i]?.ID || 'AI'+Date.now()+i,mapel,cat:x.kategori||kategori,
+          type:x.bentuk,level:x.level,stem:x.pertanyaan,stimulus:x.stimulus,options:x.opsi||[],kunci:x.kunci,ideal:x.kunciIdeal,rubric:x.rubrik,status:'Draf'}));
+        persistState(); renderAiDraftQueue();
+        notifyToast(items.length+' butir soal dibuat oleh AI sebagai draf untuk ditinjau.', 'success');
+      } catch(e) { notifyToast(e.message, 'error'); }
     }
 
     function renderAiDraftQueue() {
@@ -2996,7 +3056,7 @@ function writeResponsesBatch_(sessionId, rows) {
       const idx = state.aiDrafts.findIndex(x => x.id === id);
       if (idx === -1) return;
       const d = state.aiDrafts[idx];
-      state.questions.push({ id: 'AI-' + (state.questions.length + 1), type: 'Pilihan Ganda', category: d.cat, dir: 'LTR', stem: d.stem.replace('[Draf AI + Ilustrasi SVG] ', ''), options: ['Opsi A', 'Opsi B', 'Opsi C', 'Opsi D'] });
+      state.questions.push({ id: 'AI-' + (state.questions.length + 1), type: d.type || 'Pilihan Ganda', category: d.cat, level:d.level||'L2', dir: /[\u0600-\u06FF]/.test(d.stem||'')?'RTL':'LTR', stem: d.stem, stimulus:d.stimulus||'', options:d.options||[], kunci:d.kunci||'', ideal:d.ideal||'', rubric:d.rubric||'', status:'Aktif' });
       state.aiDrafts.splice(idx, 1);
       persistState(); renderAiDraftQueue();
       notifyToast('Draf AI disetujui dan resmi masuk ke Bank Soal.', 'success');
@@ -3277,6 +3337,10 @@ function writeResponsesBatch_(sessionId, rows) {
   <!-- ===== PHELAS SYNC MODULE: sinkronisasi HTML <-> code.gs <-> Spreadsheet ===== -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script>
@@ -3289,19 +3353,9 @@ function writeResponsesBatch_(sessionId, rows) {
     const ENUM = { Peran: ['Super Admin', 'Guru', 'Siswa'], Status: ['Aktif', 'Terkunci', 'Disetujui', 'Draf', 'Menunggu', 'Selesai', 'Berlangsung', 'Belum Mulai'], TokenAktif: ['YA', 'TIDAK'], ModeRilis: ['Langsung', 'Manual', 'Terjadwal'], Tipe: ['Kelas', 'Mapel', 'Ruang', 'Sesi'], Bentuk: ['Pilihan Ganda', 'Pilihan Ganda Kompleks', 'Benar/Salah', 'Menjodohkan', 'Isian Singkat', 'Uraian'], Level: ['L1', 'L2', 'L3'], StatusUjian: ['Mengerjakan', 'Selesai', 'Terputus'] };
     const LONG = ['Stimulus', 'Pertanyaan', 'OpsiJSON', 'JawabanJSON', 'Isi', 'Kejadian', 'Rincian', 'CatatanWali', 'Alasan', 'Jawaban', 'Komentar', 'Pembahasan'];
     const VIEWS = {
-      'admin-akun': [{ s: 'Akun', t: 'Database Akun' }],
-      'admin-peserta': [{ s: 'Akun', t: 'Database Siswa', w: { Peran: 'Siswa' } }],
+      'admin-akun': [{ s: 'Akun', t: 'Database Akun', readOnly: true }],
       'admin-master': [{ s: 'Master_Sekolah', t: 'Database Data Master' }],
       'admin-jadwal': [{ s: 'Jadwal_Ujian', t: 'Database Jadwal & Token' }],
-      'admin-plotting': [{ s: 'Plotting_Ruang', t: 'Database Plotting Ruang' }],
-      'monitoring': [{ s: 'Respons_Siswa', t: 'Database Respons Siswa' }, { s: 'Permintaan_Bantuan', t: 'Database Permintaan Bantuan' }],
-      'rekap': [{ s: 'Respons_Siswa', t: 'Database Rekap Nilai' }],
-      'admin-berita': [{ s: 'Berita_Acara', t: 'Database Berita Acara' }],
-      'admin-pengumuman': [{ s: 'Pengumuman', t: 'Database Pengumuman' }],
-      'admin-backup': [{ s: 'Log_Audit', t: 'Database Log Audit' }],
-      'admin-pengaturan': [{ s: 'Pengaturan_Sistem', t: 'Database Pengaturan' }],
-      'rapor': [{ s: 'Data_Pendukung_Rapor', t: 'Database Data Rapor' }],
-      'kisi-ai': [{ s: 'Kisi_Kisi', t: 'Database Kisi-Kisi' }, { s: 'Draft_AI', t: 'Database Draf Soal AI' }],
       'guru-bank-soal': [{ s: 'Bank_Soal', t: 'Database Bank Soal' }, { s: 'Koreksi_Uraian', t: 'Database Koreksi Uraian' }]
     };
     const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -3319,6 +3373,7 @@ function writeResponsesBatch_(sessionId, rows) {
     window.phelasApi = api; window.phelasConnected = connected; window.phelasSession = SES;
     async function meta() { if (!META) META = await api('crudMeta'); return META; }
     function setGasUrl() { const u = prompt('Tempel URL Web App Apps Script (diawali https://script.google.com/.../exec):', connected() ? GAS_URL : ''); if (u && /^https:/.test(u.trim())) { localStorage.setItem('phelas_gas_url', u.trim()); location.reload(); } }
+    window.setGasUrl = setGasUrl;
 
     // ---------- LOGIN SERVER (demo lokal tetap berjalan bila URL belum diisi) ----------
     const demoLogin = window.submitSingleLogin;
@@ -3383,7 +3438,7 @@ function writeResponsesBatch_(sessionId, rows) {
     }
     const btn = (a, ic, l, c) => '<button type="button" data-a="' + a + '" class="min-h-[40px] px-3 py-2 rounded-btn text-xs font-semibold inline-flex items-center gap-1.5 ' + (c || 'bg-brand-surfaceHigh hover:bg-brand-secondarySoft') + '"><span class="material-symbols-outlined text-[18px]">' + ic + '</span>' + l + '</button>';
     function shell(p, host) {
-      const s = p.cfg.s, cols = META.schema[s], ro = META.ro.indexOf(s) >= 0, canW = META.acl[s].w.indexOf(META.role) >= 0;
+      const s = p.cfg.s, cols = META.schema[s], ro = META.ro.indexOf(s) >= 0, canW = !p.cfg.readOnly && META.acl[s].w.indexOf(META.role) >= 0;
       const vals = p.fc ? Array.from(new Set(p.rows.map(r => String(r[p.fc] == null ? '' : r[p.fc])))).sort().slice(0, 80) : [];
       host.innerHTML = '<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 sm:p-5 shadow-sm flex flex-col gap-3 mt-5">' +
         '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-headline text-lg">' + E(p.cfg.t) + '</h3><p class="text-[11px] text-brand-muted font-mono">Sheet: ' + s + ' · tersinkron dengan Spreadsheet' + (canW ? '' : ' · hanya lihat') + '</p></div><span id="cnt-' + p.id + '" class="px-3 py-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold tabular-nums"></span></div>' +
@@ -3516,7 +3571,7 @@ function writeResponsesBatch_(sessionId, rows) {
       master('subjects', 'Mapel', r => ({ id: r.Kode, name: r.Nama, kkm: num(r.Kapasitas) || 75 }), i => ({ Nama: i.name, Kapasitas: i.kkm })),
       master('rooms', 'Ruang', r => ({ id: r.Kode, name: r.Nama, cap: num(r.Kapasitas) }), i => ({ Nama: i.name, Kapasitas: i.cap })),
       master('sessions', 'Sesi', r => ({ id: r.Kode, name: r.Nama, time: str(r.Keterangan) }), i => ({ Nama: i.name, Keterangan: i.time })),
-      { n: 'schedules', sh: 'Jadwal_Ujian', k: ['ID_Jadwal'], wr: AD, dep: ['Jadwal_Ujian'], items: () => S().schedules, row: i => ({ ID_Jadwal: i.id, Mapel: i.mapel, Tingkat: str(i.kelas).replace(/^Kelas\s*/, ''), Sesi: i.sesi, DurasiMenit: i.durasi, Token: i.token, TokenAktif: i.tokenActive ? 'YA' : 'TIDAK', Status: i.status }), load: () => { S().schedules = (D.Jadwal_Ujian || []).map(r => ({ id: r.ID_Jadwal, mapel: r.Mapel, kelas: /^\d+$/.test(str(r.Tingkat)) ? 'Kelas ' + r.Tingkat : str(r.Tingkat), sesi: r.Sesi, durasi: num(r.DurasiMenit), token: r.Token, tokenActive: r.TokenAktif === 'YA', status: r.Status })); const a = activeJ(); if (a && a.Token) S().sessionToken = a.Token; } },
+      { n: 'schedules', sh: 'Jadwal_Ujian', k: ['ID_Jadwal'], wr: AD, dep: ['Jadwal_Ujian'], items: () => S().schedules, row: i => ({ ID_Jadwal: i.id, Mapel: i.mapel, Tingkat: str(i.kelas).replace(/^Kelas\s*/, ''), Sesi: i.sesi, Tanggal:i.date||'', JamMulai:i.startTime||'', JamSelesai:i.endTime||'', DurasiMenit: i.durasi, Token: i.token, TokenAktif: i.tokenActive ? 'YA' : 'TIDAK', Status: i.status }), load: () => { S().schedules = (D.Jadwal_Ujian || []).map(r => ({ id: r.ID_Jadwal, mapel: r.Mapel, kelas: /^\d+$/.test(str(r.Tingkat)) ? 'Kelas ' + r.Tingkat : str(r.Tingkat), sesi: r.Sesi, date:r.Tanggal||'', startTime:r.JamMulai||'', endTime:r.JamSelesai||'', durasi: num(r.DurasiMenit), token: r.Token, tokenActive: r.TokenAktif === 'YA', status: r.Status })); const a = activeJ(); if (a && a.Token) S().sessionToken = a.Token; } },
       { n: 'monitoring', sh: 'Respons_Siswa', k: ['ID_Respons'], wr: [], dep: ['Akun', 'Respons_Siswa', 'Jadwal_Ujian', 'Data_Pendukung_Rapor', 'Koreksi_Uraian'], items: () => [], row: i => i, load: () => {
         const sel = window.__monSel || '', js = D.Jadwal_Ujian || [], rs = D.Respons_Siswa || [], rap = {}, kor = {}, now = Date.now(), seen = {}, out = [];
         (D.Data_Pendukung_Rapor || []).forEach(r => { rap[r.KodeSiswa] = r; }); (D.Koreksi_Uraian || []).forEach(r => { kor[r.KodeSiswa + '|' + r.ID_Jadwal] = r; });
@@ -3525,6 +3580,8 @@ function writeResponsesBatch_(sessionId, rows) {
         (D.Akun || []).filter(a => a.Peran === 'Siswa').forEach(a => {
           const g = (str(a.Kelas).match(/\d+/) || [''])[0], mine = rs.filter(r => r.KodeSiswa === a.Kode), sc = {};
           mine.forEach(r => { const j = js.find(x => x.ID_Jadwal === r.ID_Jadwal), m = str(j && j.Mapel).toLowerCase(), v = r.NilaiAkhir === '' ? null : num(r.NilaiAkhir); if (m.includes('matematika')) sc.mtk = v; else if (m.includes('indonesia')) sc.ind = v; else if (m.includes('arab')) sc.arb = v; });
+          const meanField = field => { const vals=mine.map(r=>r[field]).filter(v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number); return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null; };
+          sc.obj=meanField('SkorOtomatis'); sc.essay=meanField('SkorUraian'); sc.final=meanField('NilaiAkhir');
           tg.forEach(j => {
             if (multi && !tm(j.Tingkat, g)) return;
             const cur = mine.find(r => j && r.ID_Jadwal === j.ID_Jadwal) || {}, pr = str(cur.Progres || '0/0').split('/').map(num), p = rap[a.Kode] || {}, k = (j && kor[a.Kode + '|' + j.ID_Jadwal]) || {};
@@ -3539,12 +3596,12 @@ function writeResponsesBatch_(sessionId, rows) {
       { n: 'rapor', sh: 'Data_Pendukung_Rapor', k: ['KodeSiswa'], wr: AG, nodel: true, dep: [], items: () => S().monitoring.filter(m => !m._dup), row: m => ({ KodeSiswa: m.code, Sakit: m.sick, Izin: m.permit, Alfa: m.absent, PengembanganDiri: m.ekskul, Akhlak: m.akhlak, CatatanWali: m.catatan }), load: () => { } },
       { n: 'koreksi', sh: 'Koreksi_Uraian', k: ['ID'], wr: AG, nodel: true, dep: [], items: () => S().monitoring.filter(m => m.essayScore != null || m.essayComment), row: m => ({ ID: 'KOR-' + m.code + '-' + (m._jid || 'X'), ID_Jadwal: m._jid, KodeSiswa: m.code, NamaSiswa: m._nm || m.name, Skor: m.essayScore == null ? '' : m.essayScore, Komentar: m.essayComment || '', Status: 'Dinilai', Korektor: S().currentUser.name }), load: () => { } },
       { n: 'help', sh: 'Permintaan_Bantuan', k: ['ID_Req'], wr: AD, dep: ['Permintaan_Bantuan'], items: () => S().helpQueue, row: i => ({ ID_Req: i.id, KodeSiswa: i.code, NamaSiswa: i.name, Kelas: i.kelas, Jenis: i.type, Alasan: i.reason, Status: i.status }), load: () => { S().helpQueue = (D.Permintaan_Bantuan || []).map(r => ({ id: r.ID_Req, code: r.KodeSiswa, name: r.NamaSiswa, kelas: r.Kelas, type: r.Jenis, reason: r.Alasan, status: r.Status })); } },
-      { n: 'questions', sh: 'Bank_Soal', k: ['ID_Soal'], wr: AG, dep: ['Bank_Soal'], items: () => S().questions, row: i => ({ ID_Soal: i.id, Mapel: i.mapel || '', Tingkat: i.tingkat || '', Bentuk: i.type, Kategori: i.category, Level: i.level || '', Stimulus: i.stimulus || '', GambarURL: i.gambar || '', Pertanyaan: i.stem, OpsiJSON: JSON.stringify(i.options || []), Kunci: i.kunci || '', Bobot: i.bobot || '2.5', Status: i.status || 'Draf' }), load: () => { S().questions = (D.Bank_Soal || []).map(r => ({ id: r.ID_Soal, type: r.Bentuk, category: r.Kategori, dir: AR.test(str(r.Pertanyaan)) ? 'RTL' : 'LTR', stem: r.Pertanyaan, options: jparse(r.OpsiJSON), stimulus: r.Stimulus || '', gambar: r.GambarURL || '', mapel: r.Mapel, tingkat: str(r.Tingkat), level: r.Level || '', kunci: r.Kunci || '', bobot: str(r.Bobot), status: r.Status || '' })); } },
+      { n: 'questions', sh: 'Bank_Soal', k: ['ID_Soal'], wr: AG, dep: ['Bank_Soal'], items: () => S().questions, row: i => ({ ID_Soal: i.id, Mapel: i.mapel || '', Tingkat: i.tingkat || '', Bentuk: i.type, Kategori: i.category, Level: i.level || '', Stimulus: i.stimulus || '', GambarURL: i.gambar || '', Pertanyaan: i.stem, OpsiJSON: JSON.stringify(i.options || []), Kunci: i.kunci || '', KunciIdeal:i.ideal||'', Rubrik:i.rubric||'', Bobot: i.bobot || '2.5', Status: i.status || 'Draf' }), load: () => { S().questions = (D.Bank_Soal || []).map(r => ({ id: r.ID_Soal, type: r.Bentuk, category: r.Kategori, dir: AR.test(str(r.Pertanyaan)) ? 'RTL' : 'LTR', stem: r.Pertanyaan, options: jparse(r.OpsiJSON), stimulus: r.Stimulus || '', gambar: r.GambarURL || '', mapel: r.Mapel, tingkat: str(r.Tingkat), level: r.Level || '', kunci: r.Kunci || '', ideal:r.KunciIdeal||'', rubric:r.Rubrik||'', bobot: str(r.Bobot), status: r.Status || '' })); } },
       { n: 'aiDrafts', sh: 'Draft_AI', k: ['ID'], wr: AG, dep: ['Draft_AI'], items: () => S().aiDrafts, row: i => ({ ID: i.id, Mapel: i.mapel, Bentuk: i.cat, Pertanyaan: i.stem, Status: i.status }), load: () => { S().aiDrafts = (D.Draft_AI || []).map(r => ({ id: r.ID, mapel: r.Mapel, cat: r.Bentuk, stem: r.Pertanyaan, status: r.Status })); } },
       { n: 'berita', sh: 'Berita_Acara', k: ['ID'], wr: AD, dep: ['Berita_Acara'], items: () => S().beritaAcara, row: i => ({ ID: i.id, Tanggal: i.date, Ruang: i.room, Pengawas: i.proctor, Kejadian: i.notes, Status: 'Final' }), load: () => { S().beritaAcara = (D.Berita_Acara || []).map(r => ({ id: r.ID, room: r.Ruang, proctor: r.Pengawas, date: r.Tanggal, notes: r.Kejadian })); } },
       { n: 'ann', sh: 'Pengumuman', k: ['ID'], wr: AD, dep: ['Pengumuman'], items: () => S().announcements, row: i => ({ ID: i.id, Waktu: i.time, Judul: 'Pengumuman', Isi: i.text, Target: i.scope, Status: 'Aktif' }), load: () => { S().announcements = (D.Pengumuman || []).filter(r => r.Status !== 'Dihapus').map(r => ({ id: r.ID, scope: r.Target, time: str(r.Waktu), text: r.Isi })); } },
       { n: 'audit', sh: 'Log_Audit', k: ['Waktu'], wr: [], dep: ['Log_Audit'], items: () => [], row: i => i, load: () => { const a = D.Log_Audit || []; S().auditLogs = a.slice(-100).reverse().map(r => ({ ts: str(r.Waktu).slice(11, 16) + ' WIB', actor: r.Pengguna, action: r.Aksi + ' · ' + r.Rincian })); S().backups = a.filter(r => r.Aksi === 'Backup Manual').reverse().map(r => ({ id: 'BK' + r.Waktu, label: str(r.Rincian).split('|')[0], fileId: str(r.Rincian).split('|')[1] || '', time: str(r.Waktu).replace('T', ' ').slice(0, 16) + ' UTC', size: 'Salinan Spreadsheet (Drive)' })); } },
-      { n: 'settings', sh: 'Pengaturan_Sistem', k: ['Kunci'], wr: AD, boot: true, dep: ['Pengaturan_Sistem'], items: () => ['schoolName', 'schoolYear', 'releaseMode', 'themeId', 'cornerStyle'].map(k => ({ k: k, v: S()[k] })), row: i => ({ Kunci: i.k, Nilai: str(i.v) }), load: () => { (D.Pengaturan_Sistem || []).forEach(r => { S()[r.Kunci] = r.Nilai; }); } }
+      { n: 'settings', sh: 'Pengaturan_Sistem', k: ['Kunci'], wr: AD, boot: true, dep: ['Pengaturan_Sistem'], items: () => ['schoolName', 'schoolYear', 'releaseMode', 'themeId', 'cornerStyle'].map(k => ({ k: k, v: S()[k] })), row: i => ({ Kunci: i.k, Nilai: str(i.v) }), load: () => { const rows=D.Pengaturan_Sistem||[]; rows.forEach(r => { if(r.Kunci) S()[r.Kunci] = r.Nilai; }); const b=rows.find(r=>r.KepalaSekolah||r.Logo||r.KopSurat||r.TandaTangan)||rows[0]||{}; S().schoolPrincipal=b.KepalaSekolah||S().schoolPrincipal||''; S().schoolLogo=b.Logo||S().schoolLogo||''; S().schoolLetterhead=b.KopSurat||S().schoolLetterhead||''; S().schoolSignature=b.TandaTangan||S().schoolSignature||''; } }
     ];
     const snap = {}; let busy = false, again = false, timer = null, hydrating = false, dirty = false, pulling = false, needRender = false; const H = {};
     const hs = s => { let x = 5381; for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return x; };
