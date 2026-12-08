@@ -3596,7 +3596,7 @@ function writeResponsesBatch_(sessionId, rows) {
     wrap('addAuditLog', (o, a) => { const r = o.apply(null, a); if (on()) api('audit', { aksi: a[1] }).catch(() => { }); return r; });
     wrap('submitSingleLogin', (o, a) => { window.__hy = true; return o.apply(null, a); });
     wrap('navigateTo', (nav, a) => {
-      if (window.__hy && on() && a[0] !== 'login' && role() !== 'siswa') { window.__hy = false; toast('Menyinkronkan data dari Spreadsheet...', 'info'); return hydrate().catch(() => { }).then(() => nav.apply(null, a)); }
+      if (window.__hy && on() && a[0] !== 'login' && role() !== 'siswa') { window.__hy = false; toast('TUNGGU YA', 'info'); return hydrate().catch(() => { }).then(() => nav.apply(null, a)); }
       const r = nav.apply(null, a); if (a[0] === 'rapor' && on()) raporBtn(); if (a[0] === 'monitoring' && on() && role() !== 'siswa') monSelUI(); return r;
     });
 
