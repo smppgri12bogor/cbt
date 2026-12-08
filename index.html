@@ -3301,5 +3301,396 @@ function writeResponsesBatch_(sessionId, rows) {
       navigateTo(state.currentView || 'login');
     });
   </script>
+
+  <!-- ===== PHELAS SYNC MODULE: sinkronisasi HTML <-> code.gs <-> Spreadsheet ===== -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <script>
+  (function () {
+    // >>> ISI URL WEB APP (Deploy > Web app > /exec) DI SINI, atau klik tombol "Hubungkan" di panel <<<
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwGrKdcAad2jx2Ha1CNBMOorfOd4hdB-TnRz60X0j7lYz43tsgsqwFD8d4t75ZPGkvO8g/exec';
+    const GAS_URL = localStorage.getItem('phelas_gas_url') || DEFAULT_GAS_URL;
+    const SES = { token: sessionStorage.getItem('phelas_tok') || '' };
+    let META = null; const PN = {};
+    const ENUM = { Peran: ['Super Admin', 'Guru', 'Siswa'], Status: ['Aktif', 'Terkunci', 'Disetujui', 'Draf', 'Menunggu', 'Selesai', 'Berlangsung', 'Belum Mulai'], TokenAktif: ['YA', 'TIDAK'], ModeRilis: ['Langsung', 'Manual', 'Terjadwal'], Tipe: ['Kelas', 'Mapel', 'Ruang', 'Sesi'], Bentuk: ['Pilihan Ganda', 'Pilihan Ganda Kompleks', 'Benar/Salah', 'Menjodohkan', 'Isian Singkat', 'Uraian'], Level: ['L1', 'L2', 'L3'], StatusUjian: ['Mengerjakan', 'Selesai', 'Terputus'] };
+    const LONG = ['Stimulus', 'Pertanyaan', 'OpsiJSON', 'JawabanJSON', 'Isi', 'Kejadian', 'Rincian', 'CatatanWali', 'Alasan', 'Jawaban', 'Komentar', 'Pembahasan'];
+    const VIEWS = {
+      'admin-akun': [{ s: 'Akun', t: 'Database Akun' }],
+      'admin-peserta': [{ s: 'Akun', t: 'Database Siswa', w: { Peran: 'Siswa' } }],
+      'admin-master': [{ s: 'Master_Sekolah', t: 'Database Data Master' }],
+      'admin-jadwal': [{ s: 'Jadwal_Ujian', t: 'Database Jadwal & Token' }],
+      'admin-plotting': [{ s: 'Plotting_Ruang', t: 'Database Plotting Ruang' }],
+      'monitoring': [{ s: 'Respons_Siswa', t: 'Database Respons Siswa' }, { s: 'Permintaan_Bantuan', t: 'Database Permintaan Bantuan' }],
+      'rekap': [{ s: 'Respons_Siswa', t: 'Database Rekap Nilai' }],
+      'admin-berita': [{ s: 'Berita_Acara', t: 'Database Berita Acara' }],
+      'admin-pengumuman': [{ s: 'Pengumuman', t: 'Database Pengumuman' }],
+      'admin-backup': [{ s: 'Log_Audit', t: 'Database Log Audit' }],
+      'admin-pengaturan': [{ s: 'Pengaturan_Sistem', t: 'Database Pengaturan' }],
+      'rapor': [{ s: 'Data_Pendukung_Rapor', t: 'Database Data Rapor' }],
+      'kisi-ai': [{ s: 'Kisi_Kisi', t: 'Database Kisi-Kisi' }, { s: 'Draft_AI', t: 'Database Draf Soal AI' }],
+      'guru-bank-soal': [{ s: 'Bank_Soal', t: 'Database Bank Soal' }, { s: 'Koreksi_Uraian', t: 'Database Koreksi Uraian' }]
+    };
+    const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const toast = (m, t) => (window.notifyToast ? notifyToast(m, t || 'info') : alert(m));
+    const connected = () => /^https:/.test(GAS_URL);
+
+    async function api(action, body) {
+      if (!connected()) throw new Error('URL Web App belum diisi. Klik "Hubungkan" lalu tempel URL deployment (/exec).');
+      const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, token: SES.token }, body || {})) });
+      const j = await r.json();
+      if (j.code === 'UNAUTHORIZED') { SES.token = ''; sessionStorage.removeItem('phelas_tok'); }
+      if (j.status !== 'ok') { const e = new Error(j.message || 'Permintaan gagal'); e.resp = j; throw e; }
+      return j;
+    }
+    window.phelasApi = api; window.phelasConnected = connected; window.phelasSession = SES;
+    async function meta() { if (!META) META = await api('crudMeta'); return META; }
+    function setGasUrl() { const u = prompt('Tempel URL Web App Apps Script (diawali https://script.google.com/.../exec):', connected() ? GAS_URL : ''); if (u && /^https:/.test(u.trim())) { localStorage.setItem('phelas_gas_url', u.trim()); location.reload(); } }
+
+    // ---------- LOGIN SERVER (demo lokal tetap berjalan bila URL belum diisi) ----------
+    const demoLogin = window.submitSingleLogin;
+    window.submitSingleLogin = async function () {
+      if (!connected()) return demoLogin();
+      const code = (document.getElementById('loginCodeInput').value || '').trim().toUpperCase();
+      document.getElementById('loginErrorBox').classList.add('hidden');
+      try {
+        const j = await api('login', { code: code });
+        SES.token = j.token; sessionStorage.setItem('phelas_tok', j.token); META = null; state.srvJadwals = j.jadwals || [];
+        const u = j.user, role = u.role === 'Super Admin' ? 'admin' : u.role === 'Guru' ? 'guru' : 'siswa';
+        state.currentRole = role;
+        state.currentUser = { name: u.nama, role: role === 'admin' ? 'SUPER_ADMIN' : role.toUpperCase(), code: u.kode, kelas: u.kelas || '', ruang: u.ruang || '' };
+        if (role === 'siswa') {
+          if (!state.students.find(s => s.code === u.kode)) state.students.push({ id: 'S' + u.kode, code: u.kode, name: u.nama, kelas: u.kelas, ruang: u.ruang, nis: u.nis });
+          const h = document.getElementById('stuWelcomeHeading'), s2 = document.getElementById('stuWelcomeSub');
+          if (h) h.textContent = 'Halo, ' + String(u.nama).split(' ')[0] + '! Semangat, kamu pasti bisa!';
+          if (s2) s2.textContent = 'Kelas ' + u.kelas + ' · ' + u.ruang + ' · Kode: ' + u.kode;
+        }
+        navigateTo(role === 'admin' ? 'admin-dashboard' : role === 'guru' ? 'guru-bank-soal' : 'siswa-beranda');
+        toast('Selamat datang, ' + u.nama, 'success');
+      } catch (e) {
+        const r = e.resp || {};
+        document.getElementById('loginErrorTitle').textContent = r.title || 'Tidak dapat masuk';
+        document.getElementById('loginErrorDesc').textContent = r.message || e.message;
+        document.getElementById('loginErrorBox').classList.remove('hidden');
+      }
+    };
+    const baseLogout = window.logoutToLogin;
+    window.logoutToLogin = function () { SES.token = ''; sessionStorage.removeItem('phelas_tok'); META = null; baseLogout(); };
+    const baseNav = window.navigateTo;
+    window.navigateTo = function (v, s) { baseNav(v, s); (VIEWS[v] || []).forEach((c, i) => mountPanel(v, i, c)); };
+    window.__baseNav = baseNav;
+
+    // ---------- PANEL CRUD ----------
+    const keyOf = (s, r) => META.keys[s].map(k => String(r[k] == null ? '' : r[k]).trim()).join('|');
+    function mountPanel(v, i, cfg) {
+      const id = v + '-' + i; let host = document.getElementById('crud-' + id);
+      if (!host) { host = document.createElement('div'); host.id = 'crud-' + id; host.className = 'crud-host no-print'; document.getElementById('view-' + v).appendChild(host); }
+      const p = PN[id] || (PN[id] = { id: id, cfg: cfg, rows: [], q: '', fc: '', fv: '', sc: '', sd: 1, sel: new Set(), pg: 0 });
+      if (!host.dataset.bound) { bind(host, p); host.dataset.bound = '1'; }
+      load(p, host);
+    }
+    async function load(p, host) {
+      host.innerHTML = '<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 text-sm text-brand-muted">Memuat data dari Spreadsheet...</div>';
+      try {
+        if (!SES.token) throw new Error('Belum terhubung ke Spreadsheet. Isi URL Web App lalu masuk memakai kode asli (bukan demo lokal).');
+        await meta();
+        const j = await api('crudList', { sheet: p.cfg.s });
+        p.rows = (j.rows || []).filter(r => !p.cfg.w || Object.keys(p.cfg.w).every(k => r[k] === p.cfg.w[k]));
+        p.sel.clear(); p.pg = 0; shell(p, host);
+      } catch (e) {
+        host.innerHTML = '<div class="rounded-card bg-warning-container text-warning-onContainer p-5 text-sm flex flex-wrap items-center justify-between gap-3"><span><b>' + E(p.cfg.t) + ':</b> ' + E(e.message) + '</span><span class="flex gap-2"><button data-a="cfg" class="px-3 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Hubungkan</button><button data-a="rel" class="px-3 py-2 rounded-btn bg-brand-surfaceCard text-xs font-semibold border border-brand-border">Coba lagi</button></span></div>';
+      }
+    }
+    function view(p) {
+      const cols = META.schema[p.cfg.s]; let r = p.rows;
+      if (p.q) { const q = p.q.toLowerCase(); r = r.filter(x => cols.some(c => String(x[c] == null ? '' : x[c]).toLowerCase().includes(q))); }
+      if (p.fc && p.fv !== '') r = r.filter(x => String(x[p.fc] == null ? '' : x[p.fc]) === p.fv);
+      if (p.sc) r = r.slice().sort((a, b) => String(a[p.sc] == null ? '' : a[p.sc]).localeCompare(String(b[p.sc] == null ? '' : b[p.sc]), 'id', { numeric: true }) * p.sd);
+      return r;
+    }
+    const btn = (a, ic, l, c) => '<button type="button" data-a="' + a + '" class="min-h-[40px] px-3 py-2 rounded-btn text-xs font-semibold inline-flex items-center gap-1.5 ' + (c || 'bg-brand-surfaceHigh hover:bg-brand-secondarySoft') + '"><span class="material-symbols-outlined text-[18px]">' + ic + '</span>' + l + '</button>';
+    function shell(p, host) {
+      const s = p.cfg.s, cols = META.schema[s], ro = META.ro.indexOf(s) >= 0, canW = META.acl[s].w.indexOf(META.role) >= 0;
+      const vals = p.fc ? Array.from(new Set(p.rows.map(r => String(r[p.fc] == null ? '' : r[p.fc])))).sort().slice(0, 80) : [];
+      host.innerHTML = '<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 sm:p-5 shadow-sm flex flex-col gap-3 mt-5">' +
+        '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-headline text-lg">' + E(p.cfg.t) + '</h3><p class="text-[11px] text-brand-muted font-mono">Sheet: ' + s + ' · tersinkron dengan Spreadsheet' + (canW ? '' : ' · hanya lihat') + '</p></div><span id="cnt-' + p.id + '" class="px-3 py-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold tabular-nums"></span></div>' +
+        '<div class="flex flex-wrap gap-2">' + (canW && !ro ? btn('add', 'add', 'Tambah', 'bg-brand-primary text-brand-onPrimary') + btn('edit', 'edit', 'Edit') : '') + (canW ? btn('del', 'delete', 'Hapus', 'bg-danger-container text-danger-onContainer') : '') +
+        (canW && !ro ? btn('imx', 'upload_file', 'Import Excel') + btn('imw', 'description', 'Import Word') + btn('tpl', 'download', 'Template') : '') + btn('xls', 'table_view', 'Ekspor Excel') + btn('pdf', 'picture_as_pdf', 'Ekspor PDF') + btn('rel', 'refresh', 'Muat ulang') + btn('cfg', 'link', 'Hubungkan') + '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input data-a="q" value="' + E(p.q) + '" placeholder="Cari nama, kode, kelas, dll..." class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm">' +
+        '<select data-a="fc" class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm"><option value="">Filter: semua kolom</option>' + cols.map(c => '<option ' + (p.fc === c ? 'selected' : '') + '>' + c + '</option>').join('') + '</select>' +
+        '<select data-a="fv" ' + (p.fc ? '' : 'disabled') + ' class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm"><option value="">Semua nilai</option>' + vals.map(v => '<option ' + (p.fv === v ? 'selected' : '') + ' value="' + E(v) + '">' + (E(v) || '(kosong)') + '</option>').join('') + '</select></div>' +
+        '<div id="body-' + p.id + '" class="overflow-x-auto"></div>' +
+        '<input type="file" data-a="fx" accept=".xlsx,.xls,.csv" class="hidden"><input type="file" data-a="fw" accept=".docx" class="hidden"></div>';
+      body(p);
+    }
+    function body(p) {
+      const s = p.cfg.s, cols = META.schema[s], rows = view(p), per = 50, pages = Math.max(1, Math.ceil(rows.length / per));
+      if (p.pg >= pages) p.pg = pages - 1;
+      const sl = rows.slice(p.pg * per, p.pg * per + per), allSel = rows.length && rows.every(r => p.sel.has(keyOf(s, r)));
+      const cnt = document.getElementById('cnt-' + p.id); if (cnt) cnt.textContent = rows.length + ' data · ' + p.sel.size + ' dipilih';
+      const el = document.getElementById('body-' + p.id); if (!el) return;
+      el.innerHTML = rows.length ? '<table class="w-full text-xs tabular-nums"><thead><tr class="text-left text-brand-muted"><th class="p-2"><input type="checkbox" data-a="all" ' + (allSel ? 'checked' : '') + ' aria-label="Pilih semua"></th>' +
+        cols.map(c => '<th class="p-2 whitespace-nowrap cursor-pointer select-none" data-a="sort" data-c="' + c + '">' + c + (p.sc === c ? (p.sd > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('') + '<th class="p-2">Aksi</th></tr></thead><tbody>' +
+        sl.map(r => { const k = keyOf(s, r); return '<tr class="border-t border-brand-border/40 hover:bg-brand-surfaceLow"><td class="p-2"><input type="checkbox" data-a="chk" data-k="' + E(encodeURIComponent(k)) + '" ' + (p.sel.has(k) ? 'checked' : '') + '></td>' +
+          cols.map(c => { const t = String(r[c] == null ? '' : r[c]); return '<td class="p-2 max-w-[220px] truncate" title="' + E(t) + '">' + E(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</td>'; }).join('') +
+          '<td class="p-2 whitespace-nowrap"><button data-a="edit" data-k="' + E(encodeURIComponent(k)) + '" class="p-1 rounded-btn hover:bg-brand-secondarySoft" aria-label="Edit"><span class="material-symbols-outlined text-[18px]">edit</span></button></td></tr>'; }).join('') +
+        '</tbody></table><div class="flex items-center justify-between mt-3 text-xs"><span>Halaman ' + (p.pg + 1) + ' / ' + pages + '</span><span class="flex gap-2"><button data-a="pg" data-d="-1" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh">Sebelumnya</button><button data-a="pg" data-d="1" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh">Berikutnya</button></span></div>'
+        : '<div class="py-8 rounded-panel bg-brand-surfaceLow text-center text-xs text-brand-muted">Belum ada data — tambahkan data atau impor dari Excel/Word untuk memulai.</div>';
+    }
+    function printTable(t, cols, rows) { // PDF via mesin cetak browser: huruf Arab (RTL) tampil benar
+      const w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk membuat PDF.', 'warning');
+      w.document.write('<html><head><meta charset="utf-8"><title>' + E(t) + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic&family=Instrument+Sans&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}body{font:10px "Instrument Sans","Noto Sans Arabic",sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:3px 4px;text-align:start;vertical-align:top;word-break:break-word}th{background:#5525C0;color:#fff}</style></head><body><h3>' + E(t) + ' — PHELAS CBT Online</h3><table><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td dir="auto">' + E(r[c]) + '</td>').join('') + '</tr>').join('') + '</tbody></table><script>setTimeout(function(){window.print()},900)<\/script></body></html>'); w.document.close();
+    }
+    function selRows(p) { const rs = view(p); return p.sel.size ? rs.filter(r => p.sel.has(keyOf(p.cfg.s, r))) : rs; }
+    async function run(p, host, fn, okMsg) { try { await fn(); toast(okMsg, 'success'); await load(p, host); if (window.phelasRehydrate) window.phelasRehydrate(); } catch (e) { toast(e.message, 'error'); } }
+
+    function bind(host, p) {
+      host.addEventListener('input', e => { if (e.target.dataset.a === 'q') { p.q = e.target.value; p.pg = 0; body(p); } });
+      host.addEventListener('change', e => {
+        const t = e.target, a = t.dataset.a, s = p.cfg.s;
+        if (a === 'fc') { p.fc = t.value; p.fv = ''; p.pg = 0; shell(p, host); }
+        else if (a === 'fv') { p.fv = t.value; p.pg = 0; body(p); }
+        else if (a === 'all') { view(p).forEach(r => t.checked ? p.sel.add(keyOf(s, r)) : p.sel.delete(keyOf(s, r))); body(p); }
+        else if (a === 'chk') { const k = decodeURIComponent(t.dataset.k); t.checked ? p.sel.add(k) : p.sel.delete(k); body(p); }
+        else if (a === 'fx' && t.files[0]) { importExcel(p, host, t.files[0]); t.value = ''; }
+        else if (a === 'fw' && t.files[0]) { importWord(p, host, t.files[0]); t.value = ''; }
+      });
+      host.addEventListener('click', e => {
+        const t = e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a, s = p.cfg.s;
+        if (a === 'sort') { p.sd = p.sc === t.dataset.c ? -p.sd : 1; p.sc = t.dataset.c; body(p); }
+        else if (a === 'pg') { p.pg = Math.max(0, p.pg + Number(t.dataset.d)); body(p); }
+        else if (a === 'rel') load(p, host);
+        else if (a === 'cfg') setGasUrl();
+        else if (a === 'add') form(p, host, null);
+        else if (a === 'edit') {
+          const k = t.dataset.k ? decodeURIComponent(t.dataset.k) : Array.from(p.sel)[0];
+          if (!t.dataset.k && p.sel.size !== 1) return toast('Pilih tepat satu baris untuk diedit.', 'warning');
+          form(p, host, p.rows.find(r => keyOf(s, r) === k));
+        } else if (a === 'del') {
+          if (!p.sel.size) return toast('Centang data yang akan dihapus.', 'warning');
+          if (confirm('Hapus ' + p.sel.size + ' data dari Spreadsheet? Tindakan ini tidak dapat dibatalkan.')) run(p, host, () => api('crudDelete', { sheet: s, ids: Array.from(p.sel) }), 'Data berhasil dihapus.');
+        } else if (a === 'imx') host.querySelector('[data-a=fx]').click();
+        else if (a === 'imw') host.querySelector('[data-a=fw]').click();
+        else if (a === 'tpl') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([META.schema[s]]), s.slice(0, 31)); XLSX.writeFile(wb, 'Template_' + s + '.xlsx'); }
+        else if (a === 'xls') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(selRows(p), { header: META.schema[s] }), s.slice(0, 31)); XLSX.writeFile(wb, s + '_' + new Date().toISOString().slice(0, 10) + '.xlsx'); }
+        else if (a === 'pdf') { const cols = META.schema[s]; if (selRows(p).some(r => cols.some(c => /[\u0600-\u06FF]/.test(String(r[c] == null ? '' : r[c]))))) return printTable(p.cfg.t, cols, selRows(p)); const d = new jspdf.jsPDF({ orientation: 'l', unit: 'pt', format: 'a4' }); d.setFontSize(12); d.text(p.cfg.t + ' — PHELAS CBT Online', 30, 28); d.autoTable({ startY: 40, head: [cols], body: selRows(p).map(r => cols.map(c => String(r[c] == null ? '' : r[c]).slice(0, 80))), styles: { fontSize: 6, cellPadding: 2 }, headStyles: { fillColor: [85, 37, 192] } }); d.save(s + '.pdf'); }
+      });
+    }
+    function form(p, host, row) {
+      const s = p.cfg.s, cols = META.schema[s], isNew = !row, ks = META.keys[s];
+      const o = document.createElement('div'); o.className = 'fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-3';
+      o.innerHTML = '<div class="w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-card bg-brand-surfaceCard p-5 flex flex-col gap-3"><h3 class="font-headline text-lg">' + (isNew ? 'Tambah' : 'Edit') + ' · ' + E(p.cfg.t) + '</h3>' +
+        cols.map(c => { const v = row ? row[c] : (p.cfg.w && p.cfg.w[c] !== undefined ? p.cfg.w[c] : ''), lock = !isNew && ks.indexOf(c) >= 0, cm = 'w-full px-3 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm ' + (lock ? 'opacity-60' : '');
+          return '<label class="text-xs font-semibold text-brand-muted">' + c + (isNew && ks.indexOf(c) >= 0 ? ' <i class="font-normal">(kosongkan = otomatis)</i>' : '') + (LONG.indexOf(c) >= 0 ? '<textarea name="' + c + '" rows="3" class="' + cm + ' mt-1" ' + (lock ? 'readonly' : '') + '>' + E(v) + '</textarea>' : '<input name="' + c + '" value="' + E(v) + '" list="dl-' + c + '" class="' + cm + ' mt-1" ' + (lock ? 'readonly' : '') + '>' + (ENUM[c] ? '<datalist id="dl-' + c + '">' + ENUM[c].map(x => '<option>' + x + '</option>').join('') + '</datalist>' : '')) + '</label>'; }).join('') +
+        '<div class="flex justify-end gap-2 pt-2"><button type="button" data-x="no" class="px-4 py-2.5 rounded-btn bg-brand-surfaceHigh text-sm font-semibold">Batal</button><button type="button" data-x="ok" class="px-4 py-2.5 rounded-btn bg-brand-primary text-brand-onPrimary text-sm font-semibold">Simpan</button></div></div>';
+      document.body.appendChild(o);
+      o.addEventListener('click', ev => {
+        const x = ev.target.dataset.x; if (ev.target === o || x === 'no') return o.remove();
+        if (x === 'ok') { const r = {}; o.querySelectorAll('[name]').forEach(i => { r[i.name] = i.value.trim(); }); o.remove(); run(p, host, () => api('crudSave', { sheet: s, row: r }), 'Data tersimpan ke Spreadsheet.'); }
+      });
+    }
+    const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
+    function mapRows(p, list) {
+      const cols = META.schema[p.cfg.s], mp = {}; cols.forEach(c => { mp[norm(c)] = c; });
+      return list.map(r => { const o = Object.assign({}, p.cfg.w || {}); Object.keys(r).forEach(k => { if (mp[norm(k)]) o[mp[norm(k)]] = String(r[k]); }); return o; }).filter(o => Object.keys(o).length > Object.keys(p.cfg.w || {}).length);
+    }
+    async function sendRows(p, host, rows) {
+      if (!rows.length) return toast('Tidak ada baris yang cocok dengan kolom sheet. Pakai tombol Template.', 'warning');
+      await run(p, host, async () => { for (let i = 0; i < rows.length; i += 300) await api('crudImport', { sheet: p.cfg.s, rows: rows.slice(i, i + 300) }); }, rows.length + ' baris diimpor.');
+    }
+    async function importExcel(p, host, f) {
+      try { const wb = XLSX.read(await f.arrayBuffer()); sendRows(p, host, mapRows(p, XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' }))); } catch (e) { toast('Gagal membaca Excel: ' + e.message, 'error'); }
+    }
+    async function importWord(p, host, f) {
+      try {
+        const html = (await mammoth.convertToHtml({ arrayBuffer: await f.arrayBuffer() })).value, doc = new DOMParser().parseFromString(html, 'text/html'), tb = doc.querySelector('table');
+        if (tb) { const trs = Array.from(tb.querySelectorAll('tr')).map(tr => Array.from(tr.children).map(td => td.textContent.trim())), h = trs.shift(); return sendRows(p, host, mapRows(p, trs.map(r => { const o = {}; h.forEach((k, i) => { o[k] = r[i] || ''; }); return o; }))); }
+        if (p.cfg.s !== 'Bank_Soal') return toast('Word untuk sheet ini harus berupa tabel dengan baris judul kolom (lihat Template).', 'warning');
+        const mapel = prompt('Mapel untuk soal impor ini?') || '', tingkat = prompt('Tingkat/kelas (mis. 8)?') || '', out = []; let cur = null;
+        doc.querySelectorAll('p,li').forEach(el => {
+          const t = el.textContent.trim(); let m;
+          if ((m = t.match(/^\d+[.)]\s*(.+)/))) { cur = { Mapel: mapel, Tingkat: tingkat, Bentuk: 'Pilihan Ganda', Pertanyaan: m[1], opts: [], Kunci: '', Bobot: '2.5', Status: 'Draf' }; out.push(cur); }
+          else if (cur && (m = t.match(/^([A-Ea-e])[.)]\s*(.+)/))) cur.opts.push(m[1].toUpperCase() + '. ' + m[2]);
+          else if (cur && (m = t.match(/^(?:kunci|jawaban)\s*[:=]\s*([A-Ea-e])/i))) cur.Kunci = m[1].toUpperCase();
+        });
+        sendRows(p, host, out.map(q => { q.OpsiJSON = JSON.stringify(q.opts); delete q.opts; return q; }));
+      } catch (e) { toast('Gagal membaca Word: ' + e.message, 'error'); }
+    }
+  })();
+  </script>
+
+
+  <!-- ===== PHELAS SYNC ENGINE: state layar lama <-> Spreadsheet (dua arah) + alur siswa ===== -->
+  <script>
+  (function () {
+    const S = () => state, api = (a, b) => window.phelasApi(a, b), $ = id => document.getElementById(id);
+    const on = () => window.phelasConnected() && !!window.phelasSession.token;
+    const toast = (m, t) => window.notifyToast(m, t || 'info');
+    const num = v => { const n = Number(v); return isNaN(n) ? 0 : n; };
+    const str = v => String(v == null ? '' : v);
+    const ROLE = { SUPER_ADMIN: 'Super Admin', GURU: 'Guru', SISWA: 'Siswa' }, ROLEB = { 'Super Admin': 'SUPER_ADMIN', Guru: 'GURU', Siswa: 'SISWA' };
+    const AR = /[\u0600-\u06FF]/, D = {};
+    const tm = (jt, bt) => { const n = String(jt).match(/\d+/g) || [], b = String(bt).match(/\d+/); return !n.length || !b || (+b[0] >= +n[0] && +b[0] <= +n[n.length - 1]); };
+    const jparse = s => { try { return JSON.parse(s || '[]'); } catch (e) { return []; } };
+    const activeJ = () => { const j = D.Jadwal_Ujian || []; return j.find(x => x.Status === 'Berlangsung') || j[0] || null; };
+    const AD = ['admin'], AG = ['admin', 'guru'];
+    const master = (n, tipe, ld, rw) => ({ n: n, sh: 'Master_Sekolah', k: ['Tipe', 'Kode'], wr: AD, boot: true, dep: ['Master_Sekolah'], items: () => S()[n], row: i => Object.assign({ Tipe: tipe, Kode: i.id }, rw(i)), load: () => { S()[n] = (D.Master_Sekolah || []).filter(r => r.Tipe === tipe).map(ld); } });
+    const MAPS = [
+      { n: 'accounts', sh: 'Akun', k: ['Kode'], wr: AD, dep: ['Akun'], items: () => S().accounts, row: i => ({ Kode: str(i.code).toUpperCase(), Nama: i.name, Peran: ROLE[i.role] || 'Guru' }), load: () => { S().accounts = (D.Akun || []).filter(r => r.Peran !== 'Siswa').map(r => ({ id: 'A-' + r.Kode, name: r.Nama, role: ROLEB[r.Peran] || 'GURU', code: r.Kode, status: r.Status || 'Aktif' })); } },
+      { n: 'students', sh: 'Akun', k: ['Kode'], wr: AD, dep: ['Akun'], items: () => S().students, row: i => ({ Kode: str(i.code).toUpperCase(), Nama: i.name, Peran: 'Siswa', Kelas: i.kelas, Ruang: i.ruang, NIS: str(i.nis) }), load: () => { S().students = (D.Akun || []).filter(r => r.Peran === 'Siswa').map(r => ({ id: 'S-' + r.Kode, code: r.Kode, nis: str(r.NIS), name: r.Nama, kelas: r.Kelas, ruang: r.Ruang, sesi: '' })); } },
+      { n: 'plot', sh: 'Plotting_Ruang', k: ['KodeSiswa'], wr: AD, dep: ['Plotting_Ruang', 'Akun'], items: () => S().students, row: s => ({ KodeSiswa: s.code, NamaSiswa: s.name, Kelas: s.kelas, Ruang: s.ruang, Sesi: s.sesi || '' }), load: () => { const m = {}; (D.Plotting_Ruang || []).forEach(r => { m[r.KodeSiswa] = r; }); S().students.forEach(s => { const r = m[s.code]; if (r) { s.sesi = r.Sesi; if (r.Ruang) s.ruang = r.Ruang; } }); } },
+      master('classes', 'Kelas', r => ({ id: r.Kode, grade: str(r.Keterangan), name: r.Nama }), i => ({ Nama: i.name, Keterangan: i.grade })),
+      master('subjects', 'Mapel', r => ({ id: r.Kode, name: r.Nama, kkm: num(r.Kapasitas) || 75 }), i => ({ Nama: i.name, Kapasitas: i.kkm })),
+      master('rooms', 'Ruang', r => ({ id: r.Kode, name: r.Nama, cap: num(r.Kapasitas) }), i => ({ Nama: i.name, Kapasitas: i.cap })),
+      master('sessions', 'Sesi', r => ({ id: r.Kode, name: r.Nama, time: str(r.Keterangan) }), i => ({ Nama: i.name, Keterangan: i.time })),
+      { n: 'schedules', sh: 'Jadwal_Ujian', k: ['ID_Jadwal'], wr: AD, dep: ['Jadwal_Ujian'], items: () => S().schedules, row: i => ({ ID_Jadwal: i.id, Mapel: i.mapel, Tingkat: str(i.kelas).replace(/^Kelas\s*/, ''), Sesi: i.sesi, DurasiMenit: i.durasi, Token: i.token, TokenAktif: i.tokenActive ? 'YA' : 'TIDAK', Status: i.status }), load: () => { S().schedules = (D.Jadwal_Ujian || []).map(r => ({ id: r.ID_Jadwal, mapel: r.Mapel, kelas: /^\d+$/.test(str(r.Tingkat)) ? 'Kelas ' + r.Tingkat : str(r.Tingkat), sesi: r.Sesi, durasi: num(r.DurasiMenit), token: r.Token, tokenActive: r.TokenAktif === 'YA', status: r.Status })); const a = activeJ(); if (a && a.Token) S().sessionToken = a.Token; } },
+      { n: 'monitoring', sh: 'Respons_Siswa', k: ['ID_Respons'], wr: [], dep: ['Akun', 'Respons_Siswa', 'Jadwal_Ujian', 'Data_Pendukung_Rapor', 'Koreksi_Uraian'], items: () => [], row: i => i, load: () => {
+        const act = activeJ(), rs = D.Respons_Siswa || [], rap = {}, kor = {}, now = Date.now();
+        (D.Data_Pendukung_Rapor || []).forEach(r => { rap[r.KodeSiswa] = r; }); (D.Koreksi_Uraian || []).forEach(r => { kor[r.KodeSiswa] = r; });
+        S().monitoring = (D.Akun || []).filter(a => a.Peran === 'Siswa').map(a => {
+          const mine = rs.filter(r => r.KodeSiswa === a.Kode), cur = mine.find(r => act && r.ID_Jadwal === act.ID_Jadwal) || {}, pr = str(cur.Progres || '0/0').split('/').map(num);
+          let st = cur.StatusUjian || 'Belum Login';
+          if (a.Status === 'Terkunci') st = 'Terkunci'; else if (st === 'Mengerjakan' && cur.WaktuKirim && now - Date.parse(cur.WaktuKirim) > 8 * 60000) st = 'Terputus';
+          const sc = {}; mine.forEach(r => { const j = (D.Jadwal_Ujian || []).find(x => x.ID_Jadwal === r.ID_Jadwal), m = str(j && j.Mapel).toLowerCase(), v = r.NilaiAkhir === '' ? null : num(r.NilaiAkhir); if (m.includes('matematika')) sc.mtk = v; else if (m.includes('indonesia')) sc.ind = v; else if (m.includes('arab')) sc.arb = v; });
+          const p = rap[a.Kode] || {}, k = kor[a.Kode] || {};
+          return { id: 'M-' + a.Kode, code: a.Kode, nis: str(a.NIS), name: a.Nama, kelas: a.Kelas, ruang: a.Ruang, status: st, answered: pr[0] || 0, totalQ: pr[1] || 0, remainingSec: num(cur.SisaDetik) + num(cur.TambahDetik), violations: num(a.Pelanggaran), essayScore: k.Skor === undefined || k.Skor === '' ? null : num(k.Skor), essayComment: k.Komentar || '', scores: sc, sick: num(p.Sakit), permit: num(p.Izin), absent: num(p.Alfa), ekskul: p.PengembanganDiri || '', akhlak: p.Akhlak || '', catatan: p.CatatanWali || '', _jid: act ? act.ID_Jadwal : '' };
+        });
+        if (S().monitoring[0]) selectedEssayStudentId = S().monitoring[0].id;
+      } },
+      { n: 'rapor', sh: 'Data_Pendukung_Rapor', k: ['KodeSiswa'], wr: AG, nodel: true, dep: [], items: () => S().monitoring, row: m => ({ KodeSiswa: m.code, Sakit: m.sick, Izin: m.permit, Alfa: m.absent, PengembanganDiri: m.ekskul, Akhlak: m.akhlak, CatatanWali: m.catatan }), load: () => { } },
+      { n: 'koreksi', sh: 'Koreksi_Uraian', k: ['ID'], wr: AG, nodel: true, dep: [], items: () => S().monitoring.filter(m => m.essayScore != null || m.essayComment), row: m => ({ ID: 'KOR-' + m.code + '-' + (m._jid || 'X'), ID_Jadwal: m._jid, KodeSiswa: m.code, NamaSiswa: m.name, Skor: m.essayScore == null ? '' : m.essayScore, Komentar: m.essayComment || '', Status: 'Dinilai', Korektor: S().currentUser.name }), load: () => { } },
+      { n: 'help', sh: 'Permintaan_Bantuan', k: ['ID_Req'], wr: AD, dep: ['Permintaan_Bantuan'], items: () => S().helpQueue, row: i => ({ ID_Req: i.id, KodeSiswa: i.code, NamaSiswa: i.name, Kelas: i.kelas, Jenis: i.type, Alasan: i.reason, Status: i.status }), load: () => { S().helpQueue = (D.Permintaan_Bantuan || []).map(r => ({ id: r.ID_Req, code: r.KodeSiswa, name: r.NamaSiswa, kelas: r.Kelas, type: r.Jenis, reason: r.Alasan, status: r.Status })); } },
+      { n: 'questions', sh: 'Bank_Soal', k: ['ID_Soal'], wr: AG, dep: ['Bank_Soal'], items: () => S().questions, row: i => ({ ID_Soal: i.id, Mapel: i.mapel || '', Tingkat: i.tingkat || '', Bentuk: i.type, Kategori: i.category, Level: i.level || '', Stimulus: i.stimulus || '', GambarURL: i.gambar || '', Pertanyaan: i.stem, OpsiJSON: JSON.stringify(i.options || []), Kunci: i.kunci || '', Bobot: i.bobot || '2.5', Status: i.status || 'Draf' }), load: () => { S().questions = (D.Bank_Soal || []).map(r => ({ id: r.ID_Soal, type: r.Bentuk, category: r.Kategori, dir: AR.test(str(r.Pertanyaan)) ? 'RTL' : 'LTR', stem: r.Pertanyaan, options: jparse(r.OpsiJSON), stimulus: r.Stimulus || '', gambar: r.GambarURL || '', mapel: r.Mapel, tingkat: str(r.Tingkat), level: r.Level || '', kunci: r.Kunci || '', bobot: str(r.Bobot), status: r.Status || '' })); } },
+      { n: 'aiDrafts', sh: 'Draft_AI', k: ['ID'], wr: AG, dep: ['Draft_AI'], items: () => S().aiDrafts, row: i => ({ ID: i.id, Mapel: i.mapel, Bentuk: i.cat, Pertanyaan: i.stem, Status: i.status }), load: () => { S().aiDrafts = (D.Draft_AI || []).map(r => ({ id: r.ID, mapel: r.Mapel, cat: r.Bentuk, stem: r.Pertanyaan, status: r.Status })); } },
+      { n: 'berita', sh: 'Berita_Acara', k: ['ID'], wr: AD, dep: ['Berita_Acara'], items: () => S().beritaAcara, row: i => ({ ID: i.id, Tanggal: i.date, Ruang: i.room, Pengawas: i.proctor, Kejadian: i.notes, Status: 'Final' }), load: () => { S().beritaAcara = (D.Berita_Acara || []).map(r => ({ id: r.ID, room: r.Ruang, proctor: r.Pengawas, date: r.Tanggal, notes: r.Kejadian })); } },
+      { n: 'ann', sh: 'Pengumuman', k: ['ID'], wr: AD, dep: ['Pengumuman'], items: () => S().announcements, row: i => ({ ID: i.id, Waktu: i.time, Judul: 'Pengumuman', Isi: i.text, Target: i.scope, Status: 'Aktif' }), load: () => { S().announcements = (D.Pengumuman || []).filter(r => r.Status !== 'Dihapus').map(r => ({ id: r.ID, scope: r.Target, time: str(r.Waktu), text: r.Isi })); } },
+      { n: 'audit', sh: 'Log_Audit', k: ['Waktu'], wr: [], dep: ['Log_Audit'], items: () => [], row: i => i, load: () => { const a = D.Log_Audit || []; S().auditLogs = a.slice(-100).reverse().map(r => ({ ts: str(r.Waktu).slice(11, 16) + ' WIB', actor: r.Pengguna, action: r.Aksi + ' · ' + r.Rincian })); S().backups = a.filter(r => r.Aksi === 'Backup Manual').reverse().map(r => ({ id: 'BK' + r.Waktu, label: r.Rincian, time: str(r.Waktu).replace('T', ' ').slice(0, 16) + ' UTC', size: 'Salinan Spreadsheet (Drive)' })); } },
+      { n: 'settings', sh: 'Pengaturan_Sistem', k: ['Kunci'], wr: AD, boot: true, dep: ['Pengaturan_Sistem'], items: () => ['schoolName', 'schoolYear', 'releaseMode', 'themeId', 'cornerStyle'].map(k => ({ k: k, v: S()[k] })), row: i => ({ Kunci: i.k, Nilai: str(i.v) }), load: () => { (D.Pengaturan_Sistem || []).forEach(r => { S()[r.Kunci] = r.Nilai; }); } }
+    ];
+    const snap = {}; let busy = false, again = false, timer = null, hydrating = false;
+    const keyOf = (m, r) => m.k.map(f => str(r[f]).trim()).join('|');
+    const cur = m => { const o = {}; (m.items() || []).forEach(i => { const r = {}; const x = m.row(i); Object.keys(x).forEach(f => { r[f] = str(x[f]); }); if (!m.k.some(f => !str(r[f]).trim())) o[keyOf(m, r)] = r; }); return o; };
+    const rebase = m => { const c = cur(m), s = {}; Object.keys(c).forEach(k => { s[k] = JSON.stringify(c[k]); }); snap[m.n] = s; };
+    const role = () => S().currentRole;
+
+    async function hydrate(only) {
+      if (!on() || role() === 'siswa') return;
+      await flush(); hydrating = true;
+      try {
+        const ms = MAPS.filter(m => !only || only.includes(m.n)), need = new Set(); ms.forEach(m => m.dep.forEach(d => need.add(d)));
+        await Promise.all(Array.from(need).map(async sh => { try { D[sh] = (await api('crudList', { sheet: sh })).rows; } catch (e) { delete D[sh]; } }));
+        const boot = {};
+        ms.forEach(m => {
+          if (m.dep.length && !m.dep.every(d => D[d] !== undefined)) return;
+          const empty = m.dep.length && m.dep.every(d => !(D[d] || []).length);
+          if (m.boot && empty && m.wr.includes(role())) { boot[m.n] = true; return; }   // sheet kosong: unggah isi bawaan layar
+          m.load();
+        });
+        MAPS.forEach(m => { if (boot[m.n]) snap[m.n] = {}; else if (!only || ms.includes(m) || m.n === 'rapor' || m.n === 'koreksi') rebase(m); });
+      } finally { hydrating = false; }
+      schedule(300);
+    }
+    async function push() {
+      if (busy) { again = true; return; } busy = true;
+      try {
+        for (const m of MAPS) {
+          if (!m.wr.includes(role()) || !snap[m.n]) continue;
+          const c = cur(m), up = [], del = [];
+          Object.keys(c).forEach(k => { if (snap[m.n][k] !== JSON.stringify(c[k])) up.push(k); });
+          if (!m.nodel) Object.keys(snap[m.n]).forEach(k => { if (!(k in c)) del.push(k); });
+          for (let i = 0; i < up.length; i += 300) { await api('crudImport', { sheet: m.sh, rows: up.slice(i, i + 300).map(k => c[k]) }); up.slice(i, i + 300).forEach(k => { snap[m.n][k] = JSON.stringify(c[k]); }); }
+          if (del.length) { await api('crudDelete', { sheet: m.sh, ids: del }); del.forEach(k => { delete snap[m.n][k]; }); }
+        }
+      } catch (e) { toast('Sinkron ke Spreadsheet tertunda: ' + e.message, 'warning'); } finally { busy = false; if (again) { again = false; schedule(2000); } }
+    }
+    function schedule(ms) { if (!on() || role() === 'siswa' || hydrating) return; clearTimeout(timer); timer = setTimeout(() => { timer = null; push(); }, ms || 800); }
+    async function flush() { if (timer) { clearTimeout(timer); timer = null; await push(); } }
+    window.phelasRehydrate = () => hydrate().then(() => window.__baseNav && window.__baseNav(S().currentView));
+
+    const wrap = (name, fn) => { const o = window[name]; if (typeof o === 'function') window[name] = function () { return fn(o, Array.prototype.slice.call(arguments)); }; };
+    wrap('persistState', (o, a) => { const r = o.apply(null, a); schedule(); return r; });
+    wrap('addAuditLog', (o, a) => { const r = o.apply(null, a); if (on()) api('audit', { aksi: a[1] }).catch(() => { }); return r; });
+    wrap('submitSingleLogin', (o, a) => { window.__hy = true; return o.apply(null, a); });
+    wrap('navigateTo', (nav, a) => {
+      if (window.__hy && on() && a[0] !== 'login' && role() !== 'siswa') { window.__hy = false; toast('Menyinkronkan data dari Spreadsheet...', 'info'); return hydrate().catch(() => { }).then(() => nav.apply(null, a)); }
+      const r = nav.apply(null, a); if (a[0] === 'rapor' && on()) raporBtn(); return r;
+    });
+
+    // ----- aksi pengawasan: server sebagai sumber kebenaran, lalu muat ulang pantauan -----
+    const adm = () => on() && role() === 'admin';
+    const refreshMon = async () => { await hydrate(['monitoring', 'help']); if (window.renderMonitoringTable) window.renderMonitoringTable(); };
+    wrap('refreshMonitoringHeartbeat', (o, a) => on() ? refreshMon().catch(e => toast(e.message, 'danger')) : o.apply(null, a));
+    wrap('execMonitorAction', (o, a) => {
+      if (!adm()) return o.apply(null, a);
+      const m = S().monitoring.find(x => x.id === a[0]); if (!m) return;
+      const mp = { reset: ['reset'], time: ['addTime', { seconds: 300 }], lock: [m.status === 'Terkunci' ? 'unlock' : 'lock'], finish: ['force'] }[a[1]]; if (!mp) return;
+      return api('adminAction', Object.assign({ subAction: mp[0], targetKode: m.code }, mp[1] || {})).then(() => { toast('Aksi ' + a[1] + ' diterapkan pada ' + m.name + '.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger'));
+    });
+    wrap('massResumeWithJitter', (o, a) => adm() ? api('monitorBulk', { op: 'resume' }).then(() => { toast('Peserta terputus dilanjutkan.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger')) : o.apply(null, a));
+    wrap('addTimeAllActive', (o, a) => adm() ? api('monitorBulk', { op: 'addTime', seconds: 600 }).then(() => { toast('+10 menit untuk seluruh peserta aktif.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger')) : o.apply(null, a));
+    wrap('sendBroadcastFromMonitor', (o, a) => { const t = ($('monBroadcastInput') || {}).value; if (adm() && t && t.trim()) api('monitorBulk', { op: 'broadcast', text: t.trim() }).catch(e => toast(e.message, 'danger')); return o.apply(null, a); });
+    wrap('handleHelpRequest', (o, a) => { const h = (S().helpQueue || []).find(x => x.id === a[0]), r = o.apply(null, a); if (adm() && a[1] && h) api('adminAction', { subAction: 'unlock', targetKode: h.code }).catch(() => { }); return r; });
+    wrap('createManualBackupNow', (o, a) => {
+      if (!adm()) return o.apply(null, a);
+      return api('backupDatabase').then(r => { S().backups.unshift({ id: 'BK' + Date.now(), label: r.backupName, time: new Date().toLocaleString('id-ID') + ' WIB', size: 'Salinan Spreadsheet (Drive)' }); window.persistState(); window.renderBackupSnapshots(); toast('Backup tersimpan di Google Drive: ' + r.backupName, 'success'); }).catch(e => toast(e.message, 'danger'));
+    });
+    setInterval(() => { if (on() && role() !== 'siswa' && S().currentView === 'monitoring' && !document.hidden) refreshMon().catch(() => { }); }, 45000);
+
+    function raporBtn() {
+      const sec = $('view-rapor'); if (!sec || $('btnRaporServerPdf')) return;
+      const b = document.createElement('button'); b.id = 'btnRaporServerPdf'; b.type = 'button'; b.className = 'no-print w-fit min-h-[42px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold inline-flex items-center gap-1.5';
+      b.innerHTML = '<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>Buat PDF Rapor dari data Spreadsheet';
+      b.onclick = () => { const m = S().monitoring.find(x => x.id === ($('raporStuSelect') || {}).value) || S().monitoring[0]; if (!m) return; api('generateRaporPDF', { kodeSiswa: m.code }).then(r => window.open(r.pdfUrl, '_blank')).catch(e => toast(e.message, 'danger')); };
+      sec.insertBefore(b, sec.children[1] || null);
+    }
+
+    // ================== ALUR SISWA (HP): paket soal sekali unduh, sinkron jarang, kirim akhir ==================
+    const stu = () => on() && role() === 'siswa'; let syncT = null;
+    const stop = () => { clearTimeout(syncT); syncT = null; };
+    async function retry(a, b, n) { n = n || 4; for (let i = 0; i < n; i++) { try { return await api(a, b); } catch (e) { if ((e.resp && e.resp.code === 'UNAUTHORIZED') || i === n - 1) throw e; await new Promise(r => setTimeout(r, Math.pow(2, i) * 1000 + Math.random() * 1000)); } } }
+    function payload() { const st = S(), ex = st.exam, n = Object.keys(ex.answers || {}).filter(k => { const v = ex.answers[k]; return v !== '' && v != null && !(Array.isArray(v) && !v.length); }).length; return { idJadwal: st.activeJadwalId, answers: ex.answers, sisaDetik: Math.round(ex.remainingSec), progres: n + '/' + st.questions.length, ruang: st.currentUser.ruang }; }
+    function signals(r) {
+      if (!r) return;
+      if (r.finished) { toast('Ujian diselesaikan oleh pengawas.', 'warning'); window.finalizeStudentSubmission(); }
+      if (r.locked) { toast('Kode Anda dikunci pengawas.', 'danger'); stop(); window.logoutToLogin(); }
+      if (r.addSeconds) { S().exam.remainingSec += r.addSeconds; toast('Pengawas menambah waktu ' + Math.round(r.addSeconds / 60) + ' menit.', 'info'); }
+      if (r.announcement && $('globalAnnouncementText') && $('globalAnnouncementText').textContent !== '[Pesan] ' + r.announcement) { $('globalAnnouncementText').textContent = '[Pesan] ' + r.announcement; $('globalAnnouncementBar').classList.remove('hidden'); }
+    }
+    async function doSync() { try { signals(await retry('syncStudentAnswers', payload())); } catch (e) { } }
+    function startSync() { stop(); setTimeout(doSync, Math.random() * 15000); const loop = () => { syncT = setTimeout(async () => { if (S().currentView !== 'siswa-ujian') return; await doSync(); loop(); }, 180000 + Math.random() * 120000); }; loop(); }
+    wrap('populateStudentConfirmation', (o, a) => { const r = o.apply(null, a); if (stu()) { $('hintSessionToken').textContent = '(tanyakan token ke pengawas ruang)'; $('stuTokenInput').value = ''; } return r; });
+    wrap('launchStudentExamScreen', (o, a) => {
+      if (!stu()) return o.apply(null, a);
+      if (Array.from(document.querySelectorAll('.rule-check')).some(c => !c.checked)) return toast('Harap centang seluruh butir tata tertib ujian.', 'warning');
+      const g = (String(S().currentUser.kelas).match(/\d+/) || [''])[0], js = S().srvJadwals || [], j = js.find(x => x.Status === 'Berlangsung' && tm(x.Tingkat, g)) || js.find(x => x.Status !== 'Selesai' && tm(x.Tingkat, g));
+      if (!j) return toast('Belum ada ujian berlangsung untuk kelas Anda.', 'warning');
+      return api('getStudentExamPackage', { idJadwal: j.ID_Jadwal, examToken: ($('stuTokenInput').value || '').trim().toUpperCase() }).then(r => {
+        const qs = (r.soal || []).map(q => ({ id: q.id, type: q.bentuk, category: q.kategori, dir: AR.test(q.pertanyaan) ? 'RTL' : 'LTR', stem: (q.stimulus ? q.stimulus + '\n\n' : '') + q.pertanyaan, options: q.opsi || [], gambar: q.gambar || '' }));
+        if (!qs.length) return toast('Paket soal belum disetujui/kosong. Hubungi pengawas.', 'warning');
+        const st = S(), rs = r.resume || {}; st.questions = qs; st.activeJadwalId = j.ID_Jadwal;
+        st.exam = { idx: 0, remainingSec: rs.sisaDetik > 0 ? rs.sisaDetik : num(r.jadwal.DurasiMenit) * 60, answers: rs.answers || {}, doubts: {}, fontScale: 0, violations: 0, submitted: false, finalScore: null };
+        window.persistState(); window.navigateTo('siswa-ujian'); startSync(); toast('Paket soal dimuat sekali ke perangkat. Selamat mengerjakan!', 'success');
+      }).catch(e => toast(e.message, 'danger'));
+    });
+    wrap('finalizeStudentSubmission', async (o, a) => {
+      if (!stu()) return o.apply(null, a);
+      stop(); await new Promise(r => setTimeout(r, 250 + Math.random() * 400));
+      try {
+        const r = await retry('submitExam', payload(), 6), st = S();
+        st.exam.submitted = true; st.exam.finalScore = r.nilai; st.releaseMode = r.released ? 'Dirilis' : 'Ditahan';
+        if (typeof examTimerHandle !== 'undefined' && examTimerHandle) clearInterval(examTimerHandle);
+        if ($('examSubmitSummaryBox')) $('examSubmitSummaryBox').classList.add('hidden');
+        window.persistState(); window.navigateTo('siswa-hasil'); toast('Ujian berhasil dikirim.', 'success');
+      } catch (e) { toast('Gagal mengirim: ' + e.message + '. Jawaban aman di perangkat, coba lagi.', 'danger'); startSync(); }
+    });
+    wrap('renderStudentResultsView', async (o, a) => { if (stu()) { try { const r = await api('getResults'), st = S(), x = (r.rows || []).find(z => z.ID_Jadwal === st.activeJadwalId) || (r.rows || [])[0]; if (x) { st.releaseMode = x.released ? 'Dirilis' : 'Ditahan'; st.exam.finalScore = x.Nilai; } } catch (e) { } } return o.apply(null, a); });
+    wrap('simulateTabSwitchViolation', (o, a) => { const r = o.apply(null, a); if (stu()) api('reportViolation', {}).then(x => { if (x.locked) { toast('Kode terkunci karena pelanggaran. Hubungi pengawas.', 'danger'); stop(); window.logoutToLogin(); } }).catch(() => { }); return r; });
+    wrap('sendStudentHelpRequest', (o, a) => { const r = o.apply(null, a); if (stu()) api('requestHelp', { jenis: a[0], alasan: 'Permintaan dari layar ujian', ruang: S().currentUser.ruang }).catch(() => { }); return r; });
+    wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && stu() && S().currentView === 'siswa-ujian') window.simulateTabSwitchViolation(); });
+  })();
+  </script>
+
 </body>
 </html>
