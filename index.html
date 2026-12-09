@@ -663,7 +663,7 @@ body.print-mode-back .cbt-card-front {
             <h3 class="font-headline text-lg">Tambah / Edit Peserta</h3>
             <form onsubmit="event.preventDefault(); saveStudentEntry();" class="flex flex-col gap-3">
               <input id="editStuId" type="hidden" />
-              <div><label class="block font-semibold mb-1">NIS</label><input id="inStuNis" type="text" required placeholder="202608015" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+              
               <div><label class="block font-semibold mb-1">Nama Lengkap</label><input id="inStuName" type="text" required placeholder="Nabila Azzahra" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
               <div class="grid grid-cols-2 gap-2">
                 <div><label class="block font-semibold mb-1">Kelas</label><select id="inStuClass" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5"><option>7A</option><option>8A</option><option>8B</option><option>9A</option></select></div>
@@ -714,17 +714,21 @@ body.print-mode-back .cbt-card-front {
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
               <h3 class="font-semibold text-base">Tambah Jadwal Ujian</h3>
               <form onsubmit="event.preventDefault(); addNewSchedule();" class="flex flex-col gap-2.5">
-                <input id="newSchedMapel" type="text" required placeholder="Mata Pelajaran (mis. IPA Terpadu)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-                <div class="grid grid-cols-2 gap-2">
-                  <input id="newSchedClass" type="text" value="Kelas 8" placeholder="Kelas" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-                  <input id="newSchedDur" type="number" value="90" placeholder="Durasi (menit)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-                  <input id="newSchedDate" type="date" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
-                  <input id="newSchedStart" type="time" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
-                  <input id="newSchedEnd" type="time" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
-                </div>
-                <input id="editingScheduleId" type="hidden" value="" />
-                <button id="scheduleSubmitBtn" type="submit" class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Jadwal + Token</button>
-              </form>
+  <select id="newSchedMapel" required class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm">
+    <option value="">-- Pilih Mata Pelajaran --</option>
+  </select>
+  <div class="grid grid-cols-2 gap-2">
+    <select id="newSchedClass" required class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm">
+      <option value="">-- Pilih Kelas / Rombel --</option>
+    </select>
+    <input id="newSchedDur" type="number" value="90" placeholder="Durasi (menit)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+    <input id="newSchedDate" type="date" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
+    <input id="newSchedStart" type="time" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
+    <input id="newSchedEnd" type="time" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" required />
+  </div>
+  <input id="editingScheduleId" type="hidden" value="" />
+  <button id="scheduleSubmitBtn" type="submit" class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Jadwal + Token</button>
+</form>
             </div>
 
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-2.5 text-xs">
@@ -2590,62 +2594,155 @@ function printStudentCards(side = 'front') {
   }, 150);
 }
 
-    function renderSchedulesTable() {
-      document.getElementById('schedulesTableBody').innerHTML = state.schedules.map(sc => `
-        <tr>
-          <td class="px-3 py-3 font-semibold">${esc(sc.mapel)}</td>
-          <td class="px-3 py-3 text-xs">${esc(sc.kelas)} · ${esc(sc.sesi)}</td>
-          <td class="px-3 py-3 text-xs">${esc(sc.date || '-')}<br><span class="font-mono">${esc(sc.startTime || '-')}–${esc(sc.endTime || '-')}</span></td>
-          <td class="px-3 py-3 font-mono text-xs">${sc.durasi} mnt</td>
-          <td class="px-3 py-3">
-            <div class="flex items-center gap-2">
-              <span class="font-mono font-bold text-brand-primary">${esc(sc.token)}</span>
-              <button type="button" onclick="regenScheduleToken('${sc.id}')" class="text-[11px] underline text-info">Acak</button>
-              <button type="button" onclick="toggleScheduleToken('${sc.id}')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sc.tokenActive ? 'bg-success-container text-success-onContainer' : 'bg-brand-surfaceHigh text-brand-muted'}">${sc.tokenActive ? 'Aktif' : 'Nonaktif'}</button>
-            </div>
-          </td>
-          <td class="px-3 py-3 text-xs font-semibold">${esc(sc.status)}</td>
-          <td class="px-3 py-3 text-xs whitespace-nowrap"><button type="button" onclick="editSchedule('${sc.id}')" class="text-brand-primary font-semibold">Edit</button> · <button type="button" onclick="deleteSchedule('${sc.id}')" class="text-danger font-semibold">Hapus</button></td>
-        </tr>
-      `).join('');
-      const sel = document.getElementById('globalReleaseSelect');
-      if (sel) sel.value = state.releaseMode;
-    }
+ // Helper format tanggal bersih (misal "2026-12-08 00:00:00" -> "08 Des 2026" atau "2026-12-08")
+function formatCleanDate(dateStr) {
+  if (!dateStr) return '-';
+  const clean = String(dateStr).trim();
+  const dateOnly = clean.split(/[\sT]/)[0];
+  const parts = dateOnly.split(/[-/]/);
+  let dt;
+  if (parts.length === 3 && parts[0].length === 4) {
+    dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+  } else {
+    dt = new Date(clean);
+  }
+  if (isNaN(dt.getTime())) return dateOnly;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+  const day = String(dt.getDate()).padStart(2, '0');
+  return `${day} ${months[dt.getMonth()]} ${dt.getFullYear()}`;
+}
+
+// Isi dropdown Mata Pelajaran dan Kelas dari Data Master Sekolah & Asesmen
+function populateScheduleMasterDropdowns(selectedMapel = '', selectedClass = '') {
+  const mapelSel = document.getElementById('newSchedMapel');
+  const classSel = document.getElementById('newSchedClass');
+
+  if (mapelSel) {
+    const subjects = (state.subjects || []).map(s => typeof s === 'string' ? s : s.name).filter(Boolean);
+    if (selectedMapel && !subjects.includes(selectedMapel)) subjects.unshift(selectedMapel);
+    mapelSel.innerHTML = `<option value="">-- Pilih Mata Pelajaran --</option>` +
+      subjects.map(m => `<option value="${esc(m)}" ${m === selectedMapel ? 'selected' : ''}>${esc(m)}</option>`).join('');
+  }
+
+  if (classSel) {
+    const classes = (state.classes || []).map(c => typeof c === 'string' ? c : c.name).filter(Boolean);
+    if (selectedClass && !classes.includes(selectedClass)) classes.unshift(selectedClass);
+    classSel.innerHTML = `<option value="">-- Pilih Kelas / Rombel --</option>` +
+      classes.map(k => `<option value="${esc(k)}" ${k === selectedClass ? 'selected' : ''}>${esc(k)}</option>`).join('');
+  }
+}
+
+function renderSchedulesTable() {
+  populateScheduleMasterDropdowns();
+
+  const tbody = document.getElementById('schedulesTableBody');
+  if (!tbody) return;
+
+  tbody.innerHTML = (state.schedules || []).map(sc => {
+    const tglLabel = formatCleanDate(sc.date);
+    const jamMulai = formatCleanTime(sc.startTime);
+    const jamSelesai = formatCleanTime(sc.endTime);
+
+    return `
+      <tr class="border-t border-brand-border/50">
+        <td class="p-2.5 font-semibold">${esc(sc.mapel)}</td>
+        <td class="p-2.5">${esc(sc.kelas || sc.tingkat || '-')}</td>
+        <td class="p-2.5 text-xs leading-snug">
+          <div class="font-medium text-brand-onSurface">${esc(tglLabel)}</div>
+          <div class="font-mono text-brand-muted">${esc(jamMulai)} – ${esc(jamSelesai)}</div>
+        </td>
+        <td class="p-2.5 font-mono font-bold text-brand-primary">${esc(sc.token || '-')}</td>
+        <td class="p-2.5">${esc(sc.status || 'Aktif')}</td>
+        <td class="p-2.5 text-right whitespace-nowrap">
+          <button type="button" onclick="editScheduleItem('${esc(sc.id)}')" class="px-2 py-1 rounded-btn bg-brand-surfaceHigh text-xs font-semibold mr-1">Edit</button>
+          <button type="button" onclick="deleteScheduleItem('${esc(sc.id)}')" class="px-2 py-1 rounded-btn bg-danger-container text-danger-onContainer text-xs font-semibold">Hapus</button>
+        </td>
+      </tr>
+    `;
+  }).join('') || `<tr><td colspan="6" class="p-4 text-center text-brand-muted text-xs">Belum ada jadwal asesmen.</td></tr>`;
+}
 
     function addNewSchedule() {
-      const mapel = document.getElementById('newSchedMapel').value.trim();
-      const kelas = document.getElementById('newSchedClass').value.trim();
-      const durasi = Number(document.getElementById('newSchedDur').value || 90);
-      const date = document.getElementById('newSchedDate').value;
-      const startTime = document.getElementById('newSchedStart').value;
-      const endTime = document.getElementById('newSchedEnd').value;
-      const editingId = document.getElementById('editingScheduleId').value;
-      if (!mapel || !date || !startTime || !endTime || endTime <= startTime) { notifyToast('Lengkapi mapel, tanggal, jam mulai, dan jam selesai. Jam selesai harus setelah jam mulai.', 'warning'); return; }
-      if (editingId) {
-        const sc = state.schedules.find(x => x.id === editingId);
-        if (sc) Object.assign(sc, { mapel, kelas, durasi, date, startTime, endTime });
-        document.getElementById('editingScheduleId').value = '';
-        document.getElementById('scheduleSubmitBtn').textContent = 'Buat Jadwal + Token';
-      } else {
-        state.schedules.push({ id: 'SCH' + Date.now(), mapel, kelas, sesi: 'Sesi 1', durasi, date, startTime, endTime, token: makeCleanCode(6), tokenActive: true, status: 'Terjadwal' });
-      }
-      persistState(); renderSchedulesTable();
-      document.getElementById('newSchedMapel').value = '';
-      notifyToast(editingId ? 'Jadwal berhasil diperbarui.' : 'Jadwal ujian & token dibuat.', 'success');
-    }
+  const mapel = document.getElementById('newSchedMapel').value.trim();
+  const kelasVal = document.getElementById('newSchedClass').value.trim();
+  const dur = Number(document.getElementById('newSchedDur').value) || 90;
+  const date = document.getElementById('newSchedDate').value;
+  const startTime = document.getElementById('newSchedStart').value;
+  const endTime = document.getElementById('newSchedEnd').value;
+  const editId = document.getElementById('editingScheduleId').value;
 
-    function editSchedule(id) {
-      const sc = state.schedules.find(x => x.id === id); if (!sc) return;
-      document.getElementById('newSchedMapel').value = sc.mapel || '';
-      document.getElementById('newSchedClass').value = sc.kelas || '';
-      document.getElementById('newSchedDur').value = sc.durasi || 90;
-      document.getElementById('newSchedDate').value = sc.date || '';
-      document.getElementById('newSchedStart').value = sc.startTime || '';
-      document.getElementById('newSchedEnd').value = sc.endTime || '';
-      document.getElementById('editingScheduleId').value = id;
-      document.getElementById('scheduleSubmitBtn').textContent = 'Simpan Perubahan';
-      document.getElementById('newSchedMapel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (!mapel || !kelasVal || !date || !startTime || !endTime) {
+    notifyToast('Lengkapi Mata Pelajaran, Kelas, Tanggal, dan Jam ujian.', 'warning');
+    return;
+  }
+
+  state.schedules = state.schedules || [];
+
+  if (editId) {
+    const idx = state.schedules.findIndex(s => String(s.id) === String(editId));
+    if (idx >= 0) {
+      state.schedules[idx] = {
+        ...state.schedules[idx],
+        mapel,
+        kelas: kelasVal,
+        tingkat: kelasVal,
+        duration: dur,
+        date,
+        startTime,
+        endTime
+      };
     }
+    document.getElementById('editingScheduleId').value = '';
+    const btn = document.getElementById('scheduleSubmitBtn');
+    if (btn) btn.textContent = 'Buat Jadwal + Token';
+    notifyToast('Jadwal ujian berhasil diperbarui.', 'success');
+  } else {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let token = '';
+    for (let i = 0; i < 6; i++) token += chars[Math.floor(Math.random() * chars.length)];
+
+    state.schedules.push({
+      id: 'JDW-' + Date.now(),
+      mapel,
+      kelas: kelasVal,
+      tingkat: kelasVal,
+      duration: dur,
+      date,
+      startTime,
+      endTime,
+      token,
+      status: 'Aktif'
+    });
+    notifyToast(`Jadwal ${mapel} (${kelasVal}) dibuat dengan token ${token}.`, 'success');
+  }
+
+  // Reset form & kembalikan pilihan dropdown dari Data Master
+  document.getElementById('newSchedDate').value = '';
+  document.getElementById('newSchedStart').value = '';
+  document.getElementById('newSchedEnd').value = '';
+  populateScheduleMasterDropdowns();
+
+  persistState();
+  renderSchedulesTable();
+}
+
+function editScheduleItem(id) {
+  const sc = (state.schedules || []).find(s => String(s.id) === String(id));
+  if (!sc) return;
+
+  const kelasVal = sc.kelas || sc.tingkat || '';
+  populateScheduleMasterDropdowns(sc.mapel, kelasVal);
+
+  document.getElementById('newSchedDur').value = sc.duration || 90;
+  // Pastikan format input date YYYY-MM-DD dan time HH:MM bersih
+  document.getElementById('newSchedDate').value = String(sc.date || '').split(/[\sT]/)[0];
+  document.getElementById('newSchedStart').value = formatCleanTime(sc.startTime) !== '--:--' ? formatCleanTime(sc.startTime) : '';
+  document.getElementById('newSchedEnd').value = formatCleanTime(sc.endTime) !== '--:--' ? formatCleanTime(sc.endTime) : '';
+  document.getElementById('editingScheduleId').value = sc.id;
+
+  const btn = document.getElementById('scheduleSubmitBtn');
+  if (btn) btn.textContent = 'Simpan Perubahan Jadwal';
+}
     function deleteSchedule(id) {
       if (!confirm('Hapus jadwal ujian ini?')) return;
       state.schedules = state.schedules.filter(x => x.id !== id);
@@ -4336,7 +4433,49 @@ function printStudentCards(side = 'front') {
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && stu() && S().currentView === 'siswa-ujian') window.simulateTabSwitchViolation(); });
   })();
-  </script>
+
+
+
+(function () {
+  function cleanDateOnly(v) {
+    return String(v || '').trim().split(/[\sT]/)[0];
+  }
+  function cleanTimeOnly(v) {
+    const m = String(v || '').trim().match(/(\d{1,2}):(\d{2})/);
+    return m ? m[1].padStart(2, '0') + ':' + m[2] : String(v || '').trim();
+  }
+
+  // Otomatis bersihkan format tanggal & jam pada state.schedules saat render & simpan
+  const origRenderSched = window.renderSchedulesTable;
+  window.renderSchedulesTable = function () {
+    if (Array.isArray(window.state && state.schedules)) {
+      state.schedules.forEach(s => {
+        s.kelas = String(s.kelas || s.tingkat || '').trim();
+        s.tingkat = s.kelas;
+        s.date = cleanDateOnly(s.date);
+        s.startTime = cleanTimeOnly(s.startTime);
+        s.endTime = cleanTimeOnly(s.endTime);
+      });
+    }
+    if (typeof origRenderSched === 'function') origRenderSched.apply(this, arguments);
+  };
+
+  // Otomatis bersihkan format sebelum dikirim ke Spreadsheet
+  const origPersist = window.persistState;
+  window.persistState = function () {
+    if (Array.isArray(window.state && state.schedules)) {
+      state.schedules.forEach(s => {
+        s.kelas = String(s.kelas || s.tingkat || '').trim();
+        s.tingkat = s.kelas;
+        s.date = cleanDateOnly(s.date);
+        s.startTime = cleanTimeOnly(s.startTime);
+        s.endTime = cleanTimeOnly(s.endTime);
+      });
+    }
+    if (typeof origPersist === 'function') origPersist.apply(this, arguments);
+  };
+})();
+</script>
 
 </body>
 </html>
