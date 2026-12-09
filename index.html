@@ -3351,10 +3351,6 @@ function writeResponsesBatch_(sessionId, rows) {
   <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script>window.MathJax={tex:{inlineMath:[['\\(','\\)'],['$','$']],displayMath:[['\\[','\\]']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};</script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script>
   (function () {
     // >>> ISI URL WEB APP (Deploy > Web app > /exec) DI SINI, atau klik tombol "Hubungkan" di panel <<<
@@ -3362,14 +3358,26 @@ function writeResponsesBatch_(sessionId, rows) {
     const GAS_URL = localStorage.getItem('phelas_gas_url') || DEFAULT_GAS_URL;
     const SES = { token: sessionStorage.getItem('phelas_tok') || '' };
     let META = null; const PN = {};
-    const ENUM = { Peran: ['Super Admin', 'Guru', 'Siswa'], Status: ['Aktif', 'Terkunci', 'Disetujui', 'Draf', 'Menunggu', 'Selesai', 'Berlangsung', 'Belum Mulai'], TokenAktif: ['YA', 'TIDAK'], ModeRilis: ['Langsung', 'Manual', 'Terjadwal'], Tipe: ['Kelas', 'Mapel', 'Ruang', 'Sesi'], Bentuk: ['Pilihan Ganda', 'Pilihan Ganda Kompleks', 'Benar/Salah', 'Menjodohkan', 'Isian Singkat', 'Uraian'], Level: ['L1', 'L2', 'L3'], StatusUjian: ['Mengerjakan', 'Selesai', 'Terputus'] };
+    const ENUM = {
+      Peran: ['Super Admin', 'Guru', 'Siswa'],
+      Status: ['Aktif', 'Terkunci', 'Disetujui', 'Draf', 'Menunggu', 'Selesai', 'Berlangsung', 'Belum Mulai'],
+      TokenAktif: ['YA', 'TIDAK'],
+      ModeRilis: ['Langsung', 'Manual', 'Terjadwal'],
+      Tipe: ['Kelas', 'Mapel', 'Ruang', 'Sesi'],
+      Bentuk: ['Pilihan Ganda', 'Pilihan Ganda Kompleks', 'Benar/Salah', 'Menjodohkan', 'Isian Singkat', 'Uraian'],
+      Level: ['L1', 'L2', 'L3'],
+      StatusUjian: ['Mengerjakan', 'Selesai', 'Terputus']
+    };
     const LONG = ['Stimulus', 'Pertanyaan', 'OpsiJSON', 'JawabanJSON', 'Isi', 'Kejadian', 'Rincian', 'CatatanWali', 'Alasan', 'Jawaban', 'Komentar', 'Pembahasan'];
+
+    // Aktifkan inlineEdit & multi-select dropdown untuk Database Akun
     const VIEWS = {
-      'admin-akun': [{ s: 'Akun', t: 'Database Akun', readOnly: true }],
+      'admin-akun': [{ s: 'Akun', t: 'Database Akun', inlineEdit: true }],
       'admin-master': [{ s: 'Master_Sekolah', t: 'Database Data Master' }],
       'admin-jadwal': [{ s: 'Jadwal_Ujian', t: 'Database Jadwal & Token' }],
       'guru-bank-soal': [{ s: 'Bank_Soal', t: 'Database Bank Soal' }, { s: 'Koreksi_Uraian', t: 'Database Koreksi Uraian' }]
     };
+
     const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     const toast = (m, t) => (window.notifyToast ? notifyToast(m, t || 'info') : alert(m));
     const connected = () => /^https:/.test(GAS_URL);
@@ -3387,7 +3395,7 @@ function writeResponsesBatch_(sessionId, rows) {
     function setGasUrl() { const u = prompt('Tempel URL Web App Apps Script (diawali https://script.google.com/.../exec):', connected() ? GAS_URL : ''); if (u && /^https:/.test(u.trim())) { localStorage.setItem('phelas_gas_url', u.trim()); location.reload(); } }
     window.setGasUrl = setGasUrl;
 
-    // ---------- LOGIN SERVER (demo lokal tetap berjalan bila URL belum diisi) ----------
+    // ---------- LOGIN SERVER ----------
     const demoLogin = window.submitSingleLogin;
     window.submitSingleLogin = async function () {
       if (!connected()) return demoLogin();
@@ -3420,27 +3428,50 @@ function writeResponsesBatch_(sessionId, rows) {
     window.navigateTo = function (v, s) { baseNav(v, s); (VIEWS[v] || []).forEach((c, i) => mountPanel(v, i, c)); };
     window.__baseNav = baseNav;
 
-    // ---------- PANEL CRUD ----------
+    // ---------- PANEL CRUD & INLINE BULK EDITING ----------
     const keyOf = (s, r) => META.keys[s].map(k => String(r[k] == null ? '' : r[k]).trim()).join('|');
+
     function mountPanel(v, i, cfg) {
       const id = v + '-' + i; let host = document.getElementById('crud-' + id);
       if (!host) { host = document.createElement('div'); host.id = 'crud-' + id; host.className = 'crud-host no-print'; document.getElementById('view-' + v).appendChild(host); }
-      const p = PN[id] || (PN[id] = { id: id, cfg: cfg, rows: [], q: '', fc: '', fv: '', sc: '', sd: 1, sel: new Set(), pg: 0 });
+      const p = PN[id] || (PN[id] = { id: id, cfg: cfg, rows: [], q: '', fc: '', fv: '', sc: '', sd: 1, sel: new Set(), pg: 0, dirty: new Map(), masterOpts: { Kelas: [], Mapel: [], Ruang: [] } });
       if (!host.dataset.bound) { bind(host, p); host.dataset.bound = '1'; }
       load(p, host);
     }
+
     async function load(p, host) {
       host.innerHTML = '<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 text-sm text-brand-muted">Memuat data dari Spreadsheet...</div>';
       try {
-        if (!SES.token) throw new Error('Belum terhubung ke Spreadsheet. Isi URL Web App lalu masuk memakai kode asli (bukan demo lokal).');
+        if (!SES.token) throw new Error('Belum terhubung ke Spreadsheet. Isi URL Web App lalu masuk memakai kode asli.');
         await meta();
-        const j = await api('crudList', { sheet: p.cfg.s });
-        p.rows = (j.rows || []).filter(r => !p.cfg.w || Object.keys(p.cfg.w).every(k => r[k] === p.cfg.w[k]));
-        p.sel.clear(); p.pg = 0; shell(p, host);
+        const reqs = [api('crudList', { sheet: p.cfg.s })];
+        // Muat Data Master Sekolah & Asesmen jika sheet adalah Akun untuk opsi dropdown Kelas & Mengajar
+        if (p.cfg.s === 'Akun') reqs.push(api('crudList', { sheet: 'Master_Sekolah' }));
+        const res = await Promise.all(reqs);
+
+        p.rows = (res[0].rows || []).filter(r => !p.cfg.w || Object.keys(p.cfg.w).every(k => r[k] === p.cfg.w[k]));
+        p.dirty.clear();
+        p.sel.clear();
+        p.pg = 0;
+
+        if (p.cfg.s === 'Akun' && res[1]) {
+          const mRows = res[1].rows || [];
+          const getMaster = tipe => Array.from(new Set(mRows.filter(r => r.Tipe === tipe).map(r => String(r.Nama || '').trim()).filter(Boolean)));
+          const dbKelas = getMaster('Kelas');
+          const dbMapel = getMaster('Mapel');
+          const dbRuang = getMaster('Ruang');
+          // Fallback ke state lokal jika Master_Sekolah di sheet belum diisi
+          p.masterOpts.Kelas = dbKelas.length ? dbKelas : (state.classes || []).map(c => c.name);
+          p.masterOpts.Mapel = dbMapel.length ? dbMapel : (state.subjects || []).map(s => s.name);
+          p.masterOpts.Ruang = dbRuang.length ? dbRuang : (state.rooms || []).map(r => r.name);
+        }
+
+        shell(p, host);
       } catch (e) {
         host.innerHTML = '<div class="rounded-card bg-warning-container text-warning-onContainer p-5 text-sm flex flex-wrap items-center justify-between gap-3"><span><b>' + E(p.cfg.t) + ':</b> ' + E(e.message) + '</span><span class="flex gap-2"><button data-a="cfg" class="px-3 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Hubungkan</button><button data-a="rel" class="px-3 py-2 rounded-btn bg-brand-surfaceCard text-xs font-semibold border border-brand-border">Coba lagi</button></span></div>';
       }
     }
+
     function view(p) {
       const cols = META.schema[p.cfg.s]; let r = p.rows;
       if (p.q) { const q = p.q.toLowerCase(); r = r.filter(x => cols.some(c => String(x[c] == null ? '' : x[c]).toLowerCase().includes(q))); }
@@ -3448,59 +3479,275 @@ function writeResponsesBatch_(sessionId, rows) {
       if (p.sc) r = r.slice().sort((a, b) => String(a[p.sc] == null ? '' : a[p.sc]).localeCompare(String(b[p.sc] == null ? '' : b[p.sc]), 'id', { numeric: true }) * p.sd);
       return r;
     }
-    const btn = (a, ic, l, c) => '<button type="button" data-a="' + a + '" class="min-h-[40px] px-3 py-2 rounded-btn text-xs font-semibold inline-flex items-center gap-1.5 ' + (c || 'bg-brand-surfaceHigh hover:bg-brand-secondarySoft') + '"><span class="material-symbols-outlined text-[18px]">' + ic + '</span>' + l + '</button>';
+
+    const btn = (a, ic, l, c) => '<button type="button" data-a="' + a + '" class="min-h-[40px] px-3 py-2 rounded-btn text-xs font-semibold inline-flex items-center gap-1.5 transition ' + (c || 'bg-brand-surfaceHigh hover:bg-brand-secondarySoft') + '"><span class="material-symbols-outlined text-[18px]">' + ic + '</span>' + l + '</button>';
+
     function shell(p, host) {
       const s = p.cfg.s, cols = META.schema[s], ro = META.ro.indexOf(s) >= 0, canW = !p.cfg.readOnly && META.acl[s].w.indexOf(META.role) >= 0;
       const vals = p.fc ? Array.from(new Set(p.rows.map(r => String(r[p.fc] == null ? '' : r[p.fc])))).sort().slice(0, 80) : [];
+      const isInline = !!p.cfg.inlineEdit;
+
       host.innerHTML = '<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 sm:p-5 shadow-sm flex flex-col gap-3 mt-5">' +
-        '<div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="font-headline text-lg">' + E(p.cfg.t) + '</h3><p class="text-[11px] text-brand-muted font-mono">Sheet: ' + s + ' · tersinkron dengan Spreadsheet' + (canW ? '' : ' · hanya lihat') + '</p></div><span id="cnt-' + p.id + '" class="px-3 py-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold tabular-nums"></span></div>' +
-        '<div class="flex flex-wrap gap-2">' + (canW && !ro ? btn('add', 'add', 'Tambah', 'bg-brand-primary text-brand-onPrimary') + btn('edit', 'edit', 'Edit') : '') + (canW ? btn('del', 'delete', 'Hapus', 'bg-danger-container text-danger-onContainer') : '') +
-        (canW && !ro ? btn('imx', 'upload_file', 'Import Excel') + btn('imw', 'description', 'Import Word') + btn('tpl', 'download', 'Template') : '') + btn('xls', 'table_view', 'Ekspor Excel') + btn('pdf', 'picture_as_pdf', 'Ekspor PDF') + btn('rel', 'refresh', 'Muat ulang') + btn('cfg', 'link', 'Hubungkan') + '</div>' +
-        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><input data-a="q" value="' + E(p.q) + '" placeholder="Cari nama, kode, kelas, dll..." class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm">' +
-        '<select data-a="fc" class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm"><option value="">Filter: semua kolom</option>' + cols.map(c => '<option ' + (p.fc === c ? 'selected' : '') + '>' + c + '</option>').join('') + '</select>' +
-        '<select data-a="fv" ' + (p.fc ? '' : 'disabled') + ' class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm"><option value="">Semua nilai</option>' + vals.map(v => '<option ' + (p.fv === v ? 'selected' : '') + ' value="' + E(v) + '">' + (E(v) || '(kosong)') + '</option>').join('') + '</select></div>' +
-        '<div id="body-' + p.id + '" class="overflow-x-auto"></div>' +
-        '<input type="file" data-a="fx" accept=".xlsx,.xls,.csv" class="hidden"><input type="file" data-a="fw" accept=".docx" class="hidden"></div>';
+        '<div class="flex flex-wrap items-center justify-between gap-2">' +
+          '<div><h3 class="font-headline text-lg">' + E(p.cfg.t) + '</h3><p class="text-[11px] text-brand-muted font-mono">Sheet: ' + s + ' · ' + (isInline ? 'Edit langsung di tabel & simpan sekaligus' : 'tersinkron dengan Spreadsheet') + '</p></div>' +
+          '<div class="flex items-center gap-2">' +
+            '<span id="dirty-' + p.id + '" class="hidden px-3 py-1 rounded-full bg-warning-container text-warning-onContainer text-xs font-semibold">0 perubahan belum disimpan</span>' +
+            '<span id="cnt-' + p.id + '" class="px-3 py-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold tabular-nums"></span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="flex flex-wrap gap-2">' +
+          (canW && !ro ? (isInline
+            ? btn('addInline', 'add', 'Tambah Baris', 'bg-brand-primary text-brand-onPrimary') + btn('saveAll', 'save', 'Simpan Semua Perubahan', 'bg-success text-white shadow-sm')
+            : btn('add', 'add', 'Tambah', 'bg-brand-primary text-brand-onPrimary') + btn('edit', 'edit', 'Edit')) : '') +
+          (canW ? btn('del', 'delete', 'Hapus Terpilih', 'bg-danger-container text-danger-onContainer') : '') +
+          (canW && !ro ? btn('imx', 'upload_file', 'Import Excel') + btn('imw', 'description', 'Import Word') + btn('tpl', 'download', 'Template') : '') +
+          btn('xls', 'table_view', 'Ekspor Excel') + btn('pdf', 'picture_as_pdf', 'Ekspor PDF') + btn('rel', 'refresh', 'Muat ulang') + btn('cfg', 'link', 'Hubungkan') +
+        '</div>' +
+        '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
+          '<input data-a="q" value="' + E(p.q) + '" placeholder="Cari nama, kode, kelas, mapel..." class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm">' +
+          '<select data-a="fc" class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm"><option value="">Filter: semua kolom</option>' + cols.map(c => '<option ' + (p.fc === c ? 'selected' : '') + '>' + c + '</option>').join('') + '</select>' +
+          '<select data-a="fv" ' + (p.fc ? '' : 'disabled') + ' class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm"><option value="">Semua nilai</option>' + vals.map(v => '<option ' + (p.fv === v ? 'selected' : '') + ' value="' + E(v) + '">' + (E(v) || '(kosong)') + '</option>').join('') + '</select>' +
+        '</div>' +
+        '<div id="body-' + p.id + '" class="overflow-x-auto pb-16"></div>' +
+        '<input type="file" data-a="fx" accept=".xlsx,.xls,.csv" class="hidden"><input type="file" data-a="fw" accept=".docx" class="hidden">' +
+      '</div>';
       body(p);
     }
+
+    function updateDirtyBadge(p) {
+      const el = document.getElementById('dirty-' + p.id);
+      if (!el) return;
+      if (p.dirty.size > 0) {
+        el.classList.remove('hidden');
+        el.textContent = p.dirty.size + ' baris diubah (belum disimpan)';
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    // Render widget multi-select dropdown (untuk Kelas & Mengajar)
+    function renderMultiSelectCell(rk, col, val, options) {
+      const selected = String(val || '').split(',').map(x => x.trim()).filter(Boolean);
+      const display = selected.length ? selected.join(', ') : 'Pilih ' + col + '...';
+      return '<div class="relative inline-block w-full min-w-[165px]" data-ms-wrap>' +
+        '<button type="button" data-a="msToggle" class="w-full min-h-[34px] px-2.5 py-1 rounded-btn bg-brand-surfaceLow border border-brand-border text-left text-xs flex items-center justify-between gap-1 hover:border-brand-primary">' +
+          '<span class="truncate font-medium ' + (selected.length ? 'text-brand-onSurface' : 'text-brand-muted') + '" title="' + E(display) + '">' + E(display) + '</span>' +
+          '<span class="material-symbols-outlined text-[16px] text-brand-muted shrink-0">expand_more</span>' +
+        '</button>' +
+        '<div data-ms-menu class="hidden absolute left-0 mt-1 w-56 max-h-52 overflow-y-auto rounded-panel bg-brand-surfaceCard border border-brand-border shadow-lg z-40 p-2 flex flex-col gap-1">' +
+          (options.length ? options.map(opt => {
+            const isChk = selected.includes(opt);
+            return '<label class="flex items-center gap-2 px-2 py-1.5 rounded-btn hover:bg-brand-surfaceLow cursor-pointer text-xs">' +
+              '<input type="checkbox" data-a="msChk" data-rk="' + E(rk) + '" data-col="' + E(col) + '" value="' + E(opt) + '" ' + (isChk ? 'checked' : '') + ' class="rounded text-brand-primary">' +
+              '<span class="truncate">' + E(opt) + '</span>' +
+            '</label>';
+          }).join('') : '<span class="text-[11px] text-brand-muted p-1">Data Master ' + E(col) + ' kosong</span>') +
+        '</div>' +
+      '</div>';
+    }
+
+    // Render sel inline edit sesuai tipe kolom
+    function renderInlineCell(p, r, rk, c, canW) {
+      const val = r[c] == null ? '' : String(r[c]);
+      if (!canW) return '<td class="p-2 max-w-[200px] truncate">' + E(val) + '</td>';
+
+      // Kolom Kode: kunci utama (editable hanya untuk baris baru)
+      if (c === 'Kode') {
+        if (r._isNew) {
+          return '<td class="p-1.5"><input type="text" data-a="cell" data-rk="' + E(rk) + '" data-col="Kode" value="' + E(val) + '" placeholder="Otomatis" class="w-28 min-h-[34px] px-2 rounded-btn bg-brand-surfaceLow border border-brand-border font-mono text-xs uppercase"></td>';
+        }
+        return '<td class="p-2 font-mono text-xs font-bold text-brand-primary whitespace-nowrap">' + E(val) + '</td>';
+      }
+
+      // Kolom Peran & Status (Single Select Dropdown)
+      if (c === 'Peran' || c === 'Status') {
+        const opts = ENUM[c] || [];
+        return '<td class="p-1.5"><select data-a="cell" data-rk="' + E(rk) + '" data-col="' + E(c) + '" class="min-w-[115px] min-h-[34px] px-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs font-medium">' +
+          opts.map(o => '<option value="' + E(o) + '" ' + (val === o ? 'selected' : '') + '>' + E(o) + '</option>').join('') +
+        '</select></td>';
+      }
+
+      // Kolom Kelas (Multi-select merujuk Master_Sekolah Tipe='Kelas')
+      if (c === 'Kelas') {
+        return '<td class="p-1.5">' + renderMultiSelectCell(rk, 'Kelas', val, p.masterOpts.Kelas) + '</td>';
+      }
+
+      // Kolom Mengajar (Kolom L sheet Akun, Multi-select merujuk Master_Sekolah Tipe='Mapel')
+      if (c === 'Mengajar') {
+        return '<td class="p-1.5">' + renderMultiSelectCell(rk, 'Mengajar', val, p.masterOpts.Mapel) + '</td>';
+      }
+
+      // Kolom Ruang (Datalist dari Master_Sekolah Tipe='Ruang')
+      if (c === 'Ruang') {
+        return '<td class="p-1.5"><input type="text" list="dl-ruang-' + p.id + '" data-a="cell" data-rk="' + E(rk) + '" data-col="Ruang" value="' + E(val) + '" class="w-28 min-h-[34px] px-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs"></td>';
+      }
+
+      // Kolom Readonly Sistem (Pelanggaran, LastHeartbeat, SessionID)
+      if (['Pelanggaran', 'LastHeartbeat', 'SessionID'].includes(c)) {
+        return '<td class="p-2 font-mono text-[11px] text-brand-muted whitespace-nowrap">' + E(val || '-') + '</td>';
+      }
+
+      // Kolom Teks Biasa (Nama, NIS, NoWA)
+      const wCls = c === 'Nama' ? 'min-w-[180px]' : 'w-28';
+      return '<td class="p-1.5"><input type="text" data-a="cell" data-rk="' + E(rk) + '" data-col="' + E(c) + '" value="' + E(val) + '" class="' + wCls + ' min-h-[34px] px-2.5 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs"></td>';
+    }
+
     function body(p) {
       const s = p.cfg.s, cols = META.schema[s], rows = view(p), per = 50, pages = Math.max(1, Math.ceil(rows.length / per));
+      const canW = !p.cfg.readOnly && META.acl[s].w.indexOf(META.role) >= 0;
+      const isInline = !!p.cfg.inlineEdit;
       if (p.pg >= pages) p.pg = pages - 1;
-      const sl = rows.slice(p.pg * per, p.pg * per + per), allSel = rows.length && rows.every(r => p.sel.has(keyOf(s, r)));
-      const cnt = document.getElementById('cnt-' + p.id); if (cnt) cnt.textContent = rows.length + ' data · ' + p.sel.size + ' dipilih';
-      const el = document.getElementById('body-' + p.id); if (!el) return;
-      el.innerHTML = rows.length ? '<table class="w-full text-xs tabular-nums"><thead><tr class="text-left text-brand-muted"><th class="p-2"><input type="checkbox" data-a="all" ' + (allSel ? 'checked' : '') + ' aria-label="Pilih semua"></th>' +
-        cols.map(c => '<th class="p-2 whitespace-nowrap cursor-pointer select-none" data-a="sort" data-c="' + c + '">' + c + (p.sc === c ? (p.sd > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('') + '<th class="p-2">Aksi</th></tr></thead><tbody>' +
-        sl.map(r => { const k = keyOf(s, r); return '<tr class="border-t border-brand-border/40 hover:bg-brand-surfaceLow"><td class="p-2"><input type="checkbox" data-a="chk" data-k="' + E(encodeURIComponent(k)) + '" ' + (p.sel.has(k) ? 'checked' : '') + '></td>' +
-          cols.map(c => { const t = String(r[c] == null ? '' : r[c]); return '<td class="p-2 max-w-[220px] truncate" title="' + E(t) + '">' + E(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</td>'; }).join('') +
-          '<td class="p-2 whitespace-nowrap"><button data-a="edit" data-k="' + E(encodeURIComponent(k)) + '" class="p-1 rounded-btn hover:bg-brand-secondarySoft" aria-label="Edit"><span class="material-symbols-outlined text-[18px]">edit</span></button></td></tr>'; }).join('') +
-        '</tbody></table><div class="flex items-center justify-between mt-3 text-xs"><span>Halaman ' + (p.pg + 1) + ' / ' + pages + '</span><span class="flex gap-2"><button data-a="pg" data-d="-1" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh">Sebelumnya</button><button data-a="pg" data-d="1" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh">Berikutnya</button></span></div>'
-        : '<div class="py-8 rounded-panel bg-brand-surfaceLow text-center text-xs text-brand-muted">Belum ada data — tambahkan data atau impor dari Excel/Word untuk memulai.</div>';
+
+      const sl = rows.slice(p.pg * per, p.pg * per + per);
+      const allSel = rows.length && rows.every(r => p.sel.has(keyOf(s, r)));
+      const cnt = document.getElementById('cnt-' + p.id);
+      if (cnt) cnt.textContent = rows.length + ' data · ' + p.sel.size + ' dipilih';
+      updateDirtyBadge(p);
+
+      const el = document.getElementById('body-' + p.id);
+      if (!el) return;
+
+      const datalistHtml = (s === 'Akun' && p.masterOpts.Ruang.length)
+        ? '<datalist id="dl-ruang-' + p.id + '">' + p.masterOpts.Ruang.map(x => '<option value="' + E(x) + '">').join('') + '</datalist>'
+        : '';
+
+      el.innerHTML = datalistHtml + (rows.length ? '<table class="w-full text-xs tabular-nums"><thead><tr class="text-left text-brand-muted bg-brand-surfaceLow border-b border-brand-border/60"><th class="p-2"><input type="checkbox" data-a="all" ' + (allSel ? 'checked' : '') + ' aria-label="Pilih semua"></th>' +
+        cols.map(c => '<th class="p-2 whitespace-nowrap cursor-pointer select-none" data-a="sort" data-c="' + c + '">' + c + (p.sc === c ? (p.sd > 0 ? ' ▲' : ' ▼') : '') + '</th>').join('') + '<th class="p-2 text-right">Aksi</th></tr></thead><tbody>' +
+        sl.map(r => {
+          const k = keyOf(s, r);
+          const rk = r._tmpId || k;
+          const isDirty = p.dirty.has(rk);
+          return '<tr data-row-key="' + E(rk) + '" class="border-t border-brand-border/40 ' + (isDirty ? 'bg-warning-container/25' : 'hover:bg-brand-surfaceLow/60') + '">' +
+            '<td class="p-2"><input type="checkbox" data-a="chk" data-k="' + E(encodeURIComponent(k)) + '" ' + (p.sel.has(k) ? 'checked' : '') + '></td>' +
+            (isInline
+              ? cols.map(c => renderInlineCell(p, r, rk, c, canW)).join('')
+              : cols.map(c => { const t = String(r[c] == null ? '' : r[c]); return '<td class="p-2 max-w-[220px] truncate" title="' + E(t) + '">' + E(t.length > 60 ? t.slice(0, 60) + '…' : t) + '</td>'; }).join('')
+            ) +
+            '<td class="p-2 whitespace-nowrap text-right">' +
+              (!isInline && canW ? '<button type="button" data-a="edit" data-k="' + E(encodeURIComponent(k)) + '" class="p-1 rounded-btn hover:bg-brand-secondarySoft" title="Edit"><span class="material-symbols-outlined text-[18px]">edit</span></button> ' : '') +
+              (canW ? '<button type="button" data-a="delRow" data-rk="' + E(rk) + '" data-k="' + E(encodeURIComponent(k)) + '" class="p-1 rounded-btn text-danger hover:bg-danger-container" title="Hapus Baris"><span class="material-symbols-outlined text-[18px]">delete</span></button>' : '') +
+            '</td></tr>';
+        }).join('') +
+        '</tbody></table><div class="flex items-center justify-between mt-3 text-xs"><span>Halaman ' + (p.pg + 1) + ' / ' + pages + '</span><span class="flex gap-2"><button type="button" data-a="pg" data-d="-1" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh">Sebelumnya</button><button type="button" data-a="pg" data-d="1" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh">Berikutnya</button></span></div>'
+        : '<div class="py-8 rounded-panel bg-brand-surfaceLow text-center text-xs text-brand-muted">Belum ada data — klik Tambah Baris atau impor dari Excel/Word untuk memulai.</div>');
     }
-    function printTable(t, cols, rows) { // PDF via mesin cetak browser: huruf Arab (RTL) tampil benar
+
+    function printTable(t, cols, rows) {
       const w = window.open('', '_blank'); if (!w) return toast('Izinkan pop-up untuk membuat PDF.', 'warning');
       w.document.write('<html><head><meta charset="utf-8"><title>' + E(t) + '</title><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic&family=Instrument+Sans&display=swap" rel="stylesheet"><style>@page{size:A4 landscape;margin:10mm}body{font:10px "Instrument Sans","Noto Sans Arabic",sans-serif}table{border-collapse:collapse;width:100%}th,td{border:1px solid #888;padding:3px 4px;text-align:start;vertical-align:top;word-break:break-word}th{background:#5525C0;color:#fff}</style></head><body><h3>' + E(t) + ' — PHELAS CBT Online</h3><table><thead><tr>' + cols.map(c => '<th>' + c + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + cols.map(c => '<td dir="auto">' + E(r[c]) + '</td>').join('') + '</tr>').join('') + '</tbody></table><script>setTimeout(function(){window.print()},900)<\/script></body></html>'); w.document.close();
     }
+
     function selRows(p) { const rs = view(p); return p.sel.size ? rs.filter(r => p.sel.has(keyOf(p.cfg.s, r))) : rs; }
     async function run(p, host, fn, okMsg) { try { await fn(); toast(okMsg, 'success'); await load(p, host); if (window.phelasRehydrate) window.phelasRehydrate(); } catch (e) { toast(e.message, 'error'); } }
 
+    // Tutup dropdown multi-select ketika klik di luar menu
+    document.addEventListener('click', e => {
+      if (!e.target.closest('[data-ms-wrap]')) {
+        document.querySelectorAll('[data-ms-menu]').forEach(m => m.classList.add('hidden'));
+      }
+    });
+
     function bind(host, p) {
-      host.addEventListener('input', e => { if (e.target.dataset.a === 'q') { p.q = e.target.value; p.pg = 0; body(p); } });
+      const findRow = rk => p.rows.find(r => (r._tmpId || keyOf(p.cfg.s, r)) === rk);
+      const markDirty = (rk, rowObj) => {
+        p.dirty.set(rk, rowObj);
+        updateDirtyBadge(p);
+        const tr = host.querySelector('tr[data-row-key="' + CSS.escape(rk) + '"]');
+        if (tr) tr.classList.add('bg-warning-container/25');
+      };
+
+      host.addEventListener('input', e => {
+        const t = e.target;
+        if (t.dataset.a === 'q') { p.q = t.value; p.pg = 0; body(p); }
+        else if (t.dataset.a === 'cell') {
+          const r = findRow(t.dataset.rk);
+          if (r) {
+            r[t.dataset.col] = t.dataset.col === 'Kode' ? t.value.toUpperCase() : t.value;
+            markDirty(t.dataset.rk, r);
+          }
+        }
+      });
+
       host.addEventListener('change', e => {
         const t = e.target, a = t.dataset.a, s = p.cfg.s;
         if (a === 'fc') { p.fc = t.value; p.fv = ''; p.pg = 0; shell(p, host); }
         else if (a === 'fv') { p.fv = t.value; p.pg = 0; body(p); }
         else if (a === 'all') { view(p).forEach(r => t.checked ? p.sel.add(keyOf(s, r)) : p.sel.delete(keyOf(s, r))); body(p); }
         else if (a === 'chk') { const k = decodeURIComponent(t.dataset.k); t.checked ? p.sel.add(k) : p.sel.delete(k); body(p); }
+        else if (a === 'cell') {
+          const r = findRow(t.dataset.rk);
+          if (r) { r[t.dataset.col] = t.value; markDirty(t.dataset.rk, r); }
+        }
+        else if (a === 'msChk') {
+          const rk = t.dataset.rk, col = t.dataset.col;
+          const r = findRow(rk);
+          const wrap = t.closest('[data-ms-wrap]');
+          if (r && wrap) {
+            const vals = Array.from(wrap.querySelectorAll('input[data-a="msChk"]:checked')).map(cb => cb.value);
+            r[col] = vals.join(', ');
+            const lbl = wrap.querySelector('button span');
+            if (lbl) {
+              lbl.textContent = vals.length ? r[col] : 'Pilih ' + col + '...';
+              lbl.title = lbl.textContent;
+              lbl.classList.toggle('text-brand-muted', !vals.length);
+              lbl.classList.toggle('text-brand-onSurface', !!vals.length);
+            }
+            markDirty(rk, r);
+          }
+        }
         else if (a === 'fx' && t.files[0]) { importExcel(p, host, t.files[0]); t.value = ''; }
         else if (a === 'fw' && t.files[0]) { importWord(p, host, t.files[0]); t.value = ''; }
       });
+
       host.addEventListener('click', e => {
         const t = e.target.closest('[data-a]'); if (!t) return; const a = t.dataset.a, s = p.cfg.s;
+
+        if (a === 'msToggle') {
+          const wrap = t.closest('[data-ms-wrap]');
+          const menu = wrap.querySelector('[data-ms-menu]');
+          const isHidden = menu.classList.contains('hidden');
+          document.querySelectorAll('[data-ms-menu]').forEach(m => m.classList.add('hidden'));
+          if (isHidden) menu.classList.remove('hidden');
+          return;
+        }
+
         if (a === 'sort') { p.sd = p.sc === t.dataset.c ? -p.sd : 1; p.sc = t.dataset.c; body(p); }
         else if (a === 'pg') { p.pg = Math.max(0, p.pg + Number(t.dataset.d)); body(p); }
         else if (a === 'rel') load(p, host);
         else if (a === 'cfg') setGasUrl();
+        else if (a === 'addInline') {
+          const tmpId = 'NEW_' + Date.now();
+          const newRow = { _tmpId: tmpId, _isNew: true, Kode: '', Nama: '', Peran: 'Guru', Kelas: '', Ruang: '-', NIS: '', NoWA: '', Status: 'Aktif', SessionID: '', Pelanggaran: 0, LastHeartbeat: '', Mengajar: '' };
+          p.rows.unshift(newRow);
+          p.dirty.set(tmpId, newRow);
+          p.pg = 0;
+          body(p);
+          toast('Baris baru ditambahkan di paling atas. Isi data lalu klik "Simpan Semua Perubahan".', 'info');
+        }
+        else if (a === 'saveAll') {
+          if (!p.dirty.size) return toast('Tidak ada perubahan untuk disimpan.', 'info');
+          const rowsToSave = Array.from(p.dirty.values()).map(r => {
+            const clean = {};
+            META.schema[s].forEach(col => { clean[col] = r[col] == null ? '' : String(r[col]).trim(); });
+            return clean;
+          });
+          if (rowsToSave.some(r => !r.Nama)) return toast('Kolom Nama wajib diisi pada semua baris yang diubah/ditambah.', 'warning');
+          run(p, host, () => api('crudImport', { sheet: s, rows: rowsToSave }), rowsToSave.length + ' baris akun berhasil disimpan sekaligus ke Spreadsheet.');
+        }
+        else if (a === 'delRow') {
+          const rk = t.dataset.rk;
+          const r = findRow(rk);
+          if (r && r._isNew) {
+            p.rows = p.rows.filter(x => x._tmpId !== rk);
+            p.dirty.delete(rk);
+            body(p);
+            return;
+          }
+          const k = decodeURIComponent(t.dataset.k);
+          if (confirm('Hapus akun "' + (r ? r.Nama : k) + '" dari Spreadsheet?')) {
+            run(p, host, () => api('crudDelete', { sheet: s, ids: [k] }), 'Akun berhasil dihapus.');
+          }
+        }
         else if (a === 'add') form(p, host, null);
         else if (a === 'edit') {
           const k = t.dataset.k ? decodeURIComponent(t.dataset.k) : Array.from(p.sel)[0];
@@ -3508,7 +3755,9 @@ function writeResponsesBatch_(sessionId, rows) {
           form(p, host, p.rows.find(r => keyOf(s, r) === k));
         } else if (a === 'del') {
           if (!p.sel.size) return toast('Centang data yang akan dihapus.', 'warning');
-          if (confirm('Hapus ' + p.sel.size + ' data dari Spreadsheet? Tindakan ini tidak dapat dibatalkan.')) run(p, host, () => api('crudDelete', { sheet: s, ids: Array.from(p.sel) }), 'Data berhasil dihapus.');
+          if (confirm('Hapus ' + p.sel.size + ' data terpilih dari Spreadsheet? Tindakan ini tidak dapat dibatalkan.')) {
+            run(p, host, () => api('crudDelete', { sheet: s, ids: Array.from(p.sel) }), 'Data terpilih berhasil dihapus.');
+          }
         } else if (a === 'imx') host.querySelector('[data-a=fx]').click();
         else if (a === 'imw') host.querySelector('[data-a=fw]').click();
         else if (a === 'tpl') { const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([META.schema[s]]), s.slice(0, 31)); XLSX.writeFile(wb, 'Template_' + s + '.xlsx'); }
@@ -3516,6 +3765,7 @@ function writeResponsesBatch_(sessionId, rows) {
         else if (a === 'pdf') { const cols = META.schema[s]; if (selRows(p).some(r => cols.some(c => /[\u0600-\u06FF]/.test(String(r[c] == null ? '' : r[c]))))) return printTable(p.cfg.t, cols, selRows(p)); const d = new jspdf.jsPDF({ orientation: 'l', unit: 'pt', format: 'a4' }); d.setFontSize(12); d.text(p.cfg.t + ' — PHELAS CBT Online', 30, 28); d.autoTable({ startY: 40, head: [cols], body: selRows(p).map(r => cols.map(c => String(r[c] == null ? '' : r[c]).slice(0, 80))), styles: { fontSize: 6, cellPadding: 2 }, headStyles: { fillColor: [85, 37, 192] } }); d.save(s + '.pdf'); }
       });
     }
+
     function form(p, host, row) {
       const s = p.cfg.s, cols = META.schema[s], isNew = !row, ks = META.keys[s];
       const o = document.createElement('div'); o.className = 'fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-3';
@@ -3529,6 +3779,7 @@ function writeResponsesBatch_(sessionId, rows) {
         if (x === 'ok') { const r = {}; o.querySelectorAll('[name]').forEach(i => { r[i.name] = i.value.trim(); }); o.remove(); run(p, host, () => api('crudSave', { sheet: s, row: r }), 'Data tersimpan ke Spreadsheet.'); }
       });
     }
+
     const norm = x => String(x).toLowerCase().replace(/[^a-z0-9]/g, '');
     function mapRows(p, list) {
       const cols = META.schema[p.cfg.s], mp = {}; cols.forEach(c => { mp[norm(c)] = c; });
