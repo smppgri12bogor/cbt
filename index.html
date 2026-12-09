@@ -155,32 +155,33 @@
     margin: 10mm 12mm;
   }
 
-  /* Sembunyikan seluruh elemen halaman di luar drawer kartu tanpa merusak flow halaman */
-  body > *:not(#appShell),
-  #topBar,
-  #desktopSidebar,
-  #mobileSidebar,
-  #mobileSidebarBackdrop,
-  #mobileBottomNav,
-  #globalAnnouncementBar,
-  #view-admin-peserta > *:not(#studentCardsDrawer),
-  #studentCardsDrawer > .no-print {
+  /* Sembunyikan teks/elemen lain tanpa memutus pagination */
+  body {
+    visibility: hidden !important;
+    background: #ffffff !important;
+  }
+
+  #studentCardsDrawer,
+  #studentCardsDrawer * {
+    visibility: visible !important;
+  }
+
+  /* Sembunyikan tombol/judul header drawer saat cetak */
+  #studentCardsDrawer .no-print {
     display: none !important;
   }
 
-  /* Reset wrapper layout agar bisa mengalir multi-halaman penuh */
-  html, body, #appShell, main, #view-admin-peserta, #studentCardsDrawer {
-    display: block !important;
-    position: static !important;
+  /* Tempatkan area kartu mulai dari kiri atas halaman cetak */
+  #studentCardsDrawer {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
     width: 100% !important;
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    margin: 0 !important;
-    padding: 0 !important;
     border: none !important;
     box-shadow: none !important;
     background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
   #studentCardsGrid {
@@ -2477,6 +2478,14 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
   }
 
   document.getElementById('studentCardsGrid').innerHTML = sheetsHtml.join('');
+}
+
+function printStudentCards() {
+  const box = document.getElementById('studentCardsDrawer');
+  if (box && box.classList.contains('hidden')) {
+    toggleStudentCardsPreview();
+  }
+  setTimeout(() => window.print(), 150);
 }
 
     function renderSchedulesTable() {
