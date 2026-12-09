@@ -441,20 +441,14 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Kelas / Rombel -->
-<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4">
-  <div class="flex items-center justify-between">
-    <h3 class="font-headline text-lg">Kelas / Rombel</h3>
-    <span class="text-xs text-brand-muted">Input bebas (mis. 7A, 8 Unggulan, IX-1)</span>
-  </div>
-  <div class="flex flex-col sm:flex-row gap-2">
-    <input id="newClassInput" type="text" placeholder="Ketik nama kelas / rombel (mis. 7A, 8B)..." class="flex-1 min-h-[44px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm">
-    <button onclick="addMasterClass()" class="min-h-[44px] px-4 rounded-btn bg-brand-primary text-brand-onPrimary text-sm font-semibold">Tambah</button>
-  </div>
-  <div id="masterClassesList" class="flex flex-wrap gap-2"></div>
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
+            <h3 class="font-semibold text-base">Kelas / Rombel</h3>
+            <form onsubmit="event.preventDefault(); addMasterClass();" class="flex gap-2">
+              <input id="mClassName" type="text" required placeholder="Mis. 9B" class="flex-1 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs" />
+              <button type="submit" class="px-3.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tambah</button>
+  </form>
+  <div id="masterClassList" class="flex flex-col gap-1.5 text-xs"></div>
 </div>
-            </form>
-            
-          </div>
 
           <!-- Mata Pelajaran & KKM -->
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
@@ -2131,6 +2125,13 @@ function writeResponsesBatch_(sessionId, rows) {
     // DATA MASTER, STUDENTS, SCHEDULES & PLOTTING
     // =====================================================================
     function renderDataMasterLists() {
+
+document.getElementById('masterClassList').innerHTML = (state.classes || []).map(c => `
+    <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
+      <span><strong>${esc(c.name)}</strong></span>
+      <button type="button" onclick="deleteMasterItem('classes','${c.id}')" class="text-danger font-semibold">Hapus</button>
+    </div>
+  `).join('');
       document.getElementById('masterSubjectList').innerHTML = state.subjects.map(s => `
         <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
           <span><strong>${esc(s.name)}</strong> · KKM ${s.kkm}</span>
@@ -2152,17 +2153,19 @@ function writeResponsesBatch_(sessionId, rows) {
     }
 
     function addMasterClass() {
-  const inp = document.getElementById('newClassInput');
+  const inp = document.getElementById('mClassName');
   const name = inp.value.trim();
-  if (!name) return notifyToast('Masukkan nama kelas / rombel terlebih dahulu.', 'warning');
+  if (!name) return;
+  state.classes = state.classes || [];
   if (state.classes.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-    return notifyToast('Kelas / rombel "' + name + '" sudah ada.', 'warning');
+    notifyToast(`Kelas "${name}" sudah ada.`, 'warning');
+    return;
   }
   state.classes.push({ id: 'C' + Date.now(), name: name });
   inp.value = '';
   persistState();
   renderDataMasterLists();
-  notifyToast('Kelas / rombel "' + name + '" ditambahkan.', 'success');
+  notifyToast(`Kelas "${name}" ditambahkan.`, 'success');
 }
     function addMasterSubject() {
       const name = document.getElementById('mSubjName').value.trim();
