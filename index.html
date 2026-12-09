@@ -2642,6 +2642,7 @@ function renderSchedulesTable() {
     const tglLabel = formatCleanDate(sc.date);
     const jamMulai = formatCleanTime(sc.startTime);
     const jamSelesai = formatCleanTime(sc.endTime);
+    const durasiLabel = sc.duration ? `${esc(sc.duration)} mnt` : '-';
 
     return `
       <tr class="border-t border-brand-border/50">
@@ -2651,6 +2652,7 @@ function renderSchedulesTable() {
           <div class="font-medium text-brand-onSurface">${esc(tglLabel)}</div>
           <div class="font-mono text-brand-muted">${esc(jamMulai)} – ${esc(jamSelesai)}</div>
         </td>
+        <td class="p-2.5 font-mono text-xs">${durasiLabel}</td>
         <td class="p-2.5 font-mono font-bold text-brand-primary">${esc(sc.token || '-')}</td>
         <td class="p-2.5">${esc(sc.status || 'Aktif')}</td>
         <td class="p-2.5 text-right whitespace-nowrap">
@@ -2659,9 +2661,8 @@ function renderSchedulesTable() {
         </td>
       </tr>
     `;
-  }).join('') || `<tr><td colspan="6" class="p-4 text-center text-brand-muted text-xs">Belum ada jadwal asesmen.</td></tr>`;
+  }).join('') || `<tr><td colspan="7" class="p-4 text-center text-brand-muted text-xs">Belum ada jadwal asesmen.</td></tr>`;
 }
-
     function addNewSchedule() {
   const mapel = document.getElementById('newSchedMapel').value.trim();
   const kelasVal = document.getElementById('newSchedClass').value.trim();
