@@ -442,10 +442,23 @@ body.print-mode-back .cbt-card-front {
             <p class="text-xs text-brand-muted">Kelola akun Super Admin, Guru (kode ≥ 10 karakter), dan Siswa (8 karakter) bebas huruf/angka mirip (0/O, 1/I/L).</p>
 
 <!-- Tombol Cetak Kartu di halaman Manajemen Akun & Hak Akses -->
-<div class="flex flex-wrap items-center gap-2 no-print">
-  <button type="button" onclick="printStudentCards('front')" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
-  <button type="button" onclick="printStudentCards('back')" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceHigh hover:bg-brand-secondarySoft border border-brand-border text-xs font-semibold">Cetak Kartu Belakang</button>
+<button type="button" onclick="toggleStudentCardsPreview()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Kartu Peserta</button>
+
+<!-- Pratinjau Kartu Peserta di dalam Manajemen Akun & Hak Akses -->
+<div id="studentCardsDrawer" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-sm mt-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
+    <div>
+      <h3 class="font-semibold text-base">Pratinjau Kartu Peserta Siap Cetak</h3>
+      <p class="text-xs text-brand-muted">Ukuran ID Card A1: 9,2 &times; 5,6 cm · Kertas F4 (2 kolom &times; 5 baris = 10 kartu/lembar)</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="printStudentCards('front')" class="px-4 py-1.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
+      <button type="button" onclick="printStudentCards('back')" class="px-4 py-1.5 rounded-btn bg-brand-surfaceHigh hover:bg-brand-secondarySoft border border-brand-border text-xs font-semibold">Cetak Kartu Belakang</button>
+    </div>
+  </div>
+  <div id="studentCardsGrid" class="flex flex-wrap gap-3"></div>
 </div>
+          </div>
         </div>
 
       </section>
