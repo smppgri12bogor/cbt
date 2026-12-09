@@ -143,8 +143,8 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  page-break-inside: avoid;
   break-inside: avoid;
+  page-break-inside: avoid;
   overflow: hidden;
 }
 
@@ -155,39 +155,60 @@
     margin: 10mm 12mm;
   }
 
-  /* Sembunyikan seluruh elemen halaman selain area pratinjau kartu */
-  body * {
-    visibility: hidden;
-  }
-
-  #studentCardsDrawer,
-  #studentCardsDrawer * {
-    visibility: visible;
-  }
-
-  #studentCardsDrawer {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  /* Sembunyikan header drawer & tombol saat cetak */
+  /* Sembunyikan seluruh elemen halaman di luar drawer kartu tanpa merusak flow halaman */
+  body > *:not(#appShell),
+  #topBar,
+  #desktopSidebar,
+  #mobileSidebar,
+  #mobileSidebarBackdrop,
+  #mobileBottomNav,
+  #globalAnnouncementBar,
+  #view-admin-peserta > *:not(#studentCardsDrawer),
   #studentCardsDrawer > .no-print {
     display: none !important;
   }
 
-  /* Grid 2 kolom x 5 baris (10 kartu pas per lembar F4) */
+  /* Reset wrapper layout agar bisa mengalir multi-halaman penuh */
+  html, body, #appShell, main, #view-admin-peserta, #studentCardsDrawer {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+  }
+
   #studentCardsGrid {
-    display: grid !important;
-    grid-template-columns: repeat(2, 9.2cm) !important;
-    column-gap: 6mm !important;
-    row-gap: 4mm !important;
+    display: block !important;
+    width: 100% !important;
+  }
+
+  /* Setiap lembar F4 menampung maksimal 10 kartu (5 baris x 2 kolom) */
+  .cbt-print-sheet {
+    display: block !important;
+    width: 100% !important;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .cbt-print-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Setiap baris berisi 2 kartu berdampingan dan anti-terpotong */
+  .cbt-print-row {
+    display: flex !important;
     justify-content: center !important;
+    gap: 6mm !important;
+    margin-bottom: 4mm !important;
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
   }
 
   .cbt-participant-card {
@@ -198,7 +219,8 @@
     print-color-adjust: exact;
   }
 }
-  </style>
+  
+</style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-secondarySoft selection:text-brand-onSecondarySoft">
 
@@ -2362,7 +2384,8 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
   const schoolName = state.schoolName || 'PHELAS CBT ONLINE';
   const examTitle = state.examTitle || 'KARTU PESERTA UJIAN CBT';
 
-  document.getElementById('studentCardsGrid').innerHTML = state.students.map(s => {
+  // Bangun HTML tiap kartu peserta
+  const cardsHtml = state.students.map(s => {
     const tingkat = String(s.kelas || '').replace(/[^0-9]/g, '');
     const matchedSchedules = (state.schedules || []).filter(sc => {
       if (!sc.tingkat && !sc.kelas) return true;
@@ -2382,9 +2405,8 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
       : `<tr><td colspan="3" class="py-1 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
 
     return `
-      <div class="cbt-participant-card p-2 rounded border border-slate-400 bg-white text-slate-900 text-[8.5px] leading-tight">
+      <div class="cbt-participant-card p-2 rounded border border-slate-400 bg-white text-slate-900 text-[8.5px] leading-tight shrink-0">
         <div>
-          <!-- Header Kartu -->
           <div class="flex items-center justify-between border-b border-slate-300 pb-1 mb-1">
             <div class="min-w-0 pr-1">
               <p class="font-bold text-[8.5px] uppercase tracking-wide text-slate-900 truncate">${esc(examTitle)}</p>
@@ -2395,7 +2417,6 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
             </span>
           </div>
 
-          <!-- Identitas Peserta: Kode, Nama, Kelas, Ruang -->
           <table class="w-full text-[8px] mb-1">
             <tr>
               <td class="w-9 text-slate-500">Kode</td>
@@ -2415,7 +2436,6 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
             </tr>
           </table>
 
-          <!-- Tabel Jadwal & Jam (Tanpa Tanggal) -->
           <div class="border border-slate-300 rounded-xs overflow-hidden">
             <table class="w-full text-[7.5px] border-collapse">
               <thead>
@@ -2432,14 +2452,31 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
           </div>
         </div>
 
-        <!-- Footer Kartu -->
         <div class="flex justify-between items-center pt-0.5 mt-0.5 border-t border-dashed border-slate-300 text-[7px] text-slate-500">
           <span>Gunakan kode di atas untuk login CBT</span>
           <span class="font-semibold text-slate-700">Panitia Ujian</span>
         </div>
       </div>
     `;
-  }).join('');
+  });
+
+  // Kelompokkan per 2 kartu (1 baris) dan per 10 kartu (1 lembar F4)
+  const sheetsHtml = [];
+  for (let i = 0; i < cardsHtml.length; i += 10) {
+    const sheetCards = cardsHtml.slice(i, i + 10);
+    const rowsHtml = [];
+    for (let j = 0; j < sheetCards.length; j += 2) {
+      rowsHtml.push(`
+        <div class="cbt-print-row flex flex-wrap gap-3 mb-3">
+          ${sheetCards[j]}
+          ${sheetCards[j + 1] || ''}
+        </div>
+      `);
+    }
+    sheetsHtml.push(`<div class="cbt-print-sheet">${rowsHtml.join('')}</div>`);
+  }
+
+  document.getElementById('studentCardsGrid').innerHTML = sheetsHtml.join('');
 }
 
     function renderSchedulesTable() {
