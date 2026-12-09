@@ -440,8 +440,30 @@ body.print-mode-back .cbt-card-front {
           <div>
             <h2 class="font-headline text-xl sm:text-2xl">Manajemen Akun &amp; Hak Akses</h2>
             <p class="text-xs text-brand-muted">Kelola akun Super Admin, Guru (kode ≥ 10 karakter), dan Siswa (8 karakter) bebas huruf/angka mirip (0/O, 1/I/L).</p>
+
+<!-- Tombol Cetak Kartu di halaman Manajemen Akun & Hak Akses -->
+<div class="flex flex-wrap items-center gap-2 no-print">
+  <button type="button" onclick="printStudentCards('front')" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
+  <button type="button" onclick="printStudentCards('back')" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceHigh hover:bg-brand-secondarySoft border border-brand-border text-xs font-semibold">Cetak Kartu Belakang</button>
+</div>
+
+<!-- Pratinjau Kartu Peserta di dalam Manajemen Akun & Hak Akses -->
+<div id="studentCardsDrawer" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-sm mt-4">
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-3 no-print">
+    <div>
+      <h3 class="font-semibold text-base">Pratinjau Kartu Peserta Siap Cetak</h3>
+      <p class="text-xs text-brand-muted">Ukuran ID Card A1: 9,2 &times; 5,6 cm · Kertas F4 (2 kolom &times; 5 baris = 10 kartu/lembar)</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <button type="button" onclick="printStudentCards('front')" class="px-4 py-1.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
+      <button type="button" onclick="printStudentCards('back')" class="px-4 py-1.5 rounded-btn bg-brand-surfaceHigh hover:bg-brand-secondarySoft border border-brand-border text-xs font-semibold">Cetak Kartu Belakang</button>
+    </div>
+  </div>
+  <div id="studentCardsGrid" class="flex flex-wrap gap-3"></div>
+</div>
           </div>
         </div>
+
       </section>
 
       <!-- =================================================================== -->
@@ -3815,7 +3837,6 @@ function printStudentCards(side = 'front') {
           (canW ? btn('del', 'delete', 'Hapus Terpilih', 'bg-danger-container text-danger-onContainer') : '') +
           (canW && !ro ? btn('imx', 'upload_file', 'Import Excel') + btn('imw', 'description', 'Import Word') + btn('tpl', 'download', 'Template') : '') +
           btn('xls', 'table_view', 'Ekspor Excel') + btn('pdf', 'picture_as_pdf', 'Ekspor PDF') + btn('rel', 'refresh', 'Muat ulang') + btn('cfg', 'link', 'Hubungkan') +
-(s === 'Akun' ? btn('cardAkun', 'badge', 'Cetak Kartu') : '')
         '</div>' +
         '<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">' +
           '<input data-a="q" value="' + E(p.q) + '" placeholder="Cari nama, kode, kelas, mapel..." class="min-h-[42px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm">' +
@@ -4337,223 +4358,133 @@ function printStudentCards(side = 'front') {
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && stu() && S().currentView === 'siswa-ujian') window.simulateTabSwitchViolation(); });
   })();
-  </script>
-<script>
-(function () {
-  function escHtml(v) {
-    if (typeof window.esc === 'function') return window.esc(v);
-    return String(v ?? '')
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
-  }
 
-  function dayNameId(dateStr) {
-    if (typeof window.formatDayName === 'function') return window.formatDayName(dateStr);
-    if (!dateStr) return '-';
-    const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
-    const clean = String(dateStr).trim();
-    if (days.some(d => d.toLowerCase() === clean.toLowerCase())) {
-      return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
+async function fetchAkunParticipantsFromDb() {
+  // 1. Prioritas utama: ambil langsung dari tabel Database Akun yang sudah dimuat di layar
+  const panel = window.PN && PN['admin-akun-0'];
+  let rows = panel && Array.isArray(panel.rows) ? panel.rows : [];
+
+  // 2. Jika tabel Database Akun belum sempat dimuat, ambil langsung dari sheet "Akun" via API
+  if (!rows.length && typeof window.phelasApi === 'function' && window.phelasConnected && window.phelasConnected()) {
+    try {
+      const res = await phelasApi('crudList', { sheet: 'Akun' });
+      rows = Array.isArray(res && res.rows) ? res.rows : [];
+    } catch (e) {
+      rows = [];
     }
-    const dateOnly = clean.split(/[\sT]/)[0];
-    const parts = dateOnly.split(/[-/]/);
-    const dt = (parts.length === 3 && parts[0].length === 4)
-      ? new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))
-      : new Date(clean);
-    return isNaN(dt.getTime()) ? dateOnly : days[dt.getDay()];
   }
 
-  function cleanTimeStr(timeStr) {
-    if (typeof window.formatCleanTime === 'function') return window.formatCleanTime(timeStr);
-    if (!timeStr) return '--:--';
-    const m = String(timeStr).trim().match(/(\d{1,2}):(\d{2})/);
-    return m ? m[1].padStart(2, '0') + ':' + m[2] : String(timeStr).trim();
+  // Filter khusus akun dengan Peran = "Siswa" (atau jika kosong, fallback ke state.students)
+  const siswaRows = rows.filter(r => String(r.Peran || r.peran || r.role || '').trim().toLowerCase() === 'siswa');
+  const sourceList = siswaRows.length ? siswaRows : (Array.isArray(window.state && state.students) ? state.students : []);
+
+  return sourceList.map(r => ({
+    code: String(r.Kode || r.code || '').trim(),
+    name: String(r.Nama || r.name || '').trim(),
+    kelas: String(r.Kelas || r.kelas || '').trim(),
+    ruang: String(r.Ruang || r.ruang || '').trim(),
+    photo: String(r.Foto || r.Photo || r.photo || r.foto || '').trim()
+  })).filter(item => item.code || item.name);
+}
+
+async function toggleStudentCardsPreview(forceOpen = false) {
+  const box = document.getElementById('studentCardsDrawer');
+  const open = forceOpen ? true : box.classList.contains('hidden');
+  box.classList.toggle('hidden', !open);
+  if (!open) return;
+
+  const gridEl = document.getElementById('studentCardsGrid');
+  if (gridEl) {
+    gridEl.innerHTML = '<div class="text-xs text-brand-muted py-4">Mengambil data peserta dari Database Akun...</div>';
   }
 
-  function defaultFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml) {
-    if (typeof window.buildStudentFrontCard === 'function') {
-      return window.buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml);
+  const participants = await fetchAkunParticipantsFromDb();
+  if (!participants.length) {
+    if (gridEl) {
+      gridEl.innerHTML = '<div class="text-xs text-brand-muted py-4">Tidak ada data peserta dengan peran <b>Siswa</b> pada tabel Database Akun.</div>';
     }
-    return `
-      <div class="cbt-participant-card cbt-card-front rounded-lg border-2 border-slate-700 bg-white text-slate-900 leading-tight shrink-0 px-3 py-2">
-        <div class="flex items-center gap-2 pb-1.5 mb-1.5 border-b-2 border-double border-slate-400">
-          ${logoHtml}
-          <div class="min-w-0 flex-1 text-center pr-2">
-            <p class="font-extrabold text-[10.5px] uppercase tracking-wide text-slate-900 leading-tight truncate">${escHtml(schoolName)}</p>
-            <p class="font-bold text-[8.5px] uppercase tracking-wider text-slate-700 leading-tight truncate">${escHtml(examTitle)}</p>
-            <p class="font-semibold text-[7.5px] text-slate-600 leading-tight truncate">${escHtml(academicSub)}</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-3 flex-1">
-          ${photoHtml}
-          <table class="w-full text-[10px] border-collapse">
-            <tr>
-              <td class="w-11 text-slate-500 py-0.5 font-medium">Kode</td>
-              <td class="w-2 text-slate-400">:</td>
-              <td class="py-0.5"><span class="px-1.5 py-0.5 rounded border border-slate-800 bg-slate-100 font-mono font-extrabold text-[10.5px] tracking-wider text-slate-900">${escHtml(s.code || '-')}</span></td>
-            </tr>
-            <tr>
-              <td class="text-slate-500 py-0.5 font-medium">Nama</td>
-              <td class="text-slate-400">:</td>
-              <td class="font-extrabold text-[10.5px] text-slate-900 truncate max-w-[165px]">${escHtml(s.name || '-')}</td>
-            </tr>
-            <tr>
-              <td class="text-slate-500 py-0.5 font-medium">Kelas</td>
-              <td class="text-slate-400">:</td>
-              <td class="font-bold text-slate-800">${escHtml(s.kelas || '-')}</td>
-            </tr>
-            <tr>
-              <td class="text-slate-500 py-0.5 font-medium">Ruang</td>
-              <td class="text-slate-400">:</td>
-              <td class="font-bold text-slate-800">${escHtml(s.ruang || '-')}</td>
-            </tr>
-          </table>
-        </div>
-        <div class="flex justify-between items-center pt-1 border-t border-slate-300 text-[7.5px] text-slate-500">
-          <span>Kartu Peserta Ujian Berbasis Komputer</span>
-          <span class="font-bold text-slate-700">Panitia Ujian</span>
-        </div>
-      </div>
-    `;
+    return;
   }
 
-  function defaultBackCard(scheduleRows) {
-    if (typeof window.buildStudentBackCard === 'function') {
-      return window.buildStudentBackCard(scheduleRows);
-    }
-    return `
-      <div class="cbt-participant-card cbt-card-back rounded-lg border-2 border-slate-700 bg-white text-slate-900 shrink-0 p-1.5">
-        <div class="w-full h-full border border-slate-400 rounded-xs overflow-hidden flex flex-col">
-          <table class="w-full h-full text-[7.2px] leading-none border-collapse">
-            <thead>
-              <tr class="bg-slate-100 text-slate-900 font-bold border-b border-slate-400">
-                <th class="py-[2px] px-1 text-center w-5 border-r border-slate-300">No</th>
-                <th class="py-[2px] px-1 text-left w-12 border-r border-slate-300">Hari</th>
-                <th class="py-[2px] px-1 text-left border-r border-slate-300">Mata Pelajaran</th>
-                <th class="py-[2px] px-1 text-center w-[68px]">Jam</th>
-              </tr>
-            </thead>
-            <tbody>${scheduleRows}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }
+  const schoolName = state.schoolName || 'SMP PGRI 12 BOGOR';
+  const examTitle = state.examTitle || 'KARTU PESERTA UJIAN CBT';
+  const academicYear = state.academicYear || state.tahunAjaran || '2026/2027';
+  const semester = state.semester || 'Ganjil';
+  const academicSub = `Tahun Ajaran ${academicYear} · Semester ${semester}`;
 
-  window.mapAkunRowsToCards = function (rows) {
-    return (rows || []).map(r => ({
-      code: r.Kode || r.code || '',
-      name: r.Nama || r.name || '',
-      kelas: r.Kelas || r.kelas || r.Peran || '-',
-      ruang: r.Ruang || r.ruang || '-',
-      photo: r.Foto || r.foto || r.photo || ''
-    }));
-  };
+  const logoSrc = state.schoolLogo || '';
+  const logoHtml = logoSrc
+    ? `<img src="${esc(logoSrc)}" alt="Logo" class="w-9 h-9 rounded-full object-contain border border-slate-300 p-0.5 bg-white shrink-0">`
+    : `<span class="w-9 h-9 rounded-full border border-slate-400 bg-slate-50 text-slate-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">school</span></span>`;
 
-  window.renderAkunCards = function (p, host, forceOpen) {
-    if (!p || !p.id) return;
-    const box = document.getElementById('akunCardsDrawer-' + p.id);
-    const grid = document.getElementById('akunCardsGrid-' + p.id);
-    if (!box || !grid) return;
+  const cardsHtml = participants.map(s => {
+    const photoSrc = s.photo || '';
+    const photoHtml = photoSrc
+      ? `<div class="cbt-photo-3x4"><img src="${esc(photoSrc)}" alt="${esc(s.name)}" class="w-full h-full object-cover"></div>`
+      : `<div class="cbt-photo-3x4 text-[8px] text-slate-400 font-bold uppercase tracking-tight text-center">Foto<br>3&times;4</div>`;
 
-    const open = forceOpen ? true : box.classList.contains('hidden');
-    box.classList.toggle('hidden', !open);
-    if (!open) return;
-
-    const st = window.state || {};
-    const allRows = Array.isArray(p.rows) ? p.rows : [];
-    const selected = (p.sel && p.sel.size)
-      ? allRows.filter((r, i) => p.sel.has(String(r._id || r.id || i)))
-      : allRows;
-    const mappedStudents = window.mapAkunRowsToCards(selected);
-
-    const schoolName = st.schoolName || 'SMP PGRI 12 BOGOR';
-    const examTitle = st.examTitle || 'KARTU PESERTA UJIAN CBT';
-    const academicYear = st.academicYear || st.tahunAjaran || '2026/2027';
-    const semester = st.semester || 'Ganjil';
-    const academicSub = `Tahun Ajaran ${academicYear} · Semester ${semester}`;
-    const logoSrc = st.schoolLogo || '';
-    const logoHtml = logoSrc
-      ? `<img src="${escHtml(logoSrc)}" alt="Logo" class="w-9 h-9 rounded-full object-contain border border-slate-300 p-0.5 bg-white shrink-0">`
-      : `<span class="w-9 h-9 rounded-full border border-slate-400 bg-slate-50 text-slate-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">school</span></span>`;
-
-    const cardsHtml = mappedStudents.map(s => {
-      const photoSrc = s.photo || '';
-      const photoHtml = photoSrc
-        ? `<div class="cbt-photo-3x4"><img src="${escHtml(photoSrc)}" alt="${escHtml(s.name)}" class="w-full h-full object-cover"></div>`
-        : `<div class="cbt-photo-3x4 text-[8px] text-slate-400 font-bold uppercase tracking-tight text-center">Foto<br>3&times;4</div>`;
-
-      const tingkat = String(s.kelas || '').replace(/[^0-9]/g, '');
-      const matchedSchedules = (st.schedules || []).filter(sc => {
-        if (!sc.tingkat && !sc.kelas) return true;
-        const target = String(sc.kelas || sc.tingkat || '').trim();
-        return !target || target === s.kelas || (tingkat && target === tingkat);
-      });
-      const listJadwal = (matchedSchedules.length ? matchedSchedules : (st.schedules || [])).slice(0, 12);
-
-      const scheduleRows = listJadwal.length
-        ? listJadwal.map((sc, idx) => `
-            <tr class="border-t border-slate-300">
-              <td class="py-[1.5px] px-1 text-center border-r border-slate-300">${idx + 1}</td>
-              <td class="py-[1.5px] px-1 font-medium whitespace-nowrap border-r border-slate-300">${escHtml(dayNameId(sc.date))}</td>
-              <td class="py-[1.5px] px-1 font-semibold truncate max-w-[140px] border-r border-slate-300">${escHtml(sc.mapel)}</td>
-              <td class="py-[1.5px] px-1 font-mono text-center whitespace-nowrap">${escHtml(cleanTimeStr(sc.startTime))}-${escHtml(cleanTimeStr(sc.endTime))}</td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="4" class="py-3 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
-
-      return {
-        front: defaultFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml),
-        back: defaultBackCard(scheduleRows)
-      };
+    const tingkat = String(s.kelas || '').replace(/[^0-9]/g, '');
+    const matchedSchedules = (state.schedules || []).filter(sc => {
+      if (!sc.tingkat && !sc.kelas) return true;
+      const target = String(sc.kelas || sc.tingkat || '').trim();
+      return !target || target === s.kelas || (tingkat && target === tingkat);
     });
+    const listJadwal = (matchedSchedules.length ? matchedSchedules : (state.schedules || [])).slice(0, 12);
 
-    const sheetsHtml = [];
-    for (let i = 0; i < cardsHtml.length; i += 10) {
-      const sheetCards = cardsHtml.slice(i, i + 10);
-      const rowsHtml = [];
-      for (let j = 0; j < sheetCards.length; j += 2) {
-        const a = sheetCards[j];
-        const b = sheetCards[j + 1];
-        rowsHtml.push(`
-          <div class="cbt-print-row flex flex-wrap gap-3 mb-3">
-            ${a.front}${a.back}
-            ${b ? `${b.front}${b.back}` : ''}
-          </div>
-        `);
-      }
-      sheetsHtml.push(`<div class="cbt-print-sheet">${rowsHtml.join('')}</div>`);
+    const scheduleRows = listJadwal.length
+      ? listJadwal.map((sc, idx) => `
+          <tr class="border-t border-slate-300">
+            <td class="py-[1.5px] px-1 text-center border-r border-slate-300">${idx + 1}</td>
+            <td class="py-[1.5px] px-1 font-medium whitespace-nowrap border-r border-slate-300">${esc(formatDayName(sc.date))}</td>
+            <td class="py-[1.5px] px-1 font-semibold truncate max-w-[140px] border-r border-slate-300">${esc(sc.mapel)}</td>
+            <td class="py-[1.5px] px-1 font-mono text-center whitespace-nowrap">${esc(formatCleanTime(sc.startTime))}-${esc(formatCleanTime(sc.endTime))}</td>
+          </tr>
+        `).join('')
+      : `<tr><td colspan="4" class="py-3 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
+
+    const frontCard = buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml);
+    const backCard = buildStudentBackCard(scheduleRows);
+
+    return { front: frontCard, back: backCard };
+  });
+
+  const sheetsHtml = [];
+  for (let i = 0; i < cardsHtml.length; i += 10) {
+    const sheetCards = cardsHtml.slice(i, i + 10);
+    const rowsHtml = [];
+    for (let j = 0; j < sheetCards.length; j += 2) {
+      const a = sheetCards[j];
+      const b = sheetCards[j + 1];
+      rowsHtml.push(`
+        <div class="cbt-print-row flex flex-wrap gap-3 mb-3">
+          ${a.front}${a.back}
+          ${b ? `${b.front}${b.back}` : ''}
+        </div>
+      `);
     }
+    sheetsHtml.push(`<div class="cbt-print-sheet">${rowsHtml.join('')}</div>`);
+  }
 
-    grid.innerHTML = sheetsHtml.join('');
-  };
+  if (gridEl) gridEl.innerHTML = sheetsHtml.join('');
+}
 
-  window.printAkunCards = function (p, host, side) {
-    window.renderAkunCards(p, host, true);
-    const box = document.getElementById('akunCardsDrawer-' + p.id);
-    if (!box) return;
+async function printStudentCards(side = 'front') {
+  await toggleStudentCardsPreview(true);
+  document.body.classList.remove('print-mode-front', 'print-mode-back');
+  document.body.classList.add(side === 'back' ? 'print-mode-back' : 'print-mode-front');
 
-    document.querySelectorAll('[id^="akunCardsDrawer-"]').forEach(el => {
-      if (el !== box) el.classList.add('hidden');
-    });
-
+  const cleanup = () => {
     document.body.classList.remove('print-mode-front', 'print-mode-back');
-    document.body.classList.add(side === 'back' ? 'print-mode-back' : 'print-mode-front');
-
-    const cleanup = () => {
-      document.body.classList.remove('print-mode-front', 'print-mode-back');
-      window.removeEventListener('afterprint', cleanup);
-    };
-    window.addEventListener('afterprint', cleanup);
-
-    setTimeout(() => {
-      window.print();
-      setTimeout(cleanup, 1000);
-    }, 150);
+    window.removeEventListener('afterprint', cleanup);
   };
-})();
-</script>
+  window.addEventListener('afterprint', cleanup);
+
+  setTimeout(() => {
+    window.print();
+    setTimeout(cleanup, 1000);
+  }, 200);
+}
+  </script>
+
 </body>
 </html>
