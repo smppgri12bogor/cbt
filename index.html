@@ -444,10 +444,11 @@
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
             <h3 class="font-semibold text-base">Kelas / Rombel</h3>
             <form onsubmit="event.preventDefault(); addMasterClass();" class="flex gap-2">
-              <input id="mClassName" type="text" required placeholder="Masukkan nama kelas/rombel" class="flex-1 min-w-0 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs" />
+              <input id="mClassName" type="text" required placeholder="Mis. 9B" class="flex-1 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs" />
+              <select id="mClassGrade" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5 text-xs"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select>
               <button type="submit" class="px-3.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tambah</button>
             </form>
-            <div id="masterClassList" class="flex flex-col gap-1.5 text-xs"></div>
+            
           </div>
 
           <!-- Mata Pelajaran & KKM -->
@@ -2113,13 +2114,6 @@ function writeResponsesBatch_(sessionId, rows) {
     // DATA MASTER, STUDENTS, SCHEDULES & PLOTTING
     // =====================================================================
     function renderDataMasterLists() {
-      const classList = document.getElementById('masterClassList');
-      if (classList) classList.innerHTML = (state.classes || []).map(c => `
-        <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center gap-2">
-          <strong class="min-w-0 break-words">${esc(c.name)}</strong>
-          <button type="button" onclick="deleteMasterItem('classes','${c.id}')" class="text-danger font-semibold shrink-0">Hapus</button>
-        </div>
-      `).join('') || '<p class="text-brand-muted">Belum ada kelas/rombel yang ditambahkan.</p>';
       document.getElementById('masterSubjectList').innerHTML = state.subjects.map(s => `
         <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
           <span><strong>${esc(s.name)}</strong> · KKM ${s.kkm}</span>
@@ -2141,17 +2135,11 @@ function writeResponsesBatch_(sessionId, rows) {
     }
 
     function addMasterClass() {
-      const input = document.getElementById('mClassName');
-      const name = input.value.trim();
-      if (!name) { toast('Nama kelas/rombel wajib diisi.', 'error'); input.focus(); return; }
-      state.classes = state.classes || [];
-      if (state.classes.some(c => String(c.name || '').trim().toLocaleLowerCase() === name.toLocaleLowerCase())) {
-        toast('Nama kelas/rombel tersebut sudah ada.', 'warning'); input.focus(); return;
-      }
-      state.classes.push({ id: 'C' + Date.now(), name });
-      input.value = '';
+      const name = document.getElementById('mClassName').value.trim();
+      const grade = document.getElementById('mClassGrade').value;
+      state.classes.push({ id: 'C' + Date.now(), grade, name });
+      document.getElementById('mClassName').value = '';
       persistState(); renderDataMasterLists();
-      toast('Kelas/rombel berhasil ditambahkan.', 'success');
     }
     function addMasterSubject() {
       const name = document.getElementById('mSubjName').value.trim();
@@ -3830,7 +3818,7 @@ function writeResponsesBatch_(sessionId, rows) {
       { n: 'accounts', sh: 'Akun', k: ['Kode'], wr: AD, dep: ['Akun'], items: () => S().accounts, row: i => ({ Kode: str(i.code).toUpperCase(), Nama: i.name, Peran: ROLE[i.role] || 'Guru' }), load: () => { S().accounts = (D.Akun || []).filter(r => r.Peran !== 'Siswa').map(r => ({ id: 'A-' + r.Kode, name: r.Nama, role: ROLEB[r.Peran] || 'GURU', code: r.Kode, status: r.Status || 'Aktif' })); } },
       { n: 'students', sh: 'Akun', k: ['Kode'], wr: AD, dep: ['Akun'], items: () => S().students, row: i => ({ Kode: str(i.code).toUpperCase(), Nama: i.name, Peran: 'Siswa', Kelas: i.kelas, Ruang: i.ruang, NIS: str(i.nis) }), load: () => { S().students = (D.Akun || []).filter(r => r.Peran === 'Siswa').map(r => ({ id: 'S-' + r.Kode, code: r.Kode, nis: str(r.NIS), name: r.Nama, kelas: r.Kelas, ruang: r.Ruang, sesi: '' })); } },
       { n: 'plot', sh: 'Plotting_Ruang', k: ['KodeSiswa'], wr: AD, dep: ['Plotting_Ruang', 'Akun'], items: () => S().students, row: s => ({ KodeSiswa: s.code, NamaSiswa: s.name, Kelas: s.kelas, Ruang: s.ruang, Sesi: s.sesi || '' }), load: () => { const m = {}; (D.Plotting_Ruang || []).forEach(r => { m[r.KodeSiswa] = r; }); S().students.forEach(s => { const r = m[s.code]; if (r) { s.sesi = r.Sesi; if (r.Ruang) s.ruang = r.Ruang; } }); } },
-      master('classes', 'Kelas', r => ({ id: r.Kode, name: r.Nama }), i => ({ Nama: i.name, Keterangan: '' })),
+      master('classes', 'Kelas', r => ({ id: r.Kode, grade: str(r.Keterangan), name: r.Nama }), i => ({ Nama: i.name, Keterangan: i.grade })),
       master('subjects', 'Mapel', r => ({ id: r.Kode, name: r.Nama, kkm: num(r.Kapasitas) || 75 }), i => ({ Nama: i.name, Kapasitas: i.kkm })),
       master('rooms', 'Ruang', r => ({ id: r.Kode, name: r.Nama, cap: num(r.Kapasitas) }), i => ({ Nama: i.name, Kapasitas: i.cap })),
       master('sessions', 'Sesi', r => ({ id: r.Kode, name: r.Nama, time: str(r.Keterangan) }), i => ({ Nama: i.name, Keterangan: i.time })),
