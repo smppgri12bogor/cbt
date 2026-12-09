@@ -2405,29 +2405,43 @@ function formatDayName(dateStr) {
   if (!dateStr) return '-';
   const days = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
   const clean = String(dateStr).trim();
-  // Jika sudah berupa nama hari
   if (days.some(d => d.toLowerCase() === clean.toLowerCase())) {
     return clean.charAt(0).toUpperCase() + clean.slice(1).toLowerCase();
   }
-  const parts = clean.split(/[-/]/);
+  // Ambil bagian tanggal saja sebelum spasi atau 'T' (misal "2026-12-08 00:00:00" -> "2026-12-08")
+  const dateOnly = clean.split(/[\sT]/)[0];
+  const parts = dateOnly.split(/[-/]/);
   let dt;
   if (parts.length === 3 && parts[0].length === 4) {
     dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   } else {
     dt = new Date(clean);
   }
-  return isNaN(dt.getTime()) ? clean : days[dt.getDay()];
+  return isNaN(dt.getTime()) ? dateOnly : days[dt.getDay()];
 }
 
-function buildStudentFrontCard(s, schoolName, examTitle, logoHtml, photoHtml) {
+// Helper ekstrak jam bersih HH:MM dari string spreadsheet (misal "1899-12-30 08:20:16" -> "08:20")
+function formatCleanTime(timeStr) {
+  if (!timeStr) return '--:--';
+  const clean = String(timeStr).trim();
+  // Cari pola jam HH:MM (baik berdiri sendiri maupun setelah tanggal 1899-12-30)
+  const match = clean.match(/(\d{1,2}):(\d{2})/);
+  if (match) {
+    return match[1].padStart(2, '0') + ':' + match[2];
+  }
+  return clean;
+}
+
+function buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml) {
   return `
     <div class="cbt-participant-card cbt-card-front rounded-lg border-2 border-slate-700 bg-white text-slate-900 leading-tight shrink-0 px-3 py-2">
-      <!-- Kop Kartu Depan: Putih Bersih Tanpa Blok Warna, Logo & Tulisan Lebih Besar -->
-      <div class="flex items-center gap-2.5 pb-1.5 mb-1.5 border-b-2 border-double border-slate-400">
+      <!-- Kop Kartu Depan: Logo + Nama Sekolah, Judul Ujian & Tahun Ajaran/Semester di Tengah -->
+      <div class="flex items-center gap-2 pb-1.5 mb-1.5 border-b-2 border-double border-slate-400">
         ${logoHtml}
-        <div class="min-w-0 flex-1">
-          <p class="font-extrabold text-[11px] uppercase tracking-wide text-slate-900 leading-snug truncate">${esc(schoolName)}</p>
-          <p class="font-semibold text-[8.5px] uppercase tracking-wider text-slate-600 truncate">${esc(examTitle)}</p>
+        <div class="min-w-0 flex-1 text-center pr-2">
+          <p class="font-extrabold text-[10.5px] uppercase tracking-wide text-slate-900 leading-tight truncate">${esc(schoolName)}</p>
+          <p class="font-bold text-[8.5px] uppercase tracking-wider text-slate-700 leading-tight truncate">${esc(examTitle)}</p>
+          <p class="font-semibold text-[7.5px] text-slate-600 leading-tight truncate">${esc(academicSub)}</p>
         </div>
       </div>
 
@@ -2470,7 +2484,6 @@ function buildStudentFrontCard(s, schoolName, examTitle, logoHtml, photoHtml) {
     </div>
   `;
 }
-
 function buildStudentBackCard(scheduleRows) {
   return `
     <div class="cbt-participant-card cbt-card-back rounded-lg border-2 border-slate-700 bg-white text-slate-900 shrink-0 p-1.5">
@@ -2501,10 +2514,14 @@ function toggleStudentCardsPreview(forceOpen = false) {
 
   const schoolName = state.schoolName || 'SMP PGRI 12 BOGOR';
   const examTitle = state.examTitle || 'KARTU PESERTA UJIAN CBT';
+  const academicYear = state.academicYear || state.tahunAjaran || '2026/2027';
+  const semester = state.semester || 'Ganjil';
+  const academicSub = `Tahun Ajaran ${academicYear} · Semester ${semester}`;
+
   const logoSrc = state.schoolLogo || '';
   const logoHtml = logoSrc
-    ? `<img src="${esc(logoSrc)}" alt="Logo" class="w-8 h-8 rounded-full object-contain border border-slate-300 p-0.5 bg-white shrink-0">`
-    : `<span class="w-8 h-8 rounded-full border border-slate-400 bg-slate-50 text-slate-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px]">school</span></span>`;
+    ? `<img src="${esc(logoSrc)}" alt="Logo" class="w-9 h-9 rounded-full object-contain border border-slate-300 p-0.5 bg-white shrink-0">`
+    : `<span class="w-9 h-9 rounded-full border border-slate-400 bg-slate-50 text-slate-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">school</span></span>`;
 
   const cardsHtml = state.students.map(s => {
     const photoSrc = s.photo || s.foto || '';
@@ -2526,12 +2543,12 @@ function toggleStudentCardsPreview(forceOpen = false) {
             <td class="py-[1.5px] px-1 text-center border-r border-slate-300">${idx + 1}</td>
             <td class="py-[1.5px] px-1 font-medium whitespace-nowrap border-r border-slate-300">${esc(formatDayName(sc.date))}</td>
             <td class="py-[1.5px] px-1 font-semibold truncate max-w-[140px] border-r border-slate-300">${esc(sc.mapel)}</td>
-            <td class="py-[1.5px] px-1 font-mono text-center whitespace-nowrap">${esc(sc.startTime || '--:--')}-${esc(sc.endTime || '--:--')}</td>
+            <td class="py-[1.5px] px-1 font-mono text-center whitespace-nowrap">${esc(formatCleanTime(sc.startTime))}-${esc(formatCleanTime(sc.endTime))}</td>
           </tr>
         `).join('')
       : `<tr><td colspan="4" class="py-3 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
 
-    const frontCard = buildStudentFrontCard(s, schoolName, examTitle, logoHtml, photoHtml);
+    const frontCard = buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml);
     const backCard = buildStudentBackCard(scheduleRows);
 
     return { front: frontCard, back: backCard };
@@ -2556,7 +2573,6 @@ function toggleStudentCardsPreview(forceOpen = false) {
 
   document.getElementById('studentCardsGrid').innerHTML = sheetsHtml.join('');
 }
-
 function printStudentCards(side = 'front') {
   toggleStudentCardsPreview(true);
   document.body.classList.remove('print-mode-front', 'print-mode-back');
