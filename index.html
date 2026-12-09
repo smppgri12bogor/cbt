@@ -4337,7 +4337,8 @@ function printStudentCards(side = 'front') {
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && stu() && S().currentView === 'siswa-ujian') window.simulateTabSwitchViolation(); });
   })();
-
+  </script>
+<script>
 (function () {
   function escHtml(v) {
     if (typeof window.esc === 'function') return window.esc(v);
@@ -4553,7 +4554,6 @@ function printStudentCards(side = 'front') {
     }, 150);
   };
 })();
-  </script>
-
+</script>
 </body>
 </html>
