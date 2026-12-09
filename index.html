@@ -1930,9 +1930,21 @@ function writeResponsesBatch_(sessionId, rows) {
 
       const isLogin = viewName === 'login';
       const isExam = viewName === 'siswa-ujian';
+      const hideChrome = isLogin || isExam;
+
       document.getElementById('topBar').classList.toggle('hidden', isLogin);
-      document.getElementById('desktopSidebar').classList.toggle('hidden', isLogin || isExam);
-      ['mobileSidebar','mobileSidebarBackdrop','mobileBottomNav','globalAnnouncementBar'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.toggle('hidden', isLogin || isExam); });
+
+      // Hapus lg:flex saat di halaman login / ujian agar sidebar benar-benar tersembunyi di layar besar
+      const desktopSb = document.getElementById('desktopSidebar');
+      if (desktopSb) {
+        desktopSb.classList.toggle('hidden', hideChrome);
+        desktopSb.classList.toggle('lg:flex', !hideChrome);
+      }
+
+      ['mobileSidebar', 'mobileSidebarBackdrop', 'mobileBottomNav', 'globalAnnouncementBar'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', hideChrome);
+      });
 
       updateTopBarSession();
       renderRoleSidebars();
@@ -3379,7 +3391,16 @@ function writeResponsesBatch_(sessionId, rows) {
       return j;
     }
     window.phelasApi = api; window.phelasConnected = connected; window.phelasSession = SES;
-    async function meta() { if (!META) META = await api('crudMeta'); return META; }
+   async function meta() {
+      if (!META) {
+        META = await api('crudMeta');
+        // Pastikan kolom 'Mengajar' (kolom L) selalu terdaftar pada skema Akun
+        if (META && META.schema && Array.isArray(META.schema.Akun) && !META.schema.Akun.includes('Mengajar')) {
+          META.schema.Akun.push('Mengajar');
+        }
+      }
+      return META;
+    }
     function setGasUrl() { const u = prompt('Tempel URL Web App Apps Script (diawali https://script.google.com/.../exec):', connected() ? GAS_URL : ''); if (u && /^https:/.test(u.trim())) { localStorage.setItem('phelas_gas_url', u.trim()); location.reload(); } }
     window.setGasUrl = setGasUrl;
 
@@ -3437,7 +3458,9 @@ function writeResponsesBatch_(sessionId, rows) {
         if (p.cfg.s === 'Akun') reqs.push(api('crudList', { sheet: 'Master_Sekolah' }));
         const res = await Promise.all(reqs);
 
-        p.rows = (res[0].rows || []).filter(r => !p.cfg.w || Object.keys(p.cfg.w).every(k => r[k] === p.cfg.w[k]));
+        p.rows = (res[0].rows || [])
+          .filter(r => !p.cfg.w || Object.keys(p.cfg.w).every(k => r[k] === p.cfg.w[k]))
+          .map(r => (p.cfg.s === 'Akun' ? Object.assign({ Mengajar: '' }, r) : r));
         p.dirty.clear();
         p.sel.clear();
         p.pg = 0;
