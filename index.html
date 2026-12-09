@@ -134,52 +134,6 @@
       }
       body { background: #FFFFFF !important; color: #000000 !important; }
     }
-
-/* ===== ATURAN KHUSUS CETAK KARTU PESERTA (UKURAN 10,6 x 8,2 cm) ===== */
-    @media print {
-      @page {
-        size: Legal portrait;
-        margin: 8mm;
-      }
-      body.printing-cards * {
-        visibility: hidden !important;
-      }
-      body.printing-cards #cardsPrintArea,
-      body.printing-cards #cardsPrintArea * {
-        visibility: visible !important;
-      }
-      body.printing-cards #cardsPrintArea {
-        position: fixed !important;
-        left: 0 !important;
-        top: 0 !important;
-        width: 100% !important;
-        display: flex !important;
-        flex-wrap: wrap !important;
-        gap: 4mm !important;
-        justify-content: flex-start !important;
-        align-content: flex-start !important;
-        background: #ffffff !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-      body.printing-cards .exam-card-a2 {
-        width: 10.6cm !important;
-        height: 8.2cm !important;
-        min-width: 10.6cm !important;
-        max-width: 10.6cm !important;
-        min-height: 8.2cm !important;
-        max-height: 8.2cm !important;
-        box-sizing: border-box !important;
-        page-break-inside: avoid !important;
-        break-inside: avoid !important;
-        border: 1px solid #334155 !important;
-        box-shadow: none !important;
-        background: #ffffff !important;
-        color: #000000 !important;
-        overflow: hidden !important;
-      }
-    }
-
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-secondarySoft selection:text-brand-onSecondarySoft">
@@ -487,15 +441,12 @@
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
           <!-- Kelas / Rombel -->
-                    
-<div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4">
-            <div class="flex items-center gap-2"><span class="material-symbols-outlined text-brand-primary">groups</span><h3 class="font-headline text-lg">Kelas / Rombel</h3></div>
-            <div class="flex gap-2">
-              <input type="text" id="newClassName" placeholder="Ketik nama kelas (mis. 7A, 8B)..." onkeydown="if(event.key==='Enter')addMasterClass()" class="flex-1 min-h-[44px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-sm">
-              <button type="button" onclick="addMasterClass()" class="min-h-[44px] px-4 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold hover:bg-brand-primaryHover shrink-0">+ Tambah</button>
-            </div>
-            <div id="masterClassList" class="flex flex-col gap-2 max-h-64 overflow-y-auto"></div>
-          </div>
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
+            <h3 class="font-semibold text-base">Kelas / Rombel</h3>
+            <form onsubmit="event.preventDefault(); addMasterClass();" class="flex gap-2">
+              <input id="mClassName" type="text" required placeholder="Mis. 9B" class="flex-1 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs" />
+              <select id="mClassGrade" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5 text-xs"><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select>
+              <button type="submit" class="px-3.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tambah</button>
             </form>
             
           </div>
@@ -2175,80 +2126,33 @@ function writeResponsesBatch_(sessionId, rows) {
     // DATA MASTER, STUDENTS, SCHEDULES & PLOTTING
     // =====================================================================
     function renderDataMasterLists() {
-      const clsEl = document.getElementById('masterClassList');
-      if (clsEl) {
-        clsEl.innerHTML = state.classes.length
-          ? state.classes.map(c => `
-              <div class="flex items-center justify-between p-2.5 rounded-btn bg-brand-surfaceLow border border-brand-border/50 text-xs">
-                <span class="font-bold text-brand-onSurface">${escapeHtml(c.name)}</span>
-                <button type="button" onclick="removeMasterClass('${escapeHtml(c.id)}')" class="p-1.5 rounded-btn text-danger hover:bg-danger-container transition" title="Hapus Kelas">
-                  <span class="material-symbols-outlined text-[16px]">delete</span>
-                </button>
-              </div>`).join('')
-          : '<p class="text-xs text-brand-muted text-center py-4">Belum ada data kelas. Ketik nama kelas di atas lalu klik + Tambah.</p>';
-      }
-
       document.getElementById('masterSubjectList').innerHTML = state.subjects.map(s => `
-        <div class="flex items-center justify-between p-2.5 rounded-btn bg-brand-surfaceLow text-xs">
-          <div><span class="font-bold">${escapeHtml(s.name)}</span> <span class="font-mono text-brand-muted">(${escapeHtml(s.code)})</span></div>
-          <button type="button" onclick="removeMasterSubject('${escapeHtml(s.id)}')" class="p-1 text-danger hover:bg-danger-container rounded-btn"><span class="material-symbols-outlined text-[16px]">delete</span></button>
-        </div>`).join('');
-
+        <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
+          <span><strong>${esc(s.name)}</strong> · KKM ${s.kkm}</span>
+          <button type="button" onclick="deleteMasterItem('subjects','${s.id}')" class="text-danger font-semibold">Hapus</button>
+        </div>
+      `).join('');
       document.getElementById('masterRoomList').innerHTML = state.rooms.map(r => `
-        <div class="flex items-center justify-between p-2.5 rounded-btn bg-brand-surfaceLow text-xs">
-          <div><span class="font-bold">${escapeHtml(r.name)}</span> <span class="text-brand-muted">· Kapasitas ${r.cap}</span></div>
-          <button type="button" onclick="removeMasterRoom('${escapeHtml(r.id)}')" class="p-1 text-danger hover:bg-danger-container rounded-btn"><span class="material-symbols-outlined text-[16px]">delete</span></button>
-        </div>`).join('');
-
+        <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
+          <span><strong>${esc(r.name)}</strong> · Kapasitas ${r.cap}</span>
+          <button type="button" onclick="deleteMasterItem('rooms','${r.id}')" class="text-danger font-semibold">Hapus</button>
+        </div>
+      `).join('');
       document.getElementById('masterSessionList').innerHTML = state.sessions.map(s => `
-        <div class="flex items-center justify-between p-2.5 rounded-btn bg-brand-surfaceLow text-xs">
-          <div><span class="font-bold">${escapeHtml(s.name)}</span> <span class="font-mono text-brand-muted">(${escapeHtml(s.time)})</span></div>
-          <button type="button" onclick="removeMasterSession('${escapeHtml(s.id)}')" class="p-1 text-danger hover:bg-danger-container rounded-btn"><span class="material-symbols-outlined text-[16px]">delete</span></button>
-        </div>`).join('');
+        <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
+          <span><strong>${esc(s.name)}</strong> · ${esc(s.time)} WIB</span>
+          <button type="button" onclick="deleteMasterItem('sessions','${s.id}')" class="text-danger font-semibold">Hapus</button>
+        </div>
+      `).join('');
     }
 
-    async function addMasterClass() {
-      const inp = document.getElementById('newClassName');
-      const name = (inp ? inp.value : '').trim();
-      if (!name) return notifyToast('Masukkan nama kelas terlebih dahulu.', 'warning');
-      if (state.classes.some(c => c.name.toLowerCase() === name.toLowerCase())) {
-        return notifyToast('Nama kelas "' + name + '" sudah ada dalam daftar.', 'warning');
-      }
-      const newId = 'KLS-' + Date.now();
-      state.classes.push({ id: newId, name: name });
-      if (inp) inp.value = '';
-      persistState();
-      renderDataMasterLists();
-      notifyToast('Kelas "' + name + '" ditambahkan.', 'success');
-
-      // Sinkronkan langsung ke Spreadsheet Master_Sekolah jika terhubung
-      if (window.phelasConnected && window.phelasConnected() && window.phelasApi) {
-        try {
-          await window.phelasApi('crudSave', { sheet: 'Master_Sekolah', row: { ID: newId, Tipe: 'Kelas', Nama: name, Kode: '', Kapasitas: '', Waktu: '' } });
-          if (window.phelasRehydrate) window.phelasRehydrate();
-        } catch (e) { console.warn('Sync tambah kelas:', e); }
-      }
+    function addMasterClass() {
+      const name = document.getElementById('mClassName').value.trim();
+      const grade = document.getElementById('mClassGrade').value;
+      state.classes.push({ id: 'C' + Date.now(), grade, name });
+      document.getElementById('mClassName').value = '';
+      persistState(); renderDataMasterLists();
     }
-
-async function removeMasterClass(id) {
-      const target = state.classes.find(c => String(c.id) === String(id));
-      if (!target) return;
-      if (!confirm('Hapus kelas "' + target.name + '"?')) return;
-
-      state.classes = state.classes.filter(c => String(c.id) !== String(id));
-      persistState();
-      renderDataMasterLists();
-      notifyToast('Kelas "' + target.name + '" dihapus.', 'info');
-
-      // Sinkronkan hapus ke Spreadsheet Master_Sekolah jika terhubung
-      if (window.phelasConnected && window.phelasConnected() && window.phelasApi) {
-        try {
-          await window.phelasApi('crudDelete', { sheet: 'Master_Sekolah', ids: [target.id] });
-          if (window.phelasRehydrate) window.phelasRehydrate();
-        } catch (e) { console.warn('Sync hapus kelas:', e); }
-      }
-    }
-
     function addMasterSubject() {
       const name = document.getElementById('mSubjName').value.trim();
       const kkm = Number(document.getElementById('mSubjKkm').value || 75);
@@ -2275,124 +2179,24 @@ async function removeMasterClass(id) {
       persistState(); renderDataMasterLists();
     }
 
-    // Helper mengekstrak jam saja dari string jadwal (menghilangkan tanggal)
-    function extractTimeOnly(rawTime) {
-      const str = String(rawTime || '').trim();
-      if (!str) return '-';
-      const match = str.match(/(\d{1,2}[:.]\d{2}\s*(?:-|s\.?d\.?|–)\s*\d{1,2}[:.]\d{2}|\d{1,2}[:.]\d{2})/);
-      return match ? match[1] : str;
-    }
-
-    function printExamCards() {
-      renderStudentsTable();
-      document.body.classList.add('printing-cards');
-      setTimeout(() => {
-        window.print();
-        document.body.classList.remove('printing-cards');
-      }, 200);
-    }
-
     function renderStudentsTable() {
-      const q = (document.getElementById('searchStudentInput')?.value || '').toLowerCase();
-      const filtered = state.students.filter(s =>
-        s.name.toLowerCase().includes(q) ||
-        s.code.toLowerCase().includes(q) ||
-        s.kelas.toLowerCase().includes(q)
-      );
-
-      // 1. Render Tabel Daftar Peserta
-      document.getElementById('studentsTableBody').innerHTML = filtered.map(s => `
-        <tr class="border-t border-brand-border/40 hover:bg-brand-surfaceLow/60">
-          <td class="p-3 font-mono font-bold text-brand-primary">${escapeHtml(s.code)}</td>
-          <td class="p-3 font-medium">${escapeHtml(s.name)}</td>
-          <td class="p-3">${escapeHtml(s.kelas)}</td>
-          <td class="p-3">${escapeHtml(s.ruang)}</td>
-          <td class="p-3">${escapeHtml(s.nis || '-')}</td>
-          <td class="p-3 text-right">
-            <button onclick="removeStudent('${escapeHtml(s.id)}')" class="p-1.5 rounded-btn text-danger hover:bg-danger-container">
-              <span class="material-symbols-outlined text-[18px]">delete</span>
-            </button>
+      const q = (document.getElementById('stuSearchInput')?.value || '').toLowerCase();
+      const cf = document.getElementById('stuClassFilter')?.value || '';
+      const rows = state.students.filter(s => (!q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q) || s.nis.includes(q)) && (!cf || s.kelas === cf));
+      document.getElementById('studentsTableBody').innerHTML = rows.map(s => `
+        <tr class="hover:bg-brand-surfaceLow/60">
+          <td class="px-4 py-3 font-mono text-xs font-bold text-brand-primary">${esc(s.code)}</td>
+          <td class="px-4 py-3 font-mono text-xs">${esc(s.nis)}</td>
+          <td class="px-4 py-3 font-semibold">${esc(s.name)}</td>
+          <td class="px-4 py-3 text-xs">${esc(s.kelas)}</td>
+          <td class="px-4 py-3 text-xs">${esc(s.ruang)} · ${esc(s.sesi || 'Sesi 1')}</td>
+          <td class="px-4 py-3 text-right text-xs">
+            <button type="button" onclick="editStudentRow('${s.id}')" class="text-brand-primary font-semibold hover:underline">Edit</button> ·
+            <button type="button" onclick="deleteStudentRow('${s.id}')" class="text-danger font-semibold hover:underline">Hapus</button>
           </td>
-        </tr>`).join('');
-
-      // 2. Render Pratinjau Kartu Peserta Siap Cetak (Ukuran A2: 10,6 x 8,2 cm)
-      const cardsArea = document.getElementById('cardsPrintArea');
-      if (!cardsArea) return;
-
-      cardsArea.className = 'flex flex-wrap gap-3 justify-start';
-
-      const schList = (state.srvJadwals && state.srvJadwals.length)
-        ? state.srvJadwals.map(j => ({
-            subject: j.Mapel || j.subject || '-',
-            time: j.Waktu || j.Jam || j.time || '-'
-          }))
-        : state.schedules.map(j => ({
-            subject: j.subject || '-',
-            time: j.time || '-'
-          }));
-
-      cardsArea.innerHTML = filtered.map(s => `
-        <div class="exam-card-a2 w-[10.6cm] h-[8.2cm] rounded-lg border border-slate-400 bg-white text-slate-900 p-2.5 flex flex-col justify-between shadow-sm overflow-hidden">
-          <div>
-            <!-- Header Kartu -->
-            <div class="flex items-center justify-between border-b border-slate-300 pb-1 mb-1.5">
-              <div>
-                <p class="text-[8px] font-bold uppercase tracking-wider text-brand-primary leading-tight">KARTU PESERTA UJIAN CBT</p>
-                <p class="text-[10px] font-bold text-slate-900 leading-tight">${escapeHtml(state.schoolName)}</p>
-              </div>
-              <span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-mono text-[8px] font-bold text-slate-800">${escapeHtml(s.ruang || '-')}</span>
-            </div>
-
-            <!-- Identitas Peserta: Kode, Nama, Kelas, Ruang -->
-            <table class="w-full text-[9px] leading-snug mb-1.5">
-              <tr>
-                <td class="w-11 text-slate-500 font-medium">Kode</td>
-                <td class="w-2 text-slate-500">:</td>
-                <td class="font-mono font-bold text-brand-primary">${escapeHtml(s.code || '-')}</td>
-                <td class="w-10 text-slate-500 font-medium">Kelas</td>
-                <td class="w-2 text-slate-500">:</td>
-                <td class="font-bold text-slate-900">${escapeHtml(s.kelas || '-')}</td>
-              </tr>
-              <tr>
-                <td class="text-slate-500 font-medium">Nama</td>
-                <td class="text-slate-500">:</td>
-                <td class="font-bold text-slate-900 truncate max-w-[140px]" title="${escapeHtml(s.name)}">${escapeHtml(s.name || '-')}</td>
-                <td class="text-slate-500 font-medium">Ruang</td>
-                <td class="text-slate-500">:</td>
-                <td class="font-bold text-slate-900">${escapeHtml(s.ruang || '-')}</td>
-              </tr>
-            </table>
-
-            <!-- Tabel Jadwal Pelajaran (Jam Saja Tanpa Tanggal) -->
-            <table class="w-full border-collapse border border-slate-300 text-[8.5px]">
-              <thead>
-                <tr class="bg-slate-100 text-slate-700">
-                  <th class="border border-slate-300 px-1.5 py-0.5 text-center w-6">No</th>
-                  <th class="border border-slate-300 px-1.5 py-0.5 text-left">Mata Pelajaran</th>
-                  <th class="border border-slate-300 px-1.5 py-0.5 text-center w-24">Jam</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${schList.length
-                  ? schList.slice(0, 5).map((j, idx) => `
-                      <tr>
-                        <td class="border border-slate-300 px-1.5 py-0.5 text-center">${idx + 1}</td>
-                        <td class="border border-slate-300 px-1.5 py-0.5 font-medium truncate max-w-[165px]">${escapeHtml(j.subject)}</td>
-                        <td class="border border-slate-300 px-1.5 py-0.5 text-center font-mono whitespace-nowrap">${escapeHtml(extractTimeOnly(j.time))}</td>
-                      </tr>`).join('')
-                  : `<tr><td colspan="3" class="border border-slate-300 px-1.5 py-1 text-center text-slate-400">Belum ada jadwal ujian</td></tr>`
-                }
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Footer -->
-          <div class="flex items-end justify-between text-[7.5px] text-slate-500 pt-1 border-t border-dashed border-slate-300">
-            <span>Login: <b class="font-mono text-slate-800">${escapeHtml(s.code || '-')}</b></span>
-            <span>Panitia Ujian ${escapeHtml(state.schoolName)}</span>
-          </div>
-        </div>
+        </tr>
       `).join('');
+      if (!document.getElementById('inStuCode').value) document.getElementById('inStuCode').value = makeCleanCode(8);
     }
 
     function saveStudentEntry() {
