@@ -135,82 +135,66 @@
       body { background: #FFFFFF !important; color: #000000 !important; }
     }
 
-/* Kontainer Pratinjau Kartu Peserta */
-  .exam-card-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6mm;
-    justify-content: flex-start;
+/* Ukuran Kartu Peserta (10,6 x 8,2 cm) */
+.cbt-participant-card {
+  width: 10.6cm;
+  height: 8.2cm;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  page-break-inside: avoid;
+  break-inside: avoid;
+  overflow: hidden;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
   }
 
-  /* Ukuran Presisi Masing-Masing Kartu: 10,6 x 8,2 cm */
-  .exam-card-a2 {
-    width: 10.6cm;
-    height: 8.2cm;
-    box-sizing: border-box;
-    border: 1px solid #334155;
-    border-radius: 6px;
-    padding: 3.5mm 4mm;
-    background: #ffffff;
-    color: #0f172a;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    overflow: hidden;
-    page-break-inside: avoid;
-    break-inside: avoid;
+  /* Sembunyikan seluruh elemen halaman selain area pratinjau kartu */
+  body * {
+    visibility: hidden;
   }
 
-  .exam-card-a2 table {
+  #studentCardsDrawer,
+  #studentCardsDrawer * {
+    visibility: visible;
+  }
+
+  #studentCardsDrawer {
+    position: fixed;
+    inset: 0;
     width: 100%;
-    border-collapse: collapse;
-    font-size: 7.5pt;
+    border: none !important;
+    box-shadow: none !important;
+    background: #ffffff !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
 
-  .exam-card-a2 th,
-  .exam-card-a2 td {
-    border: 1px solid #94a3b8;
-    padding: 1.5px 4px;
-    text-align: left;
+  /* Sembunyikan judul drawer dan tombol "Cetak Kartu" saat nge-print */
+  #studentCardsDrawer > .no-print {
+    display: none !important;
   }
 
-  .exam-card-a2 th {
-    background-color: #f1f5f9;
-    font-weight: 700;
+  #studentCardsGrid {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 4mm !important;
+    justify-content: flex-start !important;
   }
 
-  /* Aturan Cetak agar 100% Sama dengan Halaman Pratinjau */
-  @media print {
-    @page {
-      size: A4 portrait;
-      margin: 8mm;
-    }
-    body * {
-      visibility: hidden;
-    }
-    #examCardPreviewArea,
-    #examCardPreviewArea * {
-      visibility: visible;
-    }
-    .examCardPreviewArea {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 100%;
-      padding: 0 !important;
-      margin: 0 !important;
-      background: #ffffff !important;
-      box-shadow: none !important;
-      border: none !important;
-    }
-    .exam-card-grid {
-      gap: 4mm;
-    }
-    .exam-card-a2 {
-      -webkit-print-color-adjust: exact;
-      print-color-adjust: exact;
-    }
+  .cbt-participant-card {
+    background: #ffffff !important;
+    color: #000000 !important;
+    border: 1px solid #334155 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
+}
   </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-secondarySoft selection:text-brand-onSecondarySoft">
@@ -586,12 +570,15 @@
         </div>
 
         <div id="studentCardsDrawer" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-sm">
-          <div class="flex items-center justify-between mb-3">
-            <h3 class="font-semibold text-base">Pratinjau Kartu Peserta Siap Cetak</h3>
-            <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
-          </div>
-          <div id="examCardPreviewArea" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
+  <div class="flex items-center justify-between mb-3 no-print">
+    <div>
+      <h3 class="font-semibold text-base">Pratinjau Kartu Peserta Siap Cetak</h3>
+      <p class="text-xs text-brand-muted">Ukuran masing-masing kartu: 10,6 &times; 8,2 cm (2 kartu per baris pada kertas A4)</p>
+    </div>
+    <button type="button" onclick="window.print()" class="px-4 py-1.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
+  </div>
+  <div id="studentCardsGrid" class="flex flex-wrap gap-3"></div>
+</div>
 
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
           <div class="xl:col-span-8 rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
@@ -2363,94 +2350,93 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
       reader.readAsText(file);
     }
 
-    function toggleStudentCardsPreview() {
-      const box = document.getElementById('studentCardsDrawer');
-      const open = box.classList.contains('hidden');
-      box.classList.toggle('hidden', !open);
-      if (open) {
-        document.getElementById('studentCardsGrid').innerHTML = state.students.map(s => `
-          <div class="p-3.5 rounded-panel border border-brand-border bg-brand-surfaceLow text-xs">
-            <div class="flex justify-between items-center mb-1"><span class="font-semibold text-brand-muted">KARTU PESERTA CBT</span><span class="px-2 py-0.5 rounded-full bg-brand-primary text-brand-onPrimary font-mono font-bold">${esc(s.code)}</span></div>
-            <p class="font-semibold text-sm">${esc(s.name)}</p>
-            <p class="font-mono text-brand-muted">${esc(s.kelas)} · ${esc(s.ruang)}</p>
-            <div class="mt-2 text-[11px]"><b>Jadwal &amp; Mata Pelajaran</b>${(state.schedules.map(sc => `<p>${esc(sc.mapel)} · ${esc(sc.date || '')} ${esc(sc.startTime || '')}-${esc(sc.endTime || '')}</p>`).join('')) || '<p>Belum ada jadwal ujian</p>'}</div>
-          </div>
-        `).join('');
-      }
-    }
+   function toggleStudentCardsPreview() {
+  const box = document.getElementById('studentCardsDrawer');
+  const open = box.classList.contains('hidden');
+  box.classList.toggle('hidden', !open);
+  if (!open) return;
 
+  const schoolName = state.schoolName || 'PHELAS CBT ONLINE';
+  const examTitle = state.examTitle || 'KARTU PESERTA UJIAN CBT';
 
-function renderExamCardsPreview(studentList) {
-  const container = document.getElementById('examCardPreviewArea');
-  if (!container) return;
+  document.getElementById('studentCardsGrid').innerHTML = state.students.map(s => {
+    const tingkat = String(s.kelas || '').replace(/[^0-9]/g, '');
+    const matchedSchedules = (state.schedules || []).filter(sc => {
+      if (!sc.tingkat && !sc.kelas) return true;
+      const target = String(sc.kelas || sc.tingkat || '').trim();
+      return !target || target === s.kelas || (tingkat && target === tingkat);
+    });
+    const listJadwal = matchedSchedules.length ? matchedSchedules : (state.schedules || []);
 
-  const list = studentList || state.students || [];
-  const schedules = state.schedules || [];
-  const schoolName = state.schoolName || 'SMP PGRI 12 BOGOR';
-
-  // Helper mengambil jam saja (menghilangkan tanggal jika formatnya "2026-12-09 07:30 - 09:00")
-  const extractTimeOnly = (rawTime) => {
-    const str = String(rawTime || '').trim();
-    const match = str.match(/(\d{1,2}[:.]\d{2}\s*(?:-|s\.d\.|–)\s*\d{1,2}[:.]\d{2}|\d{1,2}[:.]\d{2})/);
-    return match ? match[0] : (str || '-');
-  };
-
-  container.innerHTML = `<div class="exam-card-grid">` + list.map(stu => {
-    // Filter jadwal sesuai tingkat/kelas siswa (atau tampilkan semua jadwal aktif jika umum)
-    const stuClass = String(stu.kelas || '');
-    const grade = stuClass.replace(/[^0-9]/g, '');
-    const mySchedules = schedules.filter(j => !j.tingkat || !grade || String(j.tingkat).includes(grade));
-
-    const scheduleRows = mySchedules.length
-      ? mySchedules.map((j, idx) => `
-          <tr>
-            <td style="width: 18px; text-align: center;">${idx + 1}</td>
-            <td>${esc(j.subject || j.mapel || '-')}</td>
-            <td style="width: 82px; white-space: nowrap;">${esc(extractTimeOnly(j.time || j.jam || j.waktu))}</td>
+    const scheduleRows = listJadwal.length
+      ? listJadwal.map((sc, idx) => `
+          <tr class="border-t border-slate-300">
+            <td class="py-0.5 px-1.5 text-center">${idx + 1}</td>
+            <td class="py-0.5 px-1.5 font-medium truncate max-w-[175px]">${esc(sc.mapel)}</td>
+            <td class="py-0.5 px-1.5 font-mono text-center whitespace-nowrap">${esc(sc.startTime || '--:--')} - ${esc(sc.endTime || '--:--')}</td>
           </tr>
         `).join('')
-      : `<tr><td colspan="3" style="text-align: center; color: #64748b;">Belum ada jadwal ujian</td></tr>`;
+      : `<tr><td colspan="3" class="py-2 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
 
     return `
-      <div class="exam-card-a2">
-        <!-- Kop Kartu -->
-        <div style="border-bottom: 1.5px solid #0f172a; padding-bottom: 2px; margin-bottom: 3px; text-align: center;">
-          <div style="font-size: 8.5pt; font-weight: 800; letter-spacing: 0.3px; text-transform: uppercase;">KARTU PESERTA UJIAN</div>
-          <div style="font-size: 7pt; font-weight: 600; color: #334155;">${esc(schoolName)}</div>
-        </div>
+      <div class="cbt-participant-card p-3 rounded-lg border border-slate-400 bg-white text-slate-900 text-[10px] leading-tight shadow-xs">
+        <div>
+          <!-- Header Kartu -->
+          <div class="flex items-center justify-between border-b border-slate-300 pb-1.5 mb-1.5">
+            <div>
+              <p class="font-bold text-[10px] uppercase tracking-wide text-slate-900">${esc(examTitle)}</p>
+              <p class="text-[8.5px] text-slate-500 uppercase">${esc(schoolName)}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-brand-primary text-brand-onPrimary font-mono font-bold text-[10px] tracking-wider">
+              ${esc(s.code)}
+            </span>
+          </div>
 
-        <!-- Identitas Peserta: Kode, Nama, Kelas, Ruang -->
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1px 8px; font-size: 7.5pt; margin-bottom: 4px; line-height: 1.3;">
-          <div><strong>Kode:</strong> <span style="font-family: monospace; font-weight: 700;">${esc(stu.code || stu.kode || '-')}</span></div>
-          <div><strong>Kelas:</strong> ${esc(stu.kelas || '-')}</div>
-          <div style="grid-column: span 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;"><strong>Nama:</strong> ${esc(stu.name || stu.nama || '-')}</div>
-          <div style="grid-column: span 2;"><strong>Ruang:</strong> ${esc(stu.ruang || '-')}</div>
-        </div>
-
-        <!-- Tabel Jadwal Pelajaran (Jam Saja, Tanpa Tanggal) -->
-        <div style="flex: 1; overflow: hidden;">
-          <table>
-            <thead>
-              <tr>
-                <th style="width: 18px; text-align: center;">No</th>
-                <th>Mata Pelajaran</th>
-                <th style="width: 82px;">Jam</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${scheduleRows}
-            </tbody>
+          <!-- Identitas Peserta: Kode, Nama, Kelas, Ruang -->
+          <table class="w-full text-[9.5px] mb-1.5">
+            <tr>
+              <td class="w-12 text-slate-500 py-0.2">Kode</td>
+              <td class="w-2 text-slate-500">:</td>
+              <td class="font-mono font-bold">${esc(s.code)}</td>
+              <td class="w-11 text-slate-500 pl-2">Kelas</td>
+              <td class="w-2 text-slate-500">:</td>
+              <td class="font-semibold">${esc(s.kelas || '-')}</td>
+            </tr>
+            <tr>
+              <td class="text-slate-500 py-0.2">Nama</td>
+              <td class="text-slate-500">:</td>
+              <td class="font-bold truncate max-w-[145px]">${esc(s.name)}</td>
+              <td class="text-slate-500 pl-2">Ruang</td>
+              <td class="text-slate-500">:</td>
+              <td class="font-semibold">${esc(s.ruang || '-')}</td>
+            </tr>
           </table>
+
+          <!-- Tabel Jadwal & Jam (Tanpa Tanggal) -->
+          <div class="border border-slate-300 rounded overflow-hidden">
+            <table class="w-full text-[9px] border-collapse">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 font-semibold">
+                  <th class="py-0.5 px-1.5 text-center w-6">No</th>
+                  <th class="py-0.5 px-1.5 text-left">Mata Pelajaran</th>
+                  <th class="py-0.5 px-1.5 text-center w-24">Jam</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${scheduleRows}
+              </tbody>
+            </table>
+          </div>
         </div>
 
-        <!-- Footer / Pengesahan Singkat -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-end; font-size: 6.5pt; color: #475569; margin-top: 3px; padding-top: 2px; border-top: 1px dashed #cbd5e1;">
-          <span>Simpan kartu selama ujian berlangsung</span>
-          <span style="font-weight: 600;">Panitia CBT</span>
+        <!-- Footer Kartu -->
+        <div class="flex justify-between items-end pt-1 mt-1 border-t border-dashed border-slate-300 text-[8px] text-slate-500">
+          <span>Simpan kartu ini untuk akses login ujian CBT</span>
+          <span class="font-semibold text-slate-700">Panitia Ujian</span>
         </div>
       </div>
     `;
-  }).join('') + `</div>`;
+  }).join('');
 }
 
     function renderSchedulesTable() {
