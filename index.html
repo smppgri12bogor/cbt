@@ -260,42 +260,39 @@ body.print-mode-back .cbt-card-front {
     </div>
   </div>
 
-  <!-- Top Bar (Workspace Header) -->
-<header id="topBar" class="hidden sticky top-0 z-30 bg-brand-surfaceCard/95 backdrop-blur border-b border-brand-border/70 px-3 sm:px-4 h-11 no-print">
-  <div class="max-w-[1600px] mx-auto h-full flex items-center justify-between gap-2">
-    <div class="flex items-center gap-1.5 min-w-0">
-      <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka laci navigasi" class="lg:hidden h-7 w-7 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center">
-        <span class="material-symbols-outlined text-[17px]">menu</span>
+<!-- Top Bar (Workspace Header) -->
+<header id="topBar" class="hidden sticky top-0 z-30 bg-brand-surfaceCard/95 backdrop-blur border-b border-brand-border/70 px-2.5 h-9 no-print">
+  <div class="max-w-[1600px] mx-auto h-full flex items-center justify-between gap-1.5">
+    <div class="flex items-center gap-1 min-w-0">
+      <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka laci navigasi" class="lg:hidden h-6 w-6 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[15px]">menu</span>
       </button>
-      <button type="button" onclick="toggleDesktopSidebarCollapse()" aria-label="Ciutkan atau bentangkan sidebar" class="hidden lg:flex h-7 w-7 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 items-center justify-center hover:bg-brand-surfaceHigh transition">
-        <span class="material-symbols-outlined text-[17px]">dock_to_left</span>
+      <button type="button" onclick="toggleDesktopSidebarCollapse()" aria-label="Ciutkan atau bentangkan sidebar" class="hidden lg:flex h-6 w-6 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 items-center justify-center hover:bg-brand-surfaceHigh transition">
+        <span class="material-symbols-outlined text-[15px]">dock_to_left</span>
       </button>
-      <button type="button" onclick="navigateTo(state.currentRole === 'siswa' ? 'siswa-beranda' : (state.currentRole === 'guru' ? 'guru-bank-soal' : 'admin-dashboard'))" class="flex items-center gap-2 text-left min-w-0">
-        <div class="w-6 h-6 shrink-0 rounded-btn bg-brand-primary text-brand-onPrimary flex items-center justify-center font-headline text-xs">P</div>
-        <div class="flex items-baseline gap-1.5 min-w-0">
-          <span class="font-headline text-sm leading-none truncate">PHELAS CBT Online</span>
-          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-brand-secondarySoft text-brand-onSecondarySoft shrink-0">gas2 v1.0</span>
-          <span id="topSchoolSubtitle" class="text-[11px] text-brand-muted truncate hidden xl:inline">SMP Phelas Nusantara · Tahun Ajaran 2026/2027</span>
-        </div>
+      <button type="button" onclick="navigateTo(state.currentRole === 'siswa' ? 'siswa-beranda' : (state.currentRole === 'guru' ? 'guru-bank-soal' : 'admin-dashboard'))" class="flex items-center gap-1.5 text-left min-w-0">
+        <span class="w-5 h-5 shrink-0 rounded bg-brand-primary text-brand-onPrimary flex items-center justify-center font-headline text-[11px]">P</span>
+        <span class="font-headline text-xs leading-none truncate">PHELAS CBT</span>
+        <span class="px-1 py-0.2 rounded text-[9px] font-mono font-semibold bg-brand-secondarySoft text-brand-onSecondarySoft shrink-0 hidden sm:inline">gas2</span>
+        <span id="topSchoolSubtitle" class="text-[10px] text-brand-muted truncate hidden 2xl:inline">SMP Phelas Nusantara · Tahun Ajaran 2026/2027</span>
       </button>
     </div>
 
     <!-- Right Controls: Quick Role Switcher, Dark Mode, Active User, Logout -->
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button type="button" onclick="toggleDarkMode()" aria-label="Mode Terang / Gelap" class="h-7 w-7 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center hover:bg-brand-surfaceHigh transition">
-        <span id="darkModeIcon" class="material-symbols-outlined text-[17px]">dark_mode</span>
+    <div class="flex items-center gap-1 shrink-0">
+      <button type="button" onclick="toggleDarkMode()" aria-label="Mode Terang / Gelap" class="h-6 w-6 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center hover:bg-brand-surfaceHigh transition">
+        <span id="darkModeIcon" class="material-symbols-outlined text-[15px]">dark_mode</span>
       </button>
 
-      <div class="hidden sm:flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-brand-surfaceLow border border-brand-border/70 max-w-[300px] lg:max-w-none">
-        <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
-        <span id="activeUserName" class="text-[11px] font-semibold truncate">Budi Santoso, S.Pd</span>
-        <span class="text-[10px] text-brand-muted hidden md:inline">·</span>
-        <span id="activeUserMeta" class="text-[10px] font-mono text-brand-muted truncate hidden md:inline">SUPER_ADMIN · ADM9X4K2M7Q1</span>
+      <div class="hidden md:flex items-center gap-1 px-2 h-6 rounded-full bg-brand-surfaceLow border border-brand-border/70 max-w-[220px] xl:max-w-none">
+        <span class="w-1.5 h-1.5 rounded-full bg-success shrink-0"></span>
+        <span id="activeUserName" class="text-[10px] font-semibold truncate">Budi Santoso, S.Pd</span>
+        <span id="activeUserMeta" class="text-[9px] font-mono text-brand-muted truncate hidden xl:inline">· SUPER_ADMIN · ADM9X4K2M7Q1</span>
       </div>
 
-      <button type="button" onclick="logoutToLogin()" class="h-7 px-2.5 rounded-btn bg-brand-surfaceHigh hover:bg-danger-container hover:text-danger-onContainer text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
-        <span class="material-symbols-outlined text-[15px]">logout</span>
-        <span>Keluar</span>
+      <button type="button" onclick="logoutToLogin()" aria-label="Keluar" class="h-6 px-2 rounded-btn bg-brand-surfaceHigh hover:bg-danger-container hover:text-danger-onContainer text-[10px] font-semibold inline-flex items-center gap-0.5 shrink-0 transition">
+        <span class="material-symbols-outlined text-[13px]">logout</span>
+        <span class="hidden sm:inline">Keluar</span>
       </button>
     </div>
   </div>
