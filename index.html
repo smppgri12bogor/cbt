@@ -1078,71 +1078,63 @@ body.print-mode-back .cbt-card-front {
       <!-- =================================================================== -->
       <section id="view-kisi-ai" class="spa-view hidden flex flex-col gap-5">
         <div>
-          <h2 class="font-headline text-xl sm:text-2xl">Kisi-Kisi, Kuota &amp; AI Question Generator</h2>
-          <p class="text-xs text-brand-muted">Hasil AI selalu berstatus <strong>Draf</strong>. Soal baru masuk Bank Soal setelah Anda menyimpannya, lalu tetap melewati review Super Admin.</p>
+          <h2 class="font-headline text-xl sm:text-2xl">Kisi-Kisi Soal, Kuota Soal &amp; Generator AI</h2>
+          <p class="text-xs text-brand-muted">Pantau target kuota literasi/numerasi, hasilkan draf soal &amp; stimulus gambar AI (status <strong>Draf</strong> wajib ditinjau guru).</p>
         </div>
 
-        <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm text-xs">
-          <h3 class="font-semibold text-base mb-3">Kuota Soal per Mata Pelajaran (dari Kisi-Kisi)</h3>
-          <div id="qsQuotaBars" class="flex flex-col gap-3 tabular-nums">Memuat...</div>
-        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-6 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
+            <h3 class="font-semibold text-base">Kontrol Kisi-Kisi & Kualitas Butir TKA</h3>
+            <p class="text-brand-muted">Generator harus mengikuti mata pelajaran, kompetensi, CP/TP, indikator, materi, level kognitif, dan komposisi bentuk soal yang ditetapkan sekolah. Domain Literasi/Numerasi hanya dipakai jika memang diminta oleh kisi-kisi, bukan sebagai pengganti kerangka TKA.</p>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Pastikan setiap butir mengukur indikator yang spesifik dan dapat diamati.</li>
+              <li>Gunakan stimulus autentik dan relevan jika diperlukan.</li>
+              <li>Periksa ketepatan kunci, distraktor, pembahasan, bobot, serta rubrik.</li>
+              <li>Semua hasil AI berstatus Draf dan wajib ditinjau manusia sebelum digunakan.</li>
+            </ul>
+          </div>
 
-        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-          <!-- Panel 1: parameter -->
-          <div class="xl:col-span-4 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
-            <h3 class="font-semibold text-base flex items-center gap-1.5"><span class="material-symbols-outlined text-brand-primary">tune</span>1. Parameter</h3>
+          <div class="lg:col-span-6 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
+            <h3 class="font-semibold text-base flex items-center gap-1.5"><span class="material-symbols-outlined text-brand-primary">auto_awesome</span>Generator Draf Soal TKA</h3>
             <form onsubmit="event.preventDefault(); generateAiDraftItem();" class="flex flex-col gap-2.5">
               <div class="grid grid-cols-2 gap-2">
-                <select id="aiGenMapel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2"></select>
-                <select id="aiGenGrade" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2"></select>
-                <select id="aiGenCat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2"><option>Campuran</option><option>Literasi</option><option>Numerasi</option></select>
-                <input id="aiTotalQuestions" type="number" min="1" max="50" value="10" title="Jumlah soal (maks. 50)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" />
+                <select id="aiGenMapel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Matematika</option><option>Bahasa Indonesia</option><option>Bahasa Arab</option><option>IPA</option><option>Bahasa Inggris</option></select>
+                <select id="aiGenCat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="Sesuai Kisi-Kisi">Sesuai Kisi-Kisi TKA</option><option>Umum</option><option>Literasi</option><option>Numerasi</option></select>
+                <select id="aiGenLevel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="L1">L1</option><option value="L2" selected>L2</option><option value="L3">L3</option></select>
+                <select id="aiGenGrade" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>SD</option><option selected>SMP</option><option>SMA</option></select>
               </div>
-              <textarea id="aiGenPrompt" rows="4" placeholder="Materi, indikator, tujuan pembelajaran, atau teks stimulus sumber" class="rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
-              <div class="grid grid-cols-2 gap-2"><label>Literasi %<input id="aiLiteracyPct" type="number" min="0" max="100" value="50" oninput="QS.aiPreview()" class="w-full min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></label><label>Numerasi %<input id="aiNumeracyPct" type="number" min="0" max="100" value="50" oninput="QS.aiPreview()" class="w-full min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></label></div>
-              <div class="rounded-panel bg-brand-surfaceLow p-3"><b>Bentuk soal (%)</b><div class="grid grid-cols-3 gap-2 mt-2">
+              <div class="grid grid-cols-2 gap-2">
+                <input id="aiGenClass" placeholder="Kelas / tingkat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="aiGenPhase" placeholder="Fase" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="aiGenYear" placeholder="Tahun ajaran" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="aiGenElement" placeholder="Elemen / kompetensi" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="aiGenCP" placeholder="Capaian Pembelajaran (CP)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="aiGenTP" placeholder="Tujuan Pembelajaran (TP)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="aiGenMaterial" placeholder="Materi / topik" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              </div>
+              <textarea id="aiGenPrompt" rows="3" placeholder="Masukkan topik atau teks stimulus" class="min-h-[70px] rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
+              <div class="grid grid-cols-2 gap-2"><input id="aiTotalQuestions" type="number" min="1" max="100" value="10" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" placeholder="Total soal" /></div>
+              <p class="text-[11px] text-brand-muted">Domain mengikuti mata pelajaran dan kisi-kisi TKA. Literasi/Numerasi tidak dipaksakan sebagai kerangka untuk semua mapel.</p>
+              <div class="rounded-panel bg-brand-surfaceLow p-3"><b>Komposisi bentuk soal (%) — harus tepat 100%</b><div class="grid grid-cols-3 gap-2 mt-2">
                 <label>PG<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="PG" oninput="validateQuestionMix()" type="number" min="0" max="100" value="60" /></label>
                 <label>PGK<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="PGK" oninput="validateQuestionMix()" type="number" min="0" max="100" value="15" /></label>
                 <label>JODOH<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="JODOH" oninput="validateQuestionMix()" type="number" min="0" max="100" value="10" /></label>
                 <label>BS<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="BS" oninput="validateQuestionMix()" type="number" min="0" max="100" value="5" /></label>
                 <label>ISIAN<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="ISIAN" oninput="validateQuestionMix()" type="number" min="0" max="100" value="5" /></label>
                 <label>URAIAN<input class="question-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-kind="URAIAN" oninput="validateQuestionMix()" type="number" min="0" max="100" value="5" /></label>
-              </div><p id="mixValidation" class="mt-2 text-brand-muted">Total: 100%</p></div>
-              <div class="rounded-panel bg-brand-surfaceLow p-3"><b>Kesulitan (%)</b><div class="grid grid-cols-4 gap-2 mt-2">
-                <label>Mdh<input class="diff-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-1" data-k="Mudah" oninput="QS.aiPreview()" type="number" min="0" max="100" value="30" /></label>
-                <label>Sdg<input class="diff-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-1" data-k="Sedang" oninput="QS.aiPreview()" type="number" min="0" max="100" value="40" /></label>
-                <label>Sulit<input class="diff-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-1" data-k="Sulit" oninput="QS.aiPreview()" type="number" min="0" max="100" value="20" /></label>
-                <label>S.Sulit<input class="diff-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-1" data-k="Sangat sulit" oninput="QS.aiPreview()" type="number" min="0" max="100" value="10" /></label>
-              </div></div>
-              <div class="rounded-panel bg-brand-surfaceLow p-3"><b>Level kognitif (%)</b><div class="grid grid-cols-3 gap-2 mt-2">
-                <label>L1<input class="lvl-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-k="L1" oninput="QS.aiPreview()" type="number" min="0" max="100" value="30" /></label>
-                <label>L2<input class="lvl-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-k="L2" oninput="QS.aiPreview()" type="number" min="0" max="100" value="50" /></label>
-                <label>L3<input class="lvl-mix w-full min-h-[34px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" data-k="L3" oninput="QS.aiPreview()" type="number" min="0" max="100" value="20" /></label>
-              </div></div>
-              <p id="aiTargetPreview" class="p-3 rounded-panel bg-info-container text-info-onContainer"></p>
-              <button id="aiGenBtn" type="submit" data-qs-busy class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Draf Soal</button>
+              </div><p id="mixValidation" class="mt-2 text-brand-muted">Total komposisi: 100%</p></div>
+              <button type="submit" class="min-h-[40px] rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Buat Draf Soal (Status: Draf)</button>
             </form>
-            <div id="aiApiAdminBox" class="pt-2 border-t border-brand-border/60 flex items-center justify-between gap-2">
-              <span class="text-brand-muted">Kunci API AI (Script Properties):</span><span id="aiApiStatus" class="px-2.5 py-0.5 rounded-full bg-brand-surfaceHigh font-semibold">Memeriksa...</span>
+            <div id="aiApiAdminBox" class="pt-2 border-t border-brand-border/60 flex items-center justify-between">
+              <span class="text-brand-muted">Setting Kunci API AI (Script Properties):</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-success-container text-success-onContainer font-mono font-semibold">TERKONFIGURASI DI SERVER</span>
             </div>
-            <p id="aiQuotaInfo" class="text-brand-muted"></p>
           </div>
+        </div>
 
-          <!-- Panel 2: hasil -->
-          <div class="xl:col-span-5 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
-            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold text-base">2. Hasil Generasi (Draf)</h3>
-              <div class="flex flex-wrap gap-2 text-xs"><label class="inline-flex items-center gap-1"><input type="checkbox" onchange="QS.aiSelAll(this.checked)" />Pilih semua</label>
-                <button type="button" data-qs-busy onclick="QS.aiSave()" class="px-3 py-1.5 rounded-btn bg-success text-white font-semibold">Simpan terpilih ke Bank Soal</button>
-                <button type="button" data-qs-busy onclick="QS.aiDelete()" class="px-3 py-1.5 rounded-btn bg-danger-container text-danger-onContainer font-semibold">Hapus terpilih</button></div></div>
-            <div id="aiDraftQueueContainer" class="flex flex-col gap-2.5"></div>
-          </div>
-
-          <!-- Panel 3: quality inspection -->
-          <div class="xl:col-span-3 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
-            <h3 class="font-semibold text-base">3. Quality Inspection</h3>
-            <div id="aiQualityPanel" class="flex flex-col gap-2 text-brand-muted">Belum ada hasil generasi pada sesi ini.</div>
-            <p class="text-[11px] text-brand-muted">Pemeriksaan otomatis berbasis aturan (kelengkapan, kunci, opsi, kemiripan). Bukan pengganti penilaian reviewer manusia.</p>
-          </div>
+        <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
+          <h3 class="font-semibold text-base">Antrean Peninjauan Draf AI (Wajib Disetujui Guru Sebelum Masuk Bank Soal)</h3>
+          <div id="aiDraftQueueContainer" class="flex flex-col gap-2.5"></div>
         </div>
       </section>
 
@@ -1151,12 +1143,12 @@ body.print-mode-back .cbt-card-front {
       <!-- =================================================================== -->
       <section id="view-guru-bank-soal" class="spa-view hidden flex flex-col gap-5">
         <div>
-          <h2 class="font-headline text-xl sm:text-2xl">Bank Soal AKM, Impor Word (.docx), Paket &amp; Koreksi Uraian</h2>
-          <p class="text-xs text-brand-muted">6 bentuk soal AKM, Bahasa Arab RTL, pratinjau langsung tampilan HP siswa, dan koreksi jawaban uraian.</p>
+          <h2 class="font-headline text-xl sm:text-2xl">Bank Soal TKA, Impor Massal, Paket &amp; Koreksi Uraian</h2>
+          <p class="text-xs text-brand-muted">6 bentuk soal, stimulus beragam, Bahasa Arab RTL, pratinjau langsung tampilan HP siswa, dan koreksi jawaban uraian.</p>
         </div>
 
         <div class="flex flex-wrap gap-2 border-b border-brand-border/60 pb-3">
-          <button type="button" id="gTab-bank" onclick="switchGuruBankSubTab('bank')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">1. Bank Soal (6 Bentuk AKM)</button>
+          <button type="button" id="gTab-bank" onclick="switchGuruBankSubTab('bank')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">1. Bank Soal (6 Bentuk)</button>
           <button type="button" id="gTab-impor" onclick="switchGuruBankSubTab('impor')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">2. Impor Word (.docx) &amp; Ekspor</button>
           <button type="button" id="gTab-paket" onclick="switchGuruBankSubTab('paket')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">3. Paket Soal &amp; Pratinjau HP</button>
           <button type="button" onclick="navigateTo('kisi-ai')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">Generator AI</button>
@@ -1164,81 +1156,122 @@ body.print-mode-back .cbt-card-front {
           <button type="button" id="gTab-koreksi" onclick="switchGuruBankSubTab('koreksi')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">4. Koreksi Uraian</button>
         </div>
 
-        <!-- Subtab Bank Soal (MASTER PROMPT V2 · Bagian N, G, H) -->
+        <!-- Subtab Bank Soal -->
         <div id="gPanel-bank" class="flex flex-col gap-4">
-          <div id="qsStats" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 text-xs"></div>
-
-          <details id="qsFormCard" class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm text-xs" open>
-            <summary class="p-4 cursor-pointer flex flex-wrap items-center justify-between gap-2">
-              <span class="font-semibold text-base" id="qsFormTitle">Soal Baru</span>
-              <span id="qsSaveState" class="px-2.5 py-0.5 rounded-full bg-brand-surfaceHigh font-semibold">Belum disimpan</span>
-            </summary>
-            <form onsubmit="event.preventDefault(); QS.save('draft');" class="p-4 pt-0 grid grid-cols-1 md:grid-cols-3 gap-3">
-              <input type="hidden" id="bqEditId" /><input type="hidden" id="bqEditVer" />
-              <p id="qsMasterMsg" class="hidden md:col-span-3 p-3 rounded-panel bg-warning-container text-warning-onContainer"></p>
-              <input id="bqTitle" type="text" placeholder="Judul internal soal" class="md:col-span-3 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-              <select id="bqMapel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"></select>
-              <select id="bqKelas" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"></select>
-              <input id="bqTopik" type="text" placeholder="Topik / materi pokok" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-              <select id="bqType" onchange="QS.hint()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Pilihan Ganda</option><option>Pilihan Ganda Kompleks</option><option>Benar/Salah</option><option>Menjodohkan</option><option>Isian Singkat</option><option>Uraian</option></select>
-              <select id="bqCat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>Literasi</option><option>Numerasi</option></select>
-              <select id="bqDir" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="LTR">Teks Latin (LTR)</option><option value="RTL">Bahasa Arab (RTL)</option></select>
-              <select id="bqLevel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="L1">L1 Pemahaman</option><option value="L2" selected>L2 Penerapan</option><option value="L3">L3 Penalaran</option></select>
-              <select id="bqDiff" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Kesulitan (prediksi guru)</option><option>Mudah</option><option>Sedang</option><option>Sulit</option><option>Sangat sulit</option></select>
-              <input id="bqScore" type="number" min="0.5" step="0.5" value="2.5" title="Skor maksimal" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="font-semibold text-base">Tambah Butir Soal Baru</h3><div class="flex gap-2"><button type="button" onclick="exportQuestionDocx()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Ekspor Word</button><button type="button" onclick="exportQuestionPdf()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Ekspor PDF</button><button type="button" onclick="exportAssessmentWorkbook()" class="px-3 py-1.5 rounded-btn bg-success-container text-xs font-semibold">Laporan Excel</button></div></div>
+            <form id="questionAuthoringForm" onsubmit="event.preventDefault(); addBankQuestion();" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <input id="bqEditingId" type="hidden" value="" />
+              <div class="md:col-span-3 rounded-panel bg-brand-secondarySoft/50 border border-brand-border/60 p-3">
+                <div class="font-semibold text-sm">Identitas, Kisi-Kisi & Tujuan Asesmen</div>
+                <p class="text-[11px] text-brand-muted mt-1">Lengkapi metadata agar butir dapat ditelusuri, ditinjau, dipetakan ke kisi-kisi, dan dianalisis.</p>
+              </div>
+              <input id="bqMapel" required placeholder="Mata pelajaran" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqTingkat" placeholder="Kelas / tingkat (mis. 9)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqFase" placeholder="Fase (mis. D)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqYear" placeholder="Tahun ajaran (mis. 2026/2027)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <select id="bqSemester" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Semester</option><option>Ganjil</option><option>Genap</option></select>
+              <input id="bqElemen" placeholder="Elemen" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqSubElement" placeholder="Sub-elemen" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqStimulusGroup" placeholder="ID kelompok stimulus (opsional)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqKompetensi" placeholder="Kompetensi / capaian kompetensi" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqCP" placeholder="Capaian Pembelajaran (CP)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqTP" placeholder="Tujuan Pembelajaran (TP)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqMateri" placeholder="Materi / pokok bahasan" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqIndikator" placeholder="Indikator soal (terukur)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <input id="bqTujuan" placeholder="Tujuan asesmen / kemampuan yang diukur" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              <select id="bqLevel" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="L1">Level kognitif L1</option><option value="L2" selected>Level kognitif L2</option><option value="L3">Level kognitif L3</option></select>
+              <select id="bqDifficulty" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="Sedang">Kesulitan Sedang</option><option value="Mudah">Mudah</option><option value="Sulit">Sulit</option></select>
+              <select id="bqType" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3">
+                <option>Pilihan Ganda</option>
+                <option>Pilihan Ganda Kompleks</option>
+                <option>Benar/Salah</option>
+                <option>Menjodohkan</option>
+                <option>Isian Singkat</option>
+                <option>Uraian</option>
+              </select>
+              <select id="bqCat" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3">
+                <option value="Umum">Umum / sesuai kisi-kisi</option><option>Literasi</option><option>Numerasi</option>
+              </select>
+              <select id="bqDir" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3">
+                <option value="LTR">Teks Latin (LTR)</option>
+                <option value="RTL">Bahasa Arab (RTL)</option>
+              </select>
               <div class="md:col-span-3 flex flex-wrap gap-2">
-                <button type="button" onclick="formatQuestionText('bold')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold">Tebal</button>
-                <button type="button" onclick="formatQuestionText('italic')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold">Miring</button>
-                <button type="button" onclick="insertQuestionTable()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold">Sisipkan Tabel</button>
-                <button type="button" onclick="toggleQuestionRTL()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold">RTL Arab</button>
-                <button type="button" onclick="insertQuestionEquation()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold">Rumus LaTeX</button>
-                <label class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold cursor-pointer">Unggah Gambar<input id="bqImage" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" onchange="previewQuestionImage(event)" /></label>
-                <button type="button" onclick="cropQuestionImage()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold">Pangkas gambar</button>
+                <button type="button" onclick="formatQuestionText('bold')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Tebal</button>
+                <button type="button" onclick="formatQuestionText('italic')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Miring</button>
+                <button type="button" onclick="insertQuestionTable()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Sisipkan Tabel</button>
+                <button type="button" onclick="toggleQuestionRTL()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">RTL Arab</button>
+                <button type="button" onclick="insertQuestionEquation()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Rumus LaTeX</button>
+                <label class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold cursor-pointer">Unggah Gambar<input id="bqImage" type="file" accept="image/*" class="hidden" onchange="previewQuestionImage(event)" /></label>
               </div>
-              <textarea id="bqStimulus" rows="2" placeholder="Stimulus / wacana (opsional)" class="md:col-span-3 rounded-btn bg-brand-surfaceLow border border-brand-border p-3 text-sm"></textarea>
-              <textarea id="bqStem" rows="4" required placeholder="Tulis pertanyaan. Teks, tabel, rumus, dan Arab RTL didukung." class="md:col-span-3 rounded-btn bg-brand-surfaceLow border border-brand-border p-3 text-sm"></textarea>
+              <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-3 gap-2">
+                <select id="bqStimulusType" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="Tidak Ada">Tanpa Stimulus</option><option>Teks</option><option>Tabel</option><option>Grafik</option><option>Diagram</option><option>Infografik</option><option>Gambar</option><option>Peta</option><option>Data</option><option>Kasus</option><option>Audio</option><option>Video</option></select>
+                <input id="bqWeight" type="number" min="0.01" step="0.01" value="1" placeholder="Bobot / skor maksimum" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="bqTime" type="number" min="0" step="1" placeholder="Estimasi waktu (detik)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              </div>
+              <textarea id="bqStimulus" rows="4" placeholder="Stimulus / wacana / data sumber. Satu stimulus dapat digunakan oleh beberapa butir." class="md:col-span-3 rounded-btn bg-brand-surfaceLow border border-brand-border p-3 text-sm"></textarea>
+              <textarea id="bqStem" rows="4" required placeholder="Tulis pertanyaan / perintah soal secara jelas. Format teks, tabel, rumus, serta Arab RTL didukung." class="md:col-span-3 rounded-btn bg-brand-surfaceLow border border-brand-border p-3 text-sm"></textarea>
               <div id="bqImagePreview" class="md:col-span-3"></div>
-              <p id="qsHint" class="md:col-span-3 p-3 rounded-panel bg-brand-surfaceLow text-brand-muted"></p>
-              <input id="bqOptions" type="text" placeholder="Opsi dipisah tanda |" class="md:col-span-2 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-              <input id="bqKey" type="text" placeholder="Kunci jawaban" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
-              <textarea id="bqIdeal" rows="2" placeholder="Kunci jawaban ideal (wajib untuk uraian)" class="md:col-span-1 rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
-              <textarea id="bqRubric" rows="2" placeholder="Rubrik penskoran (wajib untuk uraian)" class="md:col-span-1 rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
-              <textarea id="bqExplain" rows="2" placeholder="Pembahasan" class="md:col-span-1 rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
-              <div id="qsValidation" class="hidden md:col-span-3 p-3 rounded-panel"></div>
-              <div class="md:col-span-3 flex flex-wrap justify-end gap-2 sticky bottom-0 bg-brand-surfaceCard py-2">
-                <button type="button" onclick="QS.reset(true)" class="min-h-[40px] px-4 rounded-btn bg-brand-surfaceHigh font-semibold">Reset</button>
-                <button type="button" data-qs-busy onclick="QS.validate()" class="min-h-[40px] px-4 rounded-btn bg-brand-surfaceHigh font-semibold">Validasi</button>
-                <button type="button" onclick="QS.previewForm()" class="min-h-[40px] px-4 rounded-btn bg-brand-surfaceHigh font-semibold">Preview</button>
-                <button type="submit" data-qs-busy class="min-h-[40px] px-4 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Simpan Draft</button>
-                <button type="button" data-qs-busy onclick="QS.save('draft', 'new')" class="min-h-[40px] px-4 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Simpan &amp; Buat Baru</button>
-                <button type="button" data-qs-busy onclick="QS.save('final', 'submit')" class="min-h-[40px] px-4 rounded-btn bg-success text-white font-semibold">Simpan &amp; Ajukan Review</button>
+              <div class="md:col-span-3 flex items-center gap-2"><button type="button" onclick="cropQuestionImage()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Pangkas gambar (crop tengah)</button><span class="text-[11px] text-brand-muted">Pratinjau crop diterapkan sebelum gambar disimpan.</span></div>
+              <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                <input id="bqOptions" type="text" placeholder="Opsi pisahkan dengan |; Menjodohkan gunakan Premis::Jawaban|Premis2::Jawaban2" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <input id="bqKey" type="text" placeholder="Kunci: A / A,C; menjodohkan: Premis:Jawaban,Premis2:Jawaban2" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+                <textarea id="bqIdeal" rows="2" placeholder="Kunci Jawaban Ideal (wajib untuk uraian)" class="rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
+                <textarea id="bqRubric" rows="2" placeholder="Rubrik penskoran analitik (wajib untuk uraian)" class="rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
+                <textarea id="bqExplanation" rows="2" placeholder="Pembahasan / alasan kunci jawaban" class="rounded-btn bg-brand-surfaceLow border border-brand-border p-3"></textarea>
               </div>
+              <div class="md:col-span-3 rounded-panel bg-brand-surfaceLow border border-brand-border/60 p-3">
+                <div class="font-semibold text-xs mb-2">Penskoran & Pemeriksaan</div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                  <select id="bqScoringMode" class="min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-3"><option value="Dikotomis">Dikotomis (benar/salah)</option><option value="Parsial">Kredit parsial</option><option value="PerPernyataan">Per pernyataan</option><option value="PerPasangan">Per pasangan</option><option value="Rubrik">Rubrik analitik</option><option value="Manual">Manual</option></select>
+                  <input id="bqMaxScore" type="number" min="0.01" step="0.01" value="1" placeholder="Skor maksimum" class="min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-3" />
+                  <input id="bqPartialScore" type="number" min="0" step="0.01" value="0" placeholder="Skor parsial" class="min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-3" />
+                  <input id="bqPenalty" type="number" min="0" step="0.01" value="0" placeholder="Penalti jawaban salah" class="min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-3" />
+                </div>
+                <textarea id="bqReviewNote" rows="2" placeholder="Catatan reviewer / alasan revisi (diisi Super Admin)" class="w-full mt-2 rounded-btn bg-brand-surfaceCard border border-brand-border p-3"></textarea>
+              </div>
+              <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+                <select id="bqStatus" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="Draf">Draf</option><option value="Menunggu Review">Menunggu Review</option><option value="Revisi">Revisi</option><option value="Disetujui">Disetujui / Siap Digunakan</option><option value="Ditolak">Ditolak</option><option value="Arsip">Arsip</option></select>
+                <input id="bqTags" placeholder="Tag pencarian, pisahkan koma" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+              </div>
+              <div id="bqValidationReport" class="md:col-span-3 text-xs text-brand-muted" aria-live="polite"></div>
+              <div class="md:col-span-3 rounded-panel bg-brand-surfaceLow p-3 text-xs text-brand-muted">
+                <b>Aturan &amp; Tips Penyusunan Soal:</b> PG satu jawaban benar; PG Kompleks lebih dari satu jawaban/pernyataan benar-salah; Menjodohkan dua lajur; Isian singkat satu jawaban pasti; Uraian wajib kunci ideal dan rubrik; Benar/Salah satu pernyataan yang dapat diverifikasi.
+              </div>
+              <div class="md:col-span-3 flex justify-end">
+                <button type="button" onclick="previewBankQuestion()" class="min-h-[40px] px-4 rounded-btn bg-info-container text-info-onContainer text-xs font-semibold">Pratinjau Siswa</button>
+                <button type="button" onclick="resetBankQuestionForm()" class="min-h-[40px] px-4 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Kosongkan</button>
+                <button type="submit" id="bqSaveButton" class="min-h-[40px] px-5 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Simpan Butir Soal</button>
+              </div>
+              <div id="bqStudentPreview" class="md:col-span-3 hidden rounded-card border border-brand-border bg-brand-surfaceCard p-4"></div>
             </form>
-          </details>
+          </div>
 
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2 items-center text-xs">
-              <input id="bqSearch" type="search" oninput="QS.debounced()" placeholder="Cari ID, judul, pertanyaan, topik..." class="flex-1 min-w-[200px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" />
-              <select id="bqFilterStatus" onchange="QS.load(1)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Status aktif</option><option>Draf</option><option>Menunggu Review</option><option>Perlu Revisi</option><option>Disetujui</option><option>Ditolak</option><option>Dikunci</option><option>Diarsipkan</option></select>
-              <select id="bqFilterType" onchange="QS.load(1)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Semua bentuk</option><option>Pilihan Ganda</option><option>Pilihan Ganda Kompleks</option><option>Benar/Salah</option><option>Menjodohkan</option><option>Isian Singkat</option><option>Uraian</option></select>
-              <select id="bqFilterCat" onchange="QS.load(1)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Semua domain</option><option>Literasi</option><option>Numerasi</option></select>
-              <select id="bqFilterLevel" onchange="QS.load(1)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Semua level</option><option>L1</option><option>L2</option><option>L3</option></select>
-              <select id="bqSort" onchange="QS.load(1)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="DiubahPada">Terbaru diubah</option><option value="ID_Soal">ID</option><option value="Mapel">Mapel</option><option value="Status">Status</option><option value="Versi">Versi</option></select>
-              <select id="bqSize" onchange="QS.load(1)" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option>10</option><option>25</option><option>50</option></select>
-              <label class="inline-flex items-center gap-1.5"><input id="bqMine" type="checkbox" onchange="QS.load(1)" />Soal saya</label>
+            <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2">
+              <input id="bqSearch" type="search" oninput="renderBankQuestionsTable()" placeholder="Cari teks soal..." class="flex-1 min-w-[200px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" />
+              <select id="bqFilterType" onchange="renderBankQuestionsTable()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs">
+                <option value="">Semua Bentuk Soal</option>
+                <option>Pilihan Ganda</option>
+                <option>Pilihan Ganda Kompleks</option>
+                <option>Benar/Salah</option>
+                <option>Menjodohkan</option>
+                <option>Isian Singkat</option>
+                <option>Uraian</option>
+              </select>
+              <select id="bqFilterStatus" onchange="renderBankQuestionsTable()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs"><option value="">Semua Status</option><option>Draf</option><option>Menunggu Review</option><option>Revisi</option><option>Disetujui</option><option>Ditolak</option><option>Arsip</option></select>
+              <input id="bqFilterSubject" type="search" oninput="renderBankQuestionsTable()" placeholder="Filter mapel..." class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs" />
             </div>
-            <div id="qsBulk" class="hidden p-3 bg-brand-secondarySoft/50 border-b border-brand-border/60 flex flex-wrap items-center gap-2 text-xs"></div>
             <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-xs">
-                <thead class="bg-brand-surfaceLow border-b border-brand-border/60 uppercase text-brand-muted">
-                  <tr><th class="px-3 py-3"><input type="checkbox" id="qsAll" onchange="QS.toggleAll(this.checked)" aria-label="Pilih semua" /></th><th class="px-3 py-3">No</th><th class="px-3 py-3">ID / Judul</th><th class="px-3 py-3">Pertanyaan</th><th class="px-3 py-3">Guru</th><th class="px-3 py-3">Kelas · Mapel</th><th class="px-3 py-3">Bentuk</th><th class="px-3 py-3">Domain · Level</th><th class="px-3 py-3">Kesulitan</th><th class="px-3 py-3">Skor</th><th class="px-3 py-3">Status</th><th class="px-3 py-3">Versi</th><th class="px-3 py-3">Dipakai</th><th class="px-3 py-3 text-right">Aksi</th></tr>
+              <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-brand-surfaceLow border-b border-brand-border/60 text-xs uppercase text-brand-muted">
+                  <tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Pertanyaan / Stimulus</th><th class="px-4 py-3">Bentuk Soal</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr>
                 </thead>
                 <tbody id="bankQuestionsBody" class="divide-y divide-brand-border/40"></tbody>
               </table>
             </div>
-            <div id="qsPager" class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs border-t border-brand-border/60"></div>
           </div>
-          <div id="qsModal" class="hidden fixed inset-0 z-[80] bg-black/50 flex items-center justify-center p-4" onclick="if(event.target===this)QS.closeModal()"><div id="qsModalBody" class="w-full max-w-2xl max-h-[85vh] overflow-y-auto rounded-card bg-brand-surfaceCard border border-brand-border p-5 text-sm"></div></div>
         </div>
 
         <!-- Subtab Import Massal -->
@@ -1252,7 +1285,7 @@ body.print-mode-back .cbt-card-front {
           </div>
           <div class="rounded-panel bg-brand-surfaceLow p-4">
             <h4 class="font-semibold mb-2">Petunjuk &amp; Aturan Format Import</h4>
-            <p>Setiap soal wajib memiliki tag kategori [LITERASI] atau [NUMERASI]. Gunakan satu tag bentuk di awal soal:</p>
+            <p>Setiap soal dapat memakai tag [TKA] atau [UMUM]; tag [LITERASI]/[NUMERASI] opsional bila sesuai kisi-kisi. Gunakan satu tag bentuk di awal soal:</p>
             <ul class="list-disc pl-5 mt-2 space-y-1">
               <li>[PG] untuk pilihan ganda; opsi A–D/A–E dan tulis KUNCI: A.</li>
               <li>[PGK] untuk pilihan ganda kompleks; kunci dapat lebih dari satu, misalnya KUNCI: A,C.</li>
@@ -1261,7 +1294,7 @@ body.print-mode-back .cbt-card-front {
               <li>[URAIAN] wajib memuat KUNCI IDEAL: dan RUBRIK:.</li>
               <li>[BS] untuk benar/salah; KUNCI: BENAR atau SALAH.</li>
             </ul>
-            <p class="mt-2">Contoh: [LITERASI] [PG] Kembangkan simpulan dari stimulus berikut. A. ... B. ... C. ... D. ... KUNCI: B.</p>
+            <p class="mt-2">Contoh: [TKA] [PG] Kembangkan simpulan dari stimulus berikut. A. ... B. ... C. ... D. ... KUNCI: B.</p>
             <p class="mt-2 text-brand-muted">PDF memerlukan teks yang dapat diekstrak; PDF hasil scan memerlukan OCR dan perlu pemeriksaan ulang. File Word/Excel diproses sesuai struktur template.</p>
           </div>
           <div id="questionImportReport" class="hidden p-3 rounded-panel bg-success-container text-success-onContainer"></div>
@@ -1271,7 +1304,7 @@ body.print-mode-back .cbt-card-front {
         <div id="gPanel-paket" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 class="font-semibold text-base">Paket Ujian Aktif: Asesmen Tengah Semester (AKM + Bahasa Arab)</h3>
+              <h3 class="font-semibold text-base">Paket Ujian Aktif: Asesmen TKA + Bahasa Arab</h3>
               <p class="text-xs text-brand-muted">Diunduh sebagai satu paket JSON ter-cache agar ujian hemat kuota dan lancar di HP.</p>
             </div>
             <button type="button" onclick="navigateTo('siswa-ujian')" class="min-h-[42px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold inline-flex items-center gap-1.5">
@@ -1329,7 +1362,7 @@ body.print-mode-back .cbt-card-front {
             </div>
             <div>
               <h4 class="font-headline text-lg">Matematika &amp; AKM Literasi-Numerasi</h4>
-              <p class="text-xs text-brand-muted mt-0.5">6 Bentuk Soal AKM + Bahasa Arab RTL · Paket diunduh sekali ke HP.</p>
+              <p class="text-xs text-brand-muted mt-0.5">6 Bentuk Soal + Bahasa Arab RTL · Paket diunduh sekali ke HP.</p>
             </div>
             <div class="flex flex-wrap gap-2.5 pt-1">
               <button type="button" onclick="navigateTo('siswa-konfirmasi')" class="flex-1 min-h-[48px] px-5 py-2.5 rounded-btn bg-brand-primary hover:bg-brand-primaryHover text-brand-onPrimary font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
@@ -1398,7 +1431,7 @@ body.print-mode-back .cbt-card-front {
       </section>
 
       <!-- =================================================================== -->
-      <!-- SISWA MENU 4: HALAMAN UJIAN SISWA (6 BENTUK AKM + ARAB RTL + SYNC)   -->
+      <!-- SISWA MENU 4: HALAMAN UJIAN SISWA (6 BENTUK SOAL + ARAB RTL + SYNC)   -->
       <!-- =================================================================== -->
       <section id="view-siswa-ujian" class="spa-view hidden max-w-xl mx-auto flex flex-col gap-3.5 pb-24">
         <!-- Calm Minimal Header -->
@@ -1901,7 +1934,7 @@ function writeResponsesBatch_(sessionId, rows) {
           {
             group: 'Data Asesmen (Guru)',
             items: [
-              { view: 'guru-bank-soal', subTab: 'bank', label: '1. Bank Soal (6 AKM)', icon: 'quiz', color: 'text-brand-primary' },
+              { view: 'guru-bank-soal', subTab: 'bank', label: '1. Bank Soal (6 Bentuk)', icon: 'quiz', color: 'text-brand-primary' },
               { view: 'guru-bank-soal', subTab: 'impor', label: '2. Impor Word (.docx)', icon: 'upload_file', color: 'text-info' },
               { view: 'guru-bank-soal', subTab: 'paket', label: '3. Paket Soal', icon: 'inventory_2', color: 'text-brand-secondary' },
               { view: 'siswa-ujian', label: '4. Pratinjau Ujian (HP)', icon: 'smartphone', color: 'text-success' },
@@ -3145,7 +3178,29 @@ function printStudentCards(side = 'front') {
     function insertQuestionEquation() { const el=document.getElementById('bqStem'); el.value+=' \\\\(x^2 + y^2 = z^2\\\\) '; el.focus(); }
     function previewQuestionImage(ev) {
       const f=ev.target.files?.[0]; if(!f)return;
-      const reader=new FileReader(); reader.onload=()=>{window.__questionImageData=reader.result;document.getElementById('bqImagePreview').innerHTML='<img alt="Pratinjau gambar stimulus" class="max-h-40 rounded-panel border border-brand-border" src="'+reader.result+'">';};reader.readAsDataURL(f);
+      if(!/^image\//.test(f.type)) return notifyToast('File harus berupa gambar.','warning');
+      if(f.size>8*1024*1024) return notifyToast('Ukuran gambar maksimal 8 MB sebelum kompresi.','warning');
+      const reader=new FileReader();
+      reader.onload=()=>{
+        const img=new Image();
+        img.onload=()=>{
+          let width=img.width,height=img.height,data='';
+          const maxSide=1200, scale=Math.min(1,maxSide/Math.max(width,height)); width=Math.round(width*scale); height=Math.round(height*scale);
+          const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+          for(let attempt=0;attempt<8;attempt++){
+            canvas.width=width;canvas.height=height;ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);ctx.drawImage(img,0,0,width,height);
+            data=canvas.toDataURL('image/jpeg',Math.max(.35,.78-attempt*.06));
+            if(data.length<=45000)break;
+            width=Math.max(320,Math.round(width*.82));height=Math.max(320,Math.round(height*.82));
+          }
+          if(data.length>48000)return notifyToast('Gambar masih terlalu besar setelah kompresi. Gunakan gambar yang lebih sederhana.','warning');
+          window.__questionImageData=data;
+          document.getElementById('bqImagePreview').innerHTML='<img alt="Pratinjau gambar stimulus terkompresi" class="max-h-40 rounded-panel border border-brand-border" src="'+data+'"><p class="text-[10px] text-brand-muted mt-1">Gambar otomatis dikompresi agar aman disimpan di Spreadsheet.</p>';
+        };
+        img.onerror=()=>notifyToast('Gambar tidak dapat dibaca.','error');
+        img.src=reader.result;
+      };
+      reader.readAsDataURL(f);
     }
     function cropQuestionImage() {
       const src=window.__questionImageData;if(!src)return notifyToast('Unggah gambar terlebih dahulu.','warning');
@@ -3153,12 +3208,12 @@ function printStudentCards(side = 'front') {
     }
     function downloadQuestionTemplate(kind) {
       if(kind==='xlsx' && window.XLSX) {
-        const rows=[['Kategori','Bentuk','Stimulus','Pertanyaan','Opsi','Kunci','Kunci Ideal','Rubrik','Level'],['Literasi','[PG]','Teks bacaan','Apa simpulan teks?','A. ...|B. ...|C. ...|D. ...','B','','','L2'],['Numerasi','[URAIAN]','Stimulus data','Jelaskan proses penyelesaian.','','','Jawaban ideal','Langkah 1=2; langkah 2=3','L3']];
+        const rows=[['Kategori','Bentuk','Stimulus','Pertanyaan','Opsi','Kunci','Kunci Ideal','Rubrik','Level'],['Umum','[PG]','Teks bacaan','Apa simpulan teks?','A. ...|B. ...|C. ...|D. ...','B','','','L2'],['Numerasi','[URAIAN]','Stimulus data','Jelaskan proses penyelesaian.','','','Jawaban ideal','Langkah 1=2; langkah 2=3','L3']];
         const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Template_Soal');XLSX.writeFile(wb,'Template_Resmi_Soal_PHELAS.xlsx');return;
       }
       if(kind==='docx' && window.docx) {
         const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType}=window.docx;
-        const doc=new Document({sections:[{children:[new Paragraph({children:[new TextRun({text:'TEMPLATE RESMI SOAL PHELAS CBT',bold:true})]}),new Paragraph('Tag wajib: [LITERASI] atau [NUMERASI]'),new Paragraph('[LITERASI] [PG] Tulis stimulus dan pertanyaan'),new Paragraph('A. Opsi A   B. Opsi B   C. Opsi C   D. Opsi D'),new Paragraph('KUNCI: A'),new Paragraph('[NUMERASI] [URAIAN] Pertanyaan uraian'),new Paragraph('KUNCI IDEAL: ...'),new Paragraph('RUBRIK: ...')]}]});
+        const doc=new Document({sections:[{children:[new Paragraph({children:[new TextRun({text:'TEMPLATE RESMI SOAL PHELAS CBT',bold:true})]}),new Paragraph('Tag kategori opsional: [TKA], [UMUM], [LITERASI], [NUMERASI]'),new Paragraph('[TKA] [PG] Tulis stimulus dan pertanyaan'),new Paragraph('A. Opsi A   B. Opsi B   C. Opsi C   D. Opsi D'),new Paragraph('KUNCI: A'),new Paragraph('[NUMERASI] [URAIAN] Pertanyaan uraian'),new Paragraph('KUNCI IDEAL: ...'),new Paragraph('RUBRIK: ...')]}]});
         Packer.toBlob(doc).then(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Resmi_Soal_PHELAS.docx';a.click();URL.revokeObjectURL(a.href);});return;
       }
       notifyToast('Library pembuat template Word belum tersedia pada browser ini.', 'error');
@@ -3181,15 +3236,15 @@ function printStudentCards(side = 'front') {
           for(let p=1;p<=pdf.numPages;p++){const page=await pdf.getPage(p),c=await page.getTextContent();raw+=c.items.map(x=>x.str).join(' ')+'\\n';}
           parsed=parseTaggedQuestionText(raw);
         } else throw new Error('Format tidak didukung atau library ekstraksi belum dimuat.');
-        parsed=parsed.filter(q=>q.stem && ['Literasi','Numerasi'].includes(q.category));
-        parsed.forEach((q,i)=>state.questions.push({id:'IMP-'+Date.now()+'-'+i,type:q.type||'Pilihan Ganda',category:q.category,dir:/[\\u0600-\\u06FF]/.test(q.stem)?'RTL':'LTR',stem:q.stem,stimulus:q.stimulus||'',options:q.options||[],kunci:q.kunci||'',ideal:q.ideal||'',rubric:q.rubric||'',level:q.level||'L2',gambar:''}));
+        parsed=parsed.filter(q=>q.stem && ['Literasi','Numerasi','Umum'].includes(q.category));
+        parsed.forEach((q,i)=>state.questions.push({id:'IMP-'+Date.now()+'-'+i,type:q.type||'Pilihan Ganda',category:q.category,dir:/[\\u0600-\\u06FF]/.test(q.stem)?'RTL':'LTR',stem:q.stem,stimulus:q.stimulus||'',options:q.options||[],kunci:q.kunci||'',ideal:q.ideal||'',rubric:q.rubric||'',level:q.level||'L2',gambar:'',status:'Draf',owner:state.currentUser?.code||'',diubahOleh:state.currentUser?.code||'',diubahPada:new Date().toISOString(),versi:1}));
         persistState();renderBankQuestionsTable();report.textContent=parsed.length+' butir berhasil dibaca. Periksa kembali kunci, rubrik, dan tampilan sebelum digunakan.';
       } catch(e){report.textContent='Import gagal: '+e.message;}
       ev.target.value='';
     }
     function parseTaggedQuestionText(raw) {
-      const blocks=String(raw||'').split(/(?=\\[(?:LITERASI|NUMERASI)\\])/i).filter(x=>/\\[(?:LITERASI|NUMERASI)\\]/i.test(x));
-      return blocks.map(b=>{const cat=/\\[NUMERASI\\]/i.test(b)?'Numerasi':'Literasi';const typeTag=(b.match(/\\[(PGK|PG|JODOH|ISIAN|URAIAN|BS)\\]/i)||[])[1]||'PG';const types={PG:'Pilihan Ganda',PGK:'Pilihan Ganda Kompleks',JODOH:'Menjodohkan',ISIAN:'Isian Singkat',URAIAN:'Uraian',BS:'Benar/Salah'};const k=(b.match(/KUNCI\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const ideal=(b.match(/KUNCI IDEAL\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const rubric=(b.match(/RUBRIK\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const stem=b.replace(/\\[(?:LITERASI|NUMERASI|PGK|PG|JODOH|ISIAN|URAIAN|BS)\\]/ig,'').replace(/KUNCI(?: IDEAL)?\\s*:[^\\n]+|RUBRIK\\s*:[^\\n]+/ig,'').trim();const options=(b.match(/(?:^|\\n)[A-E][.)]\\s*[^\\n]+/g)||[]).map(x=>x.trim());return{category:cat,type:types[typeTag],stem,options,kunci:k.trim(),ideal,rubric};});
+      const blocks=String(raw||'').split(/(?=\\[(?:TKA|UMUM|LITERASI|NUMERASI)\\])/i).filter(x=>/\\[(?:TKA|UMUM|LITERASI|NUMERASI)\\]/i.test(x));
+      return blocks.map(b=>{const cat=/\\[NUMERASI\\]/i.test(b)?'Numerasi':/\\[LITERASI\\]/i.test(b)?'Literasi':'Umum';const typeTag=(b.match(/\\[(PGK|PG|JODOH|ISIAN|URAIAN|BS)\\]/i)||[])[1]||'PG';const types={PG:'Pilihan Ganda',PGK:'Pilihan Ganda Kompleks',JODOH:'Menjodohkan',ISIAN:'Isian Singkat',URAIAN:'Uraian',BS:'Benar/Salah'};const k=(b.match(/KUNCI\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const ideal=(b.match(/KUNCI IDEAL\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const rubric=(b.match(/RUBRIK\\s*:\\s*([^\\n]+)/i)||[])[1]||'';const stem=b.replace(/\\[(?:TKA|UMUM|LITERASI|NUMERASI|PGK|PG|JODOH|ISIAN|URAIAN|BS)\\]/ig,'').replace(/KUNCI(?: IDEAL)?\\s*:[^\\n]+|RUBRIK\\s*:[^\\n]+/ig,'').trim();const options=(b.match(/(?:^|\\n)[A-E][.)]\\s*[^\\n]+/g)||[]).map(x=>x.trim());return{category:cat,type:types[typeTag],stem,options,kunci:k.trim(),ideal,rubric};});
     }
     async function loadDomainDiagnostics() {
       const body=document.getElementById('domainDiagnosticsBody');if(!body)return;
@@ -3239,64 +3294,143 @@ function printStudentCards(side = 'front') {
       XLSX.writeFile(wb,'Laporan_Asesmen_PHELAS.xlsx');
     }
 
+    function questionById(id) { return state.questions.find(q => String(q.id) === String(id)); }
+
+    function validateBankQuestion(q, show) {
+      const errors = [];
+      if (!q.mapel) errors.push('Mata pelajaran wajib dipilih/diisi.');
+      if (!q.stem) errors.push('Pertanyaan wajib diisi.');
+      if (!q.indikator) errors.push('Indikator soal wajib diisi.');
+      if (['Pilihan Ganda','Pilihan Ganda Kompleks','Menjodohkan'].includes(q.type) && q.options.length < 2)
+        errors.push('Bentuk soal ini wajib memiliki minimal dua opsi/pernyataan/pasangan.');
+      if (q.type==='Menjodohkan' && q.options.some(x=>!x || typeof x!=='object' || !x.premis || !x.respon))
+        errors.push('Setiap pasangan menjodohkan harus ditulis dengan format Premis::Jawaban.');
+      if (['Pilihan Ganda','Pilihan Ganda Kompleks','Benar/Salah','Isian Singkat','Menjodohkan'].includes(q.type) && !q.kunci)
+        errors.push('Kunci / aturan pasangan jawaban wajib diisi.');
+      if (q.type === 'Uraian' && (!q.ideal || !q.rubric))
+        errors.push('Soal uraian wajib memiliki kunci ideal dan rubrik penskoran.');
+      if (q.stimulusTipe !== 'Tidak Ada' && !q.stimulus && !q.gambar)
+        errors.push('Jenis stimulus sudah dipilih. Isi stimulus atau unggah media terlebih dahulu.');
+      if (!Number.isFinite(Number(q.bobot)) || Number(q.bobot) <= 0) errors.push('Bobot harus lebih besar dari 0.');
+      const box=document.getElementById('bqValidationReport');
+      if (show && box) { box.textContent = errors.length ? 'Belum valid: ' + errors.join(' ') : 'Validasi dasar lolos. Periksa substansi, kunci, stimulus, dan kesesuaian kisi-kisi sebelum mengajukan.'; box.className = 'md:col-span-3 text-xs ' + (errors.length ? 'text-danger' : 'text-success'); }
+      return errors;
+    }
+
     function renderBankQuestionsTable() {
       const q = (document.getElementById('bqSearch')?.value || '').toLowerCase();
       const ft = document.getElementById('bqFilterType')?.value || '';
-      const rows = state.questions.filter(item => (!q || item.stem.toLowerCase().includes(q)) && (!ft || item.type === ft));
-      document.getElementById('bankQuestionsBody').innerHTML = rows.map(item => `
-        <tr>
+      const fs = document.getElementById('bqFilterStatus')?.value || '';
+      const fm = (document.getElementById('bqFilterSubject')?.value || '').toLowerCase();
+      const rows = state.questions.filter(item => (!q || [item.stem,item.stimulus,item.mapel,item.indikator,item.id].join(' ').toLowerCase().includes(q)) && (!ft || item.type === ft) && (!fs || (item.status||'Draf')===fs) && (!fm || String(item.mapel||'').toLowerCase().includes(fm)));
+      const body=document.getElementById('bankQuestionsBody'); if(!body)return;
+      body.innerHTML = rows.map(item => {
+        const status=String(item.status||'Draf'), admin=state.currentRole==='admin';
+        const canEdit = admin || (status!=='Disetujui' && !!item.owner && item.owner===state.currentUser?.code);
+        const canDelete = admin || (!!item.owner && item.owner===state.currentUser?.code && status!=='Disetujui');
+        const actions = `${canEdit ? `<button type="button" onclick="editBankQuestion('${esc(item.id)}')" class="text-brand-primary font-semibold hover:underline">Edit</button>` : '<span class="text-brand-muted">Terkunci</span>'}
+          ${admin && ['Menunggu Review','Revisi','Draf'].includes(status) ? `<button type="button" onclick="setBankQuestionStatus('${esc(item.id)}','Disetujui')" class="text-success font-semibold hover:underline ml-2">Setujui &amp; Rilis</button>` : ''}
+          ${admin && status==='Menunggu Review' ? `<button type="button" onclick="setBankQuestionStatus('${esc(item.id)}','Revisi')" class="text-warning font-semibold hover:underline ml-2">Minta Revisi</button>` : ''}
+          ${canDelete ? `<button type="button" onclick="deleteBankQuestion('${esc(item.id)}')" class="text-danger font-semibold hover:underline ml-2">Hapus</button>` : ''}`;
+        return `<tr>
           <td class="px-4 py-3 font-mono text-xs font-bold">${esc(item.id)}</td>
-          <td class="px-4 py-3 text-xs sm:text-sm ${item.dir === 'RTL' ? 'font-arabic text-right text-base' : ''}" dir="${item.dir === 'RTL' ? 'rtl' : 'ltr'}">${esc(item.stem)}</td>
+          <td class="px-4 py-3 text-xs sm:text-sm ${item.dir === 'RTL' ? 'font-arabic text-right text-base' : ''}" dir="${item.dir === 'RTL' ? 'rtl' : 'ltr'}"><div class="font-semibold">${esc(item.stem||'')}</div>${item.stimulus?`<div class="text-[11px] text-brand-muted mt-1">Stimulus: ${esc(item.stimulus.slice(0,110))}</div>`:''}<div class="text-[11px] text-brand-muted mt-1">${esc(item.mapel||'Mapel belum diisi')} · ${esc(item.tingkat||'Tingkat —')} · ${esc(item.indikator||'Indikator —')}</div></td>
           <td class="px-4 py-3 text-xs font-semibold">${esc(item.type)}</td>
-          <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded-full ${item.category==='Literasi'?'bg-info-container text-info-onContainer':'bg-success-container text-success-onContainer'}">${esc(item.category)}</span></td>
-          <td class="px-4 py-3 text-right text-xs"><button type="button" onclick="deleteBankQuestion('${item.id}')" class="text-danger font-semibold hover:underline">Hapus</button></td>
-        </tr>
-      `).join('');
-      if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise([document.getElementById('bankQuestionsBody')]);
+          <td class="px-4 py-3 text-xs">${esc(item.category||'Umum')}</td>
+          <td class="px-4 py-3 text-xs"><span class="px-2 py-0.5 rounded-full ${status==='Disetujui'?'bg-success-container text-success-onContainer':status==='Revisi'||status==='Ditolak'?'bg-danger-container text-danger-onContainer':'bg-warning-container text-warning-onContainer'}">${esc(status)}</span></td>
+          <td class="px-4 py-3 text-right text-xs whitespace-nowrap">${actions}</td>
+        </tr>`;
+      }).join('') || '<tr><td colspan="6" class="px-4 py-8 text-center text-brand-muted">Belum ada butir yang cocok dengan filter.</td></tr>';
+      if(window.MathJax?.typesetPromise) window.MathJax.typesetPromise([body]);
     }
 
+    function collectBankQuestionForm() {
+      const val=id=>document.getElementById(id)?.value?.trim()||'';
+      return {
+        id:val('bqEditingId') || 'Q-' + UtilitiesFallbackId(),
+        mapel:val('bqMapel'), tingkat:val('bqTingkat'), fase:val('bqFase'), tahunAjaran:val('bqYear'), semester:val('bqSemester'),
+        elemen:val('bqElemen'), subElemen:val('bqSubElement'), stimulusGroup:val('bqStimulusGroup'), kompetensi:val('bqKompetensi'), cp:val('bqCP'), tp:val('bqTP'), materi:val('bqMateri'),
+        indikator:val('bqIndikator'), tujuan:val('bqTujuan'), level:val('bqLevel')||'L2', kesulitan:val('bqDifficulty')||'Sedang',
+        type:val('bqType'), category:val('bqCat'), dir:val('bqDir'), stimulusTipe:val('bqStimulusType')||'Tidak Ada',
+        stimulus:val('bqStimulus'), stem:val('bqStem'), options:val('bqOptions').split('|').map(x=>x.trim()).filter(Boolean).map(x=>val('bqType')==='Menjodohkan'?{premis:(x.split('::')[0]||'').trim(),respon:(x.split('::')[1]||'').trim()}:x),
+        kunci:val('bqKey'), ideal:val('bqIdeal'), rubric:val('bqRubric'), pembahasan:val('bqExplanation'),
+        bobot:Number(val('bqWeight')||1), waktu:val('bqTime'), tags:val('bqTags').split(',').map(x=>x.trim()).filter(Boolean),
+        gambar:window.__questionImageData||'', skemaSkor:{mode:val('bqScoringMode')||'Dikotomis',max:Number(val('bqMaxScore')||1),partial:Number(val('bqPartialScore')||0),penalty:Number(val('bqPenalty')||0)}, catatanReviewer:val('bqReviewNote'), status:val('bqStatus')||'Draf', owner:questionById(val('bqEditingId'))?.owner||state.currentUser?.code||'',
+        versi:(questionById(val('bqEditingId'))?.versi||0)+1, dibuatPada:questionById(val('bqEditingId'))?.dibuatPada||new Date().toISOString()
+      };
+    }
+    function UtilitiesFallbackId() { return Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase(); }
+
     function addBankQuestion() {
-      const stem = document.getElementById('bqStem').value.trim();
-      const type = document.getElementById('bqType').value;
-      const ideal = document.getElementById('bqIdeal').value.trim(), rubric = document.getElementById('bqRubric').value.trim();
-      if (!stem) return notifyToast('Pertanyaan wajib diisi.', 'warning');
-      if (type === 'Uraian' && (!ideal || !rubric)) return notifyToast('Soal uraian wajib memiliki Kunci Jawaban Ideal dan Rubrik Penskoran.', 'warning');
-      const image = window.__questionImageData || '';
-      state.questions.push({
-        id: 'Q-' + Date.now(), type, category: document.getElementById('bqCat').value,
-        dir: document.getElementById('bqDir').value, stem,
-        options: document.getElementById('bqOptions').value.split('|').map(x=>x.trim()).filter(Boolean),
-        kunci:document.getElementById('bqKey').value.trim(), ideal, rubric,
-        gambar:image, stimulus:'', level:'L2', mapel:'', status:'Draf'
-      });
-      ['bqStem','bqOptions','bqKey','bqIdeal','bqRubric'].forEach(id=>document.getElementById(id).value='');
-      document.getElementById('bqImagePreview').innerHTML=''; window.__questionImageData='';
-      persistState(); renderBankQuestionsTable();
-      notifyToast('Soal disimpan sebagai draf dengan kategori domain.', 'success');
+      const q=collectBankQuestionForm(), errors=validateBankQuestion(q,true);
+      if(errors.length) return notifyToast('Periksa kelengkapan butir soal terlebih dahulu.','warning');
+      const old=questionById(q.id), isEdit=!!old;
+      q.status = state.currentRole==='admin' ? q.status : (q.status==='Menunggu Review'?'Menunggu Review':'Draf');
+      q.owner=q.owner||state.currentUser?.code||'';
+      q.diubahOleh=state.currentUser?.code||''; q.diubahPada=new Date().toISOString();
+      q.catatanReviewer=state.currentRole==='admin' ? q.catatanReviewer : (old?.catatanReviewer||'');
+      q.disetujuiPada=old?.disetujuiPada||''; q.dipublikasikanPada=old?.dipublikasikanPada||'';
+      q.dir = q.dir || (/[\\u0600-\\u06FF]/.test(q.stem)?'RTL':'LTR');
+      if(isEdit) Object.assign(old,q); else state.questions.unshift(q);
+      persistState(); renderBankQuestionsTable(); renderEssayGradingQueue();
+      notifyToast(isEdit?'Perubahan butir soal disimpan.':'Butir soal disimpan.','success');
+      resetBankQuestionForm();
+    }
+
+    function editBankQuestion(id) {
+      const q=questionById(id); if(!q)return;
+      if(state.currentRole!=='admin' && q.status==='Disetujui') return notifyToast('Butir yang sudah disetujui terkunci. Hubungi Super Admin untuk membuka revisi.','warning');
+      const put=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v==null?'':v;};
+      put('bqEditingId',q.id); put('bqMapel',q.mapel); put('bqTingkat',q.tingkat); put('bqFase',q.fase); put('bqYear',q.tahunAjaran); put('bqSemester',q.semester);
+      put('bqElemen',q.elemen); put('bqSubElement',q.subElemen); put('bqStimulusGroup',q.stimulusGroup); put('bqKompetensi',q.kompetensi); put('bqCP',q.cp); put('bqTP',q.tp); put('bqMateri',q.materi); put('bqIndikator',q.indikator); put('bqTujuan',q.tujuan);
+      put('bqLevel',q.level||'L2'); put('bqDifficulty',q.kesulitan||'Sedang'); put('bqType',q.type); put('bqCat',q.category); put('bqDir',q.dir||'LTR');
+      put('bqStimulusType',q.stimulusTipe||'Tidak Ada'); put('bqStimulus',q.stimulus); put('bqStem',q.stem); put('bqOptions',(q.options||[]).map(o=>typeof o==='object'?`${o.premis}::${o.respon}`:o).join('|'));
+      put('bqKey',q.kunci); put('bqIdeal',q.ideal); put('bqRubric',q.rubric); put('bqExplanation',q.pembahasan); put('bqWeight',q.bobot||1); put('bqTime',q.waktu);
+      put('bqTags',(q.tags||[]).join(',')); put('bqScoringMode',q.skemaSkor?.mode||'Dikotomis'); put('bqMaxScore',q.skemaSkor?.max||q.bobot||1); put('bqPartialScore',q.skemaSkor?.partial||0); put('bqPenalty',q.skemaSkor?.penalty||0); put('bqReviewNote',q.catatanReviewer||'');
+      put('bqStatus',state.currentRole==='admin'?(q.status||'Draf'):(q.status==='Revisi'?'Draf':q.status||'Draf'));
+      window.__questionImageData=q.gambar||'';
+      document.getElementById('bqImagePreview').innerHTML=q.gambar?`<img alt="Pratinjau gambar soal" class="max-h-40 rounded-panel border border-brand-border" src="${q.gambar}">`:'';
+      document.getElementById('bqSaveButton').textContent='Simpan Perubahan Soal';
+      document.getElementById('bqStem').scrollIntoView({behavior:'smooth',block:'center'});
+    }
+
+    function previewBankQuestion() {
+      const q=collectBankQuestionForm(), host=document.getElementById('bqStudentPreview');
+      const errors=validateBankQuestion(q,false);
+      host.classList.remove('hidden');
+      host.innerHTML=`<div class="flex items-center justify-between gap-2 mb-3"><b class="text-sm">Pratinjau Tampilan Peserta</b><span class="text-[10px] text-brand-muted">Kunci jawaban tidak ditampilkan</span></div>
+        ${q.stimulus?`<div class="rounded-panel bg-brand-surfaceLow p-3 mb-3 text-sm whitespace-pre-wrap">${esc(q.stimulus)}</div>`:''}
+        ${q.gambar?`<img src="${q.gambar}" alt="Media stimulus" class="max-h-56 object-contain rounded-panel mb-3">`:''}
+        <div class="text-sm whitespace-pre-wrap ${q.dir==='RTL'?'font-arabic text-right':''}" dir="${q.dir==='RTL'?'rtl':'ltr'}">${esc(q.stem||'Pertanyaan belum diisi')}</div>
+        ${(q.options||[]).length?`<ol class="list-[upper-alpha] pl-6 mt-3 space-y-2 text-sm">${q.options.map(o=>`<li>${esc(typeof o==='object'?`${o.premis} → ${o.respon}`:o)}</li>`).join('')}</ol>`:''}
+        <div class="mt-3 text-[11px] text-brand-muted">${esc(q.type)} · ${esc(q.mapel||'Mapel')} · Bobot ${esc(q.bobot)}</div>
+        ${errors.length?`<p class="mt-3 text-xs text-danger">Catatan validasi: ${esc(errors.join(' '))}</p>`:''}`;
+    }
+
+    function resetBankQuestionForm() {
+      document.getElementById('questionAuthoringForm')?.reset();
+      ['bqEditingId','bqStimulus','bqExplanation','bqTags','bqTime'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+      document.getElementById('bqWeight').value='1'; document.getElementById('bqMaxScore').value='1'; document.getElementById('bqPartialScore').value='0'; document.getElementById('bqPenalty').value='0'; document.getElementById('bqScoringMode').value='Dikotomis'; document.getElementById('bqLevel').value='L2'; document.getElementById('bqDifficulty').value='Sedang';
+      document.getElementById('bqImagePreview').innerHTML=''; document.getElementById('bqValidationReport').textContent=''; document.getElementById('bqStudentPreview').classList.add('hidden');
+      document.getElementById('bqSaveButton').textContent='Simpan Butir Soal'; window.__questionImageData='';
+    }
+
+    function setBankQuestionStatus(id,status) {
+      if(state.currentRole!=='admin') return notifyToast('Hanya Super Admin yang dapat mengubah status review/persetujuan.','error');
+      const q=questionById(id); if(!q)return;
+      q.status=status; q.versi=(q.versi||1)+1; q.diubahOleh=state.currentUser?.code||''; q.diubahPada=new Date().toISOString(); q.catatanReviewer=status==='Revisi'?'Perlu perbaikan sesuai catatan reviewer.':q.catatanReviewer;
+      if(status==='Disetujui'){q.disetujuiPada=new Date().toISOString();q.dipublikasikanPada=new Date().toISOString();}
+      persistState();renderBankQuestionsTable();
+      notifyToast(status==='Disetujui'?'Soal disetujui dan tersedia untuk paket ujian.':'Status soal diperbarui menjadi '+status+'.','success');
     }
 
     function deleteBankQuestion(id) {
-      state.questions = state.questions.filter(q => q.id !== id);
-      persistState(); renderBankQuestionsTable();
-    }
-
-    function runDocxImportValidation() {
-      document.getElementById('docxValidationReport').classList.remove('hidden');
-      state.questions.push({
-        id: 'DOCX-' + (state.questions.length + 1),
-        type: 'Pilihan Ganda',
-        category: 'Literasi',
-        dir: 'LTR',
-        stem: '[Hasil Impor .docx] Simpulan utama teks bacaan mengenai konservasi sumber daya air bersih.',
-        options: ['A. Hemat air bersih', 'B. Tambah polusi', 'C. Kurangi pohon', 'D. Abaikan limbah']
-      });
-      persistState(); renderBankQuestionsTable();
-      notifyToast('Impor .docx tervalidasi & ditambahkan ke Bank Soal.', 'success');
-    }
-
-    function exportBankQuestionsCsv() {
-      const csv = ['ID,Bentuk,Kategori,Soal'].concat(state.questions.map(q => `${q.id},"${q.type}",${q.category},"${q.stem.replace(/"/g, '""')}"`)).join('\n');
-      downloadCsvFile(csv, 'bank-soal-phelas.csv');
+      const q=questionById(id); if(!q)return;
+      if(state.currentRole!=='admin' && (!q.owner || q.owner!==state.currentUser?.code || q.status==='Disetujui')) return notifyToast('Anda hanya dapat menghapus soal milik sendiri yang belum disetujui.','error');
+      if(!confirm('Hapus butir '+id+'? Tindakan ini tidak dapat dibatalkan.'))return;
+      state.questions=state.questions.filter(x=>String(x.id)!==String(id));
+      persistState();renderBankQuestionsTable();renderEssayGradingQueue();
+      notifyToast('Butir soal dihapus.','success');
     }
 
     function renderEssayGradingQueue() {
@@ -3351,19 +3485,26 @@ function printStudentCards(side = 'front') {
       const mix = {};
       document.querySelectorAll('.question-mix').forEach(el => mix[el.dataset.kind] = Number(el.value || 0));
       const mixTotal = Object.values(mix).reduce((a,b)=>a+b,0);
-      const lp = Number(document.getElementById('aiLiteracyPct').value || 0), np = Number(document.getElementById('aiNumeracyPct').value || 0);
+
       if (!prompt) return notifyToast('Masukkan topik atau stimulus terlebih dahulu.', 'warning');
       if (mixTotal !== 100) return notifyToast('Total komposisi bentuk soal harus tepat 100%.', 'warning');
-      if (lp + np !== 100) return notifyToast('Proporsi Literasi dan Numerasi harus tepat 100%.', 'warning');
-      if (kategori==='Literasi' && (lp!==100 || np!==0)) return notifyToast('Jika fokus Literasi dipilih, atur Literasi 100% dan Numerasi 0%.','warning');
-      if (kategori==='Numerasi' && (np!==100 || lp!==0)) return notifyToast('Jika fokus Numerasi dipilih, atur Numerasi 100% dan Literasi 0%.','warning');
       if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Hubungkan aplikasi ke Spreadsheet dan login dengan akun asli untuk menggunakan Generator AI.', 'warning');
       try {
         const result = await window.phelasApi('generateAISoal', {mapel, kategori, level:document.getElementById('aiGenLevel').value,
-          jenjang:document.getElementById('aiGenGrade').value, indikator:prompt, total:Number(document.getElementById('aiTotalQuestions').value||10), mix, literacyPct:lp, numeracyPct:np});
+          jenjang:document.getElementById('aiGenGrade').value, tingkat:document.getElementById('aiGenClass').value,
+          fase:document.getElementById('aiGenPhase').value, tahunAjaran:document.getElementById('aiGenYear').value,
+          elemen:document.getElementById('aiGenElement').value, kompetensi:document.getElementById('aiGenElement').value,
+          cp:document.getElementById('aiGenCP').value, tp:document.getElementById('aiGenTP').value,
+          materi:document.getElementById('aiGenMaterial').value, indikator:prompt, konteks:prompt,
+          total:Number(document.getElementById('aiTotalQuestions').value||10), mix});
         const items = result.items || [];
         items.forEach((x,i)=>state.aiDrafts.unshift({id:(result.drafts||[])[i]?.ID || 'AI'+Date.now()+i,mapel,cat:x.kategori||kategori,
-          type:x.bentuk,level:x.level,stem:x.pertanyaan,stimulus:x.stimulus,options:x.opsi||[],kunci:x.kunci,ideal:x.kunciIdeal,rubric:x.rubrik,status:'Draf'}));
+          type:x.bentuk,level:x.level,stem:x.pertanyaan,stimulus:x.stimulus,stimulusTipe:x.stimulusTipe,
+          options:x.opsi||[],kunci:x.kunci,ideal:x.kunciIdeal,rubric:x.rubrik,pembahasan:x.pembahasan,
+          elemen:x.elemen||document.getElementById('aiGenElement').value,kompetensi:x.kompetensi||'',
+          cp:x.cp||document.getElementById('aiGenCP').value,tp:x.tp||document.getElementById('aiGenTP').value,
+          materi:x.materi||document.getElementById('aiGenMaterial').value,indikator:x.indikator||prompt,
+          tujuan:x.tujuanAsesmen||'',kesulitan:x.kesulitan||'Sedang',skemaSkor:x.skemaSkor||{},bobot:x.bobot||1,status:'Draf'}));
         persistState(); renderAiDraftQueue();
         notifyToast(items.length+' butir soal dibuat oleh AI sebagai draf untuk ditinjau.', 'success');
       } catch(e) { notifyToast(e.message, 'error'); }
@@ -3378,7 +3519,7 @@ function printStudentCards(side = 'front') {
             <span class="text-xs font-semibold text-brand-primary ml-1.5">${esc(d.mapel)} · ${esc(d.cat)}</span>
             <p class="text-xs sm:text-sm mt-1">${esc(d.stem)}</p>
           </div>
-          <button type="button" onclick="approveAiDraft('${d.id}')" class="min-h-[38px] px-3.5 py-1.5 rounded-btn bg-success text-white text-xs font-semibold">Setujui Masuk Bank Soal</button>
+          <button type="button" onclick="approveAiDraft('${d.id}')" class="min-h-[38px] px-3.5 py-1.5 rounded-btn bg-success text-white text-xs font-semibold">Pindahkan ke Editor Bank Soal</button>
         </div>
       `).join('');
     }
@@ -3387,10 +3528,16 @@ function printStudentCards(side = 'front') {
       const idx = state.aiDrafts.findIndex(x => x.id === id);
       if (idx === -1) return;
       const d = state.aiDrafts[idx];
-      state.questions.push({ id: 'AI-' + (state.questions.length + 1), type: d.type || 'Pilihan Ganda', category: d.cat, level:d.level||'L2', dir: /[\u0600-\u06FF]/.test(d.stem||'')?'RTL':'LTR', stem: d.stem, stimulus:d.stimulus||'', options:d.options||[], kunci:d.kunci||'', ideal:d.ideal||'', rubric:d.rubric||'', status:'Aktif' });
+      state.questions.push({ id: 'AI-' + UtilitiesFallbackId(), type: d.type || 'Pilihan Ganda', category: d.cat, level:d.level||'L2',
+        dir: /[\u0600-\u06FF]/.test(d.stem||'')?'RTL':'LTR', stem: d.stem, stimulus:d.stimulus||'', stimulusTipe:d.stimulusTipe||'Teks',
+        mapel:d.mapel||'', tingkat:document.getElementById('aiGenClass')?.value||'', fase:document.getElementById('aiGenPhase')?.value||'',
+        tahunAjaran:document.getElementById('aiGenYear')?.value||'', elemen:d.elemen||'', kompetensi:d.kompetensi||'', cp:d.cp||'', tp:d.tp||'',
+        materi:d.materi||'', indikator:d.indikator||'', tujuan:d.tujuan||'', kesulitan:d.kesulitan||'Sedang',
+        options:d.options||[], kunci:d.kunci||'', ideal:d.ideal||'', rubric:d.rubric||'', pembahasan:d.pembahasan||'',
+        skemaSkor:d.skemaSkor||{}, bobot:d.bobot||1, tags:[], owner:state.currentUser?.code||'', diubahOleh:state.currentUser?.code||'', diubahPada:new Date().toISOString(), versi:1, status:'Draf' });
       state.aiDrafts.splice(idx, 1);
-      persistState(); renderAiDraftQueue();
-      notifyToast('Draf AI disetujui dan resmi masuk ke Bank Soal.', 'success');
+      persistState(); renderAiDraftQueue(); renderBankQuestionsTable();
+      notifyToast('Draf AI dipindahkan ke Bank Soal dengan status Draf. Lengkapi dan ajukan untuk review.', 'success');
     }
 
     // GAS 15 Tabs Studio
@@ -3430,7 +3577,7 @@ function printStudentCards(side = 'front') {
     }
 
     // =====================================================================
-    // SISWA CONFIRMATION, EXAM ENGINE (6 AKM TYPES + ARAB RTL) & RESULTS
+    // SISWA CONFIRMATION, EXAM ENGINE (6 QUESTION TYPES + ARAB RTL) & RESULTS
     // =====================================================================
     function populateStudentConfirmation() {
       document.getElementById('confStuName').textContent = state.currentUser.name;
@@ -3527,7 +3674,11 @@ function printStudentCards(side = 'front') {
       const cur = state.exam.answers[q.id];
 
       let bodyHtml = '';
-      if (q.type === 'Pilihan Ganda' || q.type === 'Benar/Salah' || q.type === 'Menjodohkan') {
+      if (q.type === 'Menjodohkan' && (q.options||[]).length && typeof q.options[0] === 'object') {
+        const selected=cur && typeof cur==='object' && !Array.isArray(cur)?cur:{};
+        const choices=Array.from(new Set(q.options.map(x=>x.respon).filter(Boolean)));
+        bodyHtml=`<div class="flex flex-col gap-3">${q.options.map(pair=>`<label class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><span class="text-sm font-medium">${esc(pair.premis)}</span><select onchange="setMatchingAnswer('${q.id}','${esc(pair.premis)}',this.value)" class="min-h-[42px] rounded-btn border border-brand-border bg-brand-surfaceCard px-3 text-sm"><option value="">Pilih pasangan</option>${choices.map(c=>`<option value="${esc(c)}" ${selected[pair.premis]===c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`).join('')}</div>`;
+      } else if (q.type === 'Pilihan Ganda' || q.type === 'Benar/Salah' || q.type === 'Menjodohkan') {
         bodyHtml = `<div class="flex flex-col gap-2.5">` + (q.options || []).map(opt => {
           const checked = cur === opt;
           return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}">
@@ -3558,9 +3709,17 @@ function printStudentCards(side = 'front') {
           <span class="px-2.5 py-0.5 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">${esc(q.type)}</span>
           <span class="text-xs font-mono text-brand-muted">${esc(q.category)} ${isRtl ? '· Bahasa Arab RTL' : ''}</span>
         </div>
+        ${q.stimulus?`<section class="rounded-panel bg-brand-surfaceLow border border-brand-border/60 p-4"><div class="text-[11px] uppercase tracking-wide font-semibold text-brand-muted mb-2">Stimulus</div><div class="text-sm leading-relaxed whitespace-pre-wrap">${esc(q.stimulus)}</div></section>`:''}
+        ${q.gambar?`<img src="${esc(q.gambar)}" alt="Media stimulus soal" class="max-h-72 w-auto object-contain rounded-panel border border-brand-border mx-auto">`:''}
         <p dir="${isRtl ? 'rtl' : 'ltr'}" class="${isRtl ? 'font-arabic text-xl leading-loose text-right' : `${sizeCls} leading-relaxed font-medium`}">${esc(q.stem)}</p>
         ${bodyHtml}
       `;
+    }
+
+    function setMatchingAnswer(qId, premis, respon) {
+      const current=state.exam.answers[qId] && typeof state.exam.answers[qId]==='object' && !Array.isArray(state.exam.answers[qId]) ? {...state.exam.answers[qId]} : {};
+      if(respon) current[premis]=respon; else delete current[premis];
+      setExamAnswer(qId,current);
     }
 
     function toggleComplexOption(qId, opt) {
@@ -4189,8 +4348,8 @@ function printStudentCards(side = 'front') {
       { n: 'rapor', sh: 'Data_Pendukung_Rapor', k: ['KodeSiswa'], wr: AG, nodel: true, dep: [], items: () => S().monitoring.filter(m => !m._dup), row: m => ({ KodeSiswa: m.code, Sakit: m.sick, Izin: m.permit, Alfa: m.absent, PengembanganDiri: m.ekskul, Akhlak: m.akhlak, CatatanWali: m.catatan }), load: () => { } },
       { n: 'koreksi', sh: 'Koreksi_Uraian', k: ['ID'], wr: AG, nodel: true, dep: [], items: () => S().monitoring.filter(m => m.essayScore != null || m.essayComment), row: m => ({ ID: 'KOR-' + m.code + '-' + (m._jid || 'X'), ID_Jadwal: m._jid, KodeSiswa: m.code, NamaSiswa: m._nm || m.name, Skor: m.essayScore == null ? '' : m.essayScore, Komentar: m.essayComment || '', Status: 'Dinilai', Korektor: S().currentUser.name }), load: () => { } },
       { n: 'help', sh: 'Permintaan_Bantuan', k: ['ID_Req'], wr: AD, dep: ['Permintaan_Bantuan'], items: () => S().helpQueue, row: i => ({ ID_Req: i.id, KodeSiswa: i.code, NamaSiswa: i.name, Kelas: i.kelas, Jenis: i.type, Alasan: i.reason, Status: i.status }), load: () => { S().helpQueue = (D.Permintaan_Bantuan || []).map(r => ({ id: r.ID_Req, code: r.KodeSiswa, name: r.NamaSiswa, kelas: r.Kelas, type: r.Jenis, reason: r.Alasan, status: r.Status })); } },
-      { n: 'questions', sh: 'Bank_Soal', k: ['ID_Soal'], wr: AG, dep: ['Bank_Soal'], items: () => S().questions, row: i => ({ ID_Soal: i.id, Mapel: i.mapel || '', Tingkat: i.tingkat || '', Bentuk: i.type, Kategori: i.category, Level: i.level || '', Stimulus: i.stimulus || '', GambarURL: i.gambar || '', Pertanyaan: i.stem, OpsiJSON: JSON.stringify(i.options || []), Kunci: i.kunci || '', KunciIdeal:i.ideal||'', Rubrik:i.rubric||'', Bobot: i.bobot || '2.5', Status: i.status || 'Draf' }), load: () => { S().questions = (D.Bank_Soal || []).map(r => ({ id: r.ID_Soal, type: r.Bentuk, category: r.Kategori, dir: AR.test(str(r.Pertanyaan)) ? 'RTL' : 'LTR', stem: r.Pertanyaan, options: jparse(r.OpsiJSON), stimulus: r.Stimulus || '', gambar: r.GambarURL || '', mapel: r.Mapel, tingkat: str(r.Tingkat), level: r.Level || '', kunci: r.Kunci || '', ideal:r.KunciIdeal||'', rubric:r.Rubrik||'', bobot: str(r.Bobot), status: r.Status || '' })); } },
-      { n: 'aiDrafts', sh: 'Draft_AI', k: ['ID'], wr: AG, dep: ['Draft_AI'], items: () => S().aiDrafts, row: i => ({ ID: i.id, Mapel: i.mapel, Bentuk: i.cat, Pertanyaan: i.stem, Status: i.status }), load: () => { S().aiDrafts = (D.Draft_AI || []).map(r => ({ id: r.ID, mapel: r.Mapel, cat: r.Bentuk, stem: r.Pertanyaan, status: r.Status })); } },
+      { n: 'questions', sh: 'Bank_Soal', k: ['ID_Soal'], wr: AG, dep: ['Bank_Soal'], items: () => S().questions, row: i => ({ ID_Soal: i.id, Mapel: i.mapel || '', Tingkat: i.tingkat || '', Fase:i.fase||'', TahunAjaran:i.tahunAjaran||'', Semester:i.semester||'', Bentuk: i.type, Kategori: i.category, Elemen:i.elemen||'', SubElemen:i.subElemen||'', StimulusGroupID:i.stimulusGroup||'', Kompetensi:i.kompetensi||'', CP:i.cp||'', TP:i.tp||'', Materi:i.materi||'', Indikator:i.indikator||'', TujuanAsesmen:i.tujuan||'', Level: i.level || 'L2', Kesulitan:i.kesulitan||'Sedang', StimulusTipe:i.stimulusTipe||'Tidak Ada', Stimulus: i.stimulus || '', GambarURL: i.gambar || '', Pertanyaan: i.stem, OpsiJSON: JSON.stringify(i.options || []), Kunci: i.kunci || '', KunciIdeal:i.ideal||'', Pembahasan:i.pembahasan||'', Rubrik:i.rubric||'', SkemaSkorJSON:JSON.stringify(i.skemaSkor||{}), Bobot: i.bobot || '1', WaktuPengerjaanDetik:i.waktu||'', TagJSON:JSON.stringify(i.tags||[]), DibuatOleh:i.owner||'', DiubahOleh:i.diubahOleh||i.owner||'', CatatanReviewer:i.catatanReviewer||'', Versi:i.versi||1, Status: i.status || 'Draf', DibuatPada:i.dibuatPada||'', DiubahPada:i.diubahPada||i.dibuatPada||'', DisetujuiPada:i.disetujuiPada||'', DipublikasikanPada:i.dipublikasikanPada||'' }), load: () => { S().questions = (D.Bank_Soal || []).map(r => ({ id: r.ID_Soal, type: r.Bentuk, category: r.Kategori, dir: AR.test(str(r.Pertanyaan)) ? 'RTL' : 'LTR', stem: r.Pertanyaan, options: jparse(r.OpsiJSON), stimulus: r.Stimulus || '', stimulusTipe:r.StimulusTipe||'Tidak Ada', gambar: r.GambarURL || '', mapel: r.Mapel, tingkat: str(r.Tingkat), fase:r.Fase||'', tahunAjaran:r.TahunAjaran||'', semester:r.Semester||'', elemen:r.Elemen||'', subElemen:r.SubElemen||'', stimulusGroup:r.StimulusGroupID||'', kompetensi:r.Kompetensi||'', cp:r.CP||'', tp:r.TP||'', materi:r.Materi||'', indikator:r.Indikator||'', tujuan:r.TujuanAsesmen||'', level: r.Level || 'L2', kesulitan:r.Kesulitan||'Sedang', kunci: r.Kunci || '', ideal:r.KunciIdeal||'', pembahasan:r.Pembahasan||'', rubric:r.Rubrik||'', skemaSkor:jparse(r.SkemaSkorJSON)||{}, bobot: str(r.Bobot), waktu:r.WaktuPengerjaanDetik||'', tags:jparse(r.TagJSON)||[], owner:r.DibuatOleh||'', diubahOleh:r.DiubahOleh||'', diubahPada:r.DiubahPada||'', catatanReviewer:r.CatatanReviewer||'', versi:Number(r.Versi)||1, status: r.Status || 'Draf', dibuatPada:r.DibuatPada||'', disetujuiPada:r.DisetujuiPada||'', dipublikasikanPada:r.DipublikasikanPada||'' })); } },
+      { n: 'aiDrafts', sh: 'Draft_AI', k: ['ID'], wr: AG, dep: ['Draft_AI'], items: () => S().aiDrafts, row: i => ({ ID:i.id, Waktu:i.waktu||new Date().toISOString(), Mapel:i.mapel||'', Tingkat:i.tingkat||'', Bentuk:i.type||'Pilihan Ganda', Kategori:i.cat||'Umum', Level:i.level||'L2', Indikator:i.indikator||'', Stimulus:i.stimulus||'', Pertanyaan:i.stem||'', OpsiJSON:JSON.stringify(i.options||[]), Kunci:i.kunci||'', KunciIdeal:i.ideal||'', Rubrik:i.rubric||'', Pembahasan:i.pembahasan||'', Elemen:i.elemen||'', Kompetensi:i.kompetensi||'', CP:i.cp||'', TP:i.tp||'', Materi:i.materi||'', TujuanAsesmen:i.tujuan||'', Kesulitan:i.kesulitan||'Sedang', StimulusTipe:i.stimulusTipe||'Tidak Ada', SkemaSkorJSON:JSON.stringify(i.skemaSkor||{}), Bobot:i.bobot||1, Status:i.status||'Draf' }), load: () => { S().aiDrafts = (D.Draft_AI || []).map(r => ({ id:r.ID, waktu:r.Waktu, mapel:r.Mapel, tingkat:r.Tingkat, type:r.Bentuk, cat:r.Kategori, level:r.Level, indikator:r.Indikator, stimulus:r.Stimulus, stem:r.Pertanyaan, options:jparse(r.OpsiJSON), kunci:r.Kunci, ideal:r.KunciIdeal, rubric:r.Rubrik, pembahasan:r.Pembahasan, elemen:r.Elemen, kompetensi:r.Kompetensi, cp:r.CP, tp:r.TP, materi:r.Materi, tujuan:r.TujuanAsesmen, kesulitan:r.Kesulitan, stimulusTipe:r.StimulusTipe, skemaSkor:jparse(r.SkemaSkorJSON)||{}, bobot:r.Bobot, status:r.Status })); } },
       { n: 'berita', sh: 'Berita_Acara', k: ['ID'], wr: AD, dep: ['Berita_Acara'], items: () => S().beritaAcara, row: i => ({ ID: i.id, Tanggal: i.date, Ruang: i.room, Pengawas: i.proctor, Kejadian: i.notes, Status: 'Final' }), load: () => { S().beritaAcara = (D.Berita_Acara || []).map(r => ({ id: r.ID, room: r.Ruang, proctor: r.Pengawas, date: r.Tanggal, notes: r.Kejadian })); } },
       { n: 'ann', sh: 'Pengumuman', k: ['ID'], wr: AD, dep: ['Pengumuman'], items: () => S().announcements, row: i => ({ ID: i.id, Waktu: i.time, Judul: 'Pengumuman', Isi: i.text, Target: i.scope, Status: 'Aktif' }), load: () => { S().announcements = (D.Pengumuman || []).filter(r => r.Status !== 'Dihapus').map(r => ({ id: r.ID, scope: r.Target, time: str(r.Waktu), text: r.Isi })); } },
       { n: 'audit', sh: 'Log_Audit', k: ['Waktu'], wr: [], dep: ['Log_Audit'], items: () => [], row: i => i, load: () => { const a = D.Log_Audit || []; S().auditLogs = a.slice(-100).reverse().map(r => ({ ts: str(r.Waktu).slice(11, 16) + ' WIB', actor: r.Pengguna, action: r.Aksi + ' · ' + r.Rincian })); S().backups = a.filter(r => r.Aksi === 'Backup Manual').reverse().map(r => ({ id: 'BK' + r.Waktu, label: str(r.Rincian).split('|')[0], fileId: str(r.Rincian).split('|')[1] || '', time: str(r.Waktu).replace('T', ' ').slice(0, 16) + ' UTC', size: 'Salinan Spreadsheet (Drive)' })); } },
@@ -4329,7 +4488,7 @@ function printStudentCards(side = 'front') {
       const g = (String(S().currentUser.kelas).match(/\d+/) || [''])[0], js = S().srvJadwals || [], j = js.find(x => x.Status === 'Berlangsung' && tm(x.Tingkat, g)) || js.find(x => x.Status !== 'Selesai' && tm(x.Tingkat, g));
       if (!j) return toast('Belum ada ujian berlangsung untuk kelas Anda.', 'warning');
       return api('getStudentExamPackage', { idJadwal: j.ID_Jadwal, examToken: ($('stuTokenInput').value || '').trim().toUpperCase() }).then(r => {
-        const qs = (r.soal || []).map(q => ({ id: q.id, type: q.bentuk, category: q.kategori, dir: AR.test(q.pertanyaan) ? 'RTL' : 'LTR', stem: (q.stimulus ? q.stimulus + '\n\n' : '') + q.pertanyaan, options: q.opsi || [], gambar: q.gambar || '' }));
+        const qs = (r.soal || []).map(q => ({ id: q.id, type: q.bentuk, category: q.kategori, dir: AR.test((q.pertanyaan||'')+' '+(q.stimulus||'')) ? 'RTL' : 'LTR', stem: q.pertanyaan || '', stimulus:q.stimulus||'', options: q.opsi || [], gambar: q.gambar || '' }));
         if (!qs.length) return toast('Paket soal belum disetujui/kosong. Hubungi pengawas.', 'warning');
         const st = S(), rs = r.resume || {}; st.questions = qs; st.activeJadwalId = j.ID_Jadwal;
         st.exam = { idx: 0, remainingSec: rs.sisaDetik > 0 ? rs.sisaDetik : num(r.jadwal.DurasiMenit) * 60, answers: rs.answers || {}, doubts: {}, fontScale: 0, violations: 0, submitted: false, finalScore: null };
@@ -4352,252 +4511,6 @@ function printStudentCards(side = 'front') {
     wrap('sendStudentHelpRequest', (o, a) => { const r = o.apply(null, a); if (stu()) api('requestHelp', { jenis: a[0], alasan: 'Permintaan dari layar ujian', ruang: S().currentUser.ruang }).catch(() => { }); return r; });
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && stu() && S().currentView === 'siswa-ujian') window.simulateTabSwitchViolation(); });
-  })();
-  </script>
-
-  <script id="qs-module">
-  /* QUESTION STUDIO · Bank Soal & AI (MASTER PROMPT V2). Validasi & otorisasi final ada di server. */
-  (function () {
-    const $ = id => document.getElementById(id), E = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    const toast = (m, t) => notifyToast(m, t || 'info');
-    const isAdmin = () => state.currentRole === 'admin';
-    const ready = () => window.phelasApi && window.phelasSession && window.phelasSession.token;
-    const S = { rows: [], page: 1, pages: 1, total: 0, sel: new Set(), master: null, dirty: false, busy: false, drafts: [], aiSel: new Set(), timer: null };
-    const STAT_CARDS = [['total', 'Total', ''], ['Draf', 'Draf', 'Draf'], ['BelumLengkap', 'Belum lengkap', 'Draf'], ['Menunggu Review', 'Menunggu review', 'Menunggu Review'], ['Perlu Revisi', 'Perlu revisi', 'Perlu Revisi'], ['Disetujui', 'Disetujui', 'Disetujui'], ['Dikunci', 'Dikunci', 'Dikunci'], ['Diarsipkan', 'Diarsipkan', 'Diarsipkan']];
-    const BADGE = { Draf: 'bg-brand-surfaceHigh', 'Menunggu Review': 'bg-info-container text-info-onContainer', 'Perlu Revisi': 'bg-warning-container text-warning-onContainer', Disetujui: 'bg-success-container text-success-onContainer', Ditolak: 'bg-danger-container text-danger-onContainer', Diarsipkan: 'bg-brand-surfaceHigh text-brand-muted' };
-    const HINT = { 'Pilihan Ganda': 'Opsi dipisah |, label A, B, C otomatis. Kunci: satu huruf, misalnya B.', 'Pilihan Ganda Kompleks': 'Opsi dipisah |. Kunci: minimal dua huruf, misalnya A,C.', 'Benar/Salah': 'Opsi tidak perlu diisi. Kunci: BENAR atau SALAH.', 'Menjodohkan': 'Pasangan dipisah |, format premis=>respons, misalnya Mean=>Rata-rata | Modus=>Paling sering muncul. Kunci tidak diperlukan.', 'Isian Singkat': 'Opsi tidak perlu diisi. Kunci: jawaban pasti; jawaban setara dipisah titik koma pada kunci ideal.', 'Uraian': 'Kunci jawaban ideal dan rubrik wajib diisi.' };
-
-    async function call(action, body) {
-      if (!ready()) throw new Error('Hubungkan aplikasi ke Spreadsheet dan login dengan akun asli terlebih dahulu.');
-      return window.phelasApi(action, body);
-    }
-    function busy(on) { S.busy = on; document.querySelectorAll('[data-qs-busy]').forEach(b => { b.disabled = on; b.classList.toggle('opacity-60', on); }); }
-    function setSave(txt, cls) { const el = $('qsSaveState'); if (el) { el.textContent = txt; el.className = 'px-2.5 py-0.5 rounded-full font-semibold ' + (cls || 'bg-brand-surfaceHigh'); } }
-    function markDirty() { S.dirty = true; setSave('Ada perubahan', 'bg-warning-container text-warning-onContainer'); }
-    window.addEventListener('beforeunload', e => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
-
-    // ---------- Data master (tanpa daftar palsu) ----------
-    async function loadMaster() {
-      if (S.master || !ready()) return;
-      try {
-        const d = await call('crudList', { sheet: 'Master_Sekolah' }), rows = d.rows || [];
-        S.master = { mapel: rows.filter(r => r.Tipe === 'Mapel').map(r => r.Nama), kelas: rows.filter(r => r.Tipe === 'Kelas').map(r => r.Nama) };
-      } catch (e) { S.master = { mapel: [], kelas: [] }; toast('Data master gagal dimuat: ' + e.message, 'danger'); }
-      const fill = (id, arr, ph) => { const el = $(id); if (el) el.innerHTML = '<option value="">' + ph + '</option>' + arr.map(x => '<option>' + E(x) + '</option>').join(''); };
-      fill('bqMapel', S.master.mapel, 'Pilih mata pelajaran'); fill('bqKelas', S.master.kelas, 'Pilih kelas');
-      fill('aiGenMapel', S.master.mapel, 'Pilih mata pelajaran'); fill('aiGenGrade', S.master.kelas, 'Pilih kelas');
-      const msg = $('qsMasterMsg'); if (msg && (!S.master.mapel.length || !S.master.kelas.length)) { msg.classList.remove('hidden'); msg.textContent = 'Data master Mapel/Kelas belum tersedia. Super Admin perlu menambahkannya di Data Master Sekolah.'; }
-    }
-    const tingkat = k => (String(k).match(/\d+/) || [''])[0];
-    const jenjang = k => { const n = Number(tingkat(k)); return !n ? '' : n <= 6 ? 'SD' : n <= 9 ? 'SMP' : 'SMA'; };
-
-    // ---------- Daftar & statistik ----------
-    function filters() {
-      return { q: $('bqSearch').value.trim(), Status: $('bqFilterStatus').value, Bentuk: $('bqFilterType').value, Kategori: $('bqFilterCat').value, Level: $('bqFilterLevel').value, mine: $('bqMine').checked };
-    }
-    async function load(page) {
-      const body = $('bankQuestionsBody'); if (!body) return;
-      if (!ready()) { body.innerHTML = '<tr><td colspan="14" class="p-6 text-center text-brand-muted">Hubungkan Spreadsheet dan login dengan akun asli untuk memuat Bank Soal.</td></tr>'; return; }
-      body.innerHTML = '<tr><td colspan="14" class="p-6 text-center text-brand-muted">Memuat...</td></tr>';
-      try {
-        await loadMaster();
-        const d = await call('questionList', { filters: filters(), page: page || S.page, size: Number($('bqSize').value), sort: $('bqSort').value, dir: $('bqSort').value === 'ID_Soal' || $('bqSort').value === 'Mapel' ? 'asc' : 'desc' });
-        Object.assign(S, { rows: d.rows, page: d.page, pages: d.pages, total: d.total, stats: d.stats, byMapel: d.byMapel }); S.sel.clear(); render();
-      } catch (e) { body.innerHTML = '<tr><td colspan="14" class="p-6 text-center text-danger">' + E(e.message) + ' <button class="underline" onclick="QS.load()">Coba lagi</button></td></tr>'; }
-    }
-    function render() {
-      $('qsStats').innerHTML = STAT_CARDS.map(c => '<button type="button" onclick="QS.stat(\'' + c[2] + '\')" class="p-2.5 rounded-panel bg-brand-surfaceCard border border-brand-border/70 text-left hover:border-brand-primary"><span class="text-brand-muted">' + c[1] + '</span><p class="font-headline text-xl tabular-nums">' + (S.stats ? S.stats[c[0]] || 0 : 0) + '</p></button>').join('');
-      const rows = S.rows;
-      $('bankQuestionsBody').innerHTML = rows.length ? rows.map((r, i) => {
-        const rtl = r.Kategori && /[\u0600-\u06FF]/.test(r.Pertanyaan), own = r.milikSaya || isAdmin();
-        const act = (t, fn, cls) => '<button type="button" onclick="' + fn + '" class="font-semibold hover:underline ' + (cls || 'text-brand-primary') + '">' + t + '</button>';
-        const acts = [act('Lihat', "QS.preview('" + r.ID_Soal + "')"), own ? act('Edit', "QS.edit('" + r.ID_Soal + "')") : '', act('Duplikat', "QS.act('duplicate',['" + r.ID_Soal + "'])"), act('Riwayat', "QS.history('" + r.ID_Soal + "')"),
-          own && r.Status !== 'Diarsipkan' ? act('Arsipkan', "QS.act('archive',['" + r.ID_Soal + "'])", 'text-warning') : '', r.Status === 'Diarsipkan' && own ? act('Pulihkan', "QS.act('restore',['" + r.ID_Soal + "'])") : '',
-          own ? act('Hapus', "QS.act('delete',['" + r.ID_Soal + "'])", 'text-danger') : ''].filter(Boolean).join(' · ');
-        return '<tr class="align-top"><td class="px-3 py-3"><input type="checkbox" ' + (S.sel.has(r.ID_Soal) ? 'checked' : '') + ' onchange="QS.sel(\'' + r.ID_Soal + '\',this.checked)" aria-label="Pilih ' + E(r.ID_Soal) + '" /></td><td class="px-3 py-3">' + ((S.page - 1) * Number($('bqSize').value) + i + 1) + '</td><td class="px-3 py-3"><b class="font-mono">' + E(r.ID_Soal) + '</b><br>' + E(r.Judul) + '</td>' +
-          '<td class="px-3 py-3 max-w-[260px] ' + (rtl ? 'text-right font-arabic' : '') + '" dir="' + (rtl ? 'rtl' : 'ltr') + '">' + E(String(r.Pertanyaan).slice(0, 140)) + '</td><td class="px-3 py-3">' + E(r.DibuatOleh || '—') + '</td><td class="px-3 py-3">' + E(r.Kelas || r.Tingkat) + ' · ' + E(r.Mapel) + '<br><span class="text-brand-muted">' + E(r.Topik || '') + '</span></td><td class="px-3 py-3">' + E(r.Bentuk) + '</td><td class="px-3 py-3">' + E(r.Kategori) + ' · ' + E(r.Level) + '</td><td class="px-3 py-3">' + E(r.Kesulitan || '—') + '</td><td class="px-3 py-3">' + E(r.Bobot) + '</td>' +
-          '<td class="px-3 py-3"><span class="px-2 py-0.5 rounded-full ' + (BADGE[r.Status] || '') + '">' + E(r.Status) + '</span>' + (String(r.IsLocked) === 'YA' ? ' 🔒' : '') + (r.ReviewStatus && r.Status === 'Perlu Revisi' ? '<br><span class="text-warning">' + E(r.ReviewStatus) + '</span>' : '') + '</td><td class="px-3 py-3">v' + E(r.Versi || 1) + '</td><td class="px-3 py-3">' + (r.dipakai ? '<span title="' + E(r.jadwalTerkait.join(', ')) + '" class="font-semibold">' + r.dipakai + ' ujian</span>' : '0') + '</td><td class="px-3 py-3 text-right whitespace-nowrap">' + acts + '</td></tr>';
-      }).join('') : '<tr><td colspan="14" class="p-8 text-center text-brand-muted">Belum ada soal yang cocok dengan filter. Gunakan formulir di atas untuk membuat soal baru.</td></tr>';
-      $('qsPager').innerHTML = '<span>' + S.total + ' soal · halaman ' + S.page + '/' + S.pages + '</span><span class="flex gap-2"><button type="button" ' + (S.page <= 1 ? 'disabled' : '') + ' onclick="QS.load(' + (S.page - 1) + ')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold disabled:opacity-40">Sebelumnya</button><button type="button" ' + (S.page >= S.pages ? 'disabled' : '') + ' onclick="QS.load(' + (S.page + 1) + ')" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh font-semibold disabled:opacity-40">Berikutnya</button></span>';
-      bulkBar(); if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('bankQuestionsBody')]).catch(() => {});
-    }
-    function bulkBar() {
-      const n = S.sel.size, b = $('qsBulk'); b.classList.toggle('hidden', !n); if (!n) return;
-      const btn = (t, op, cls) => '<button type="button" data-qs-busy onclick="QS.bulk(\'' + op + '\')" class="px-3 py-1.5 rounded-btn font-semibold ' + (cls || 'bg-brand-surfaceHigh') + '">' + t + '</button>';
-      b.innerHTML = '<b>' + n + ' dipilih</b>' + btn('Ajukan Review', 'submit') + btn('Arsipkan', 'archive') + btn('Ekspor CSV', 'csv') + btn('Hapus', 'delete', 'bg-danger-container text-danger-onContainer') +
-        (isAdmin() ? btn('Setujui', 'approve', 'bg-success text-white') + btn('Minta Revisi', 'revise') + btn('Tolak', 'reject') + btn('Kunci', 'lock') + btn('Buka Kunci', 'unlock') : '');
-    }
-
-    // ---------- Aksi ----------
-    async function act(op, ids, extra) {
-      if (S.busy) return;
-      const label = { delete: 'MENGHAPUS permanen', archive: 'mengarsipkan', approve: 'menyetujui', reject: 'menolak', revise: 'mengembalikan untuk revisi', submit: 'mengajukan review', lock: 'mengunci', unlock: 'membuka kunci', restore: 'memulihkan', duplicate: 'menduplikasi', restoreVersion: 'memulihkan versi' }[op];
-      if (!confirm('Anda akan ' + label + ' ' + ids.length + ' soal. Lanjutkan?')) return;
-      extra = extra || {};
-      if (op === 'revise') { extra.kategori = prompt('Kategori masalah (Kesalahan konsep / Kunci jawaban salah / Redaksi ambigu / Stimulus tidak sesuai / Opsi tidak valid / Kisi-kisi tidak sesuai / Kesulitan tidak sesuai / Rubrik tidak lengkap / Masalah teknis):'); if (!extra.kategori) return; }
-      if (op === 'revise' || op === 'reject') { extra.notes = prompt('Catatan untuk guru (wajib):'); if (!extra.notes) return toast('Catatan wajib diisi.', 'warning'); }
-      busy(true);
-      try {
-        const d = await call('questionAction', Object.assign({ op: op, ids: ids }, extra));
-        toast(d.done.length + ' berhasil' + (d.failed.length ? ', ' + d.failed.length + ' gagal: ' + d.failed.map(f => f.id + ' (' + f.reason + ')').slice(0, 3).join('; ') : '.'), d.failed.length ? 'warning' : 'success');
-        await load();
-      } catch (e) { toast(e.message, 'danger'); } finally { busy(false); }
-    }
-    function bulk(op) {
-      const ids = [...S.sel]; if (!ids.length) return;
-      if (op === 'csv') return exportCsv(S.rows.filter(r => S.sel.has(r.ID_Soal)));
-      act(op, ids);
-    }
-    function exportCsv(rows) {
-      const cell = v => { v = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-      const cols = ['ID_Soal', 'Judul', 'Mapel', 'Kelas', 'Bentuk', 'Kategori', 'Level', 'Kesulitan', 'Bobot', 'Status', 'Versi', 'Pertanyaan'];
-      downloadCsvFile([cols.join(',')].concat(rows.map(r => cols.map(c => cell(r[c])).join(','))).join('\n'), 'bank-soal-phelas.csv');
-    }
-
-    // ---------- Formulir ----------
-    function normOpts(type, raw) {
-      const parts = String(raw || '').split('|').map(x => x.trim()).filter(Boolean);
-      if (type === 'Benar/Salah') return ['Benar', 'Salah'];
-      if (type === 'Pilihan Ganda' || type === 'Pilihan Ganda Kompleks') return parts.map((o, i) => String.fromCharCode(65 + i) + '. ' + o.replace(/^[A-Ea-e][.)]\s*/, ''));
-      return parts;
-    }
-    function readForm() {
-      const type = $('bqType').value, kelas = $('bqKelas').value;
-      return { ID_Soal: $('bqEditId').value || undefined, Judul: $('bqTitle').value.trim(), Mapel: $('bqMapel').value, Kelas: kelas, Tingkat: tingkat(kelas), Jenjang: jenjang(kelas), Topik: $('bqTopik').value.trim(), Bentuk: type, Kategori: $('bqCat').value,
-        Level: $('bqLevel').value, Kesulitan: $('bqDiff').value, Stimulus: $('bqStimulus').value, GambarURL: window.__questionImageData || '', Pertanyaan: $('bqStem').value.trim(), OpsiJSON: JSON.stringify(normOpts(type, $('bqOptions').value)),
-        Kunci: $('bqKey').value.trim().toUpperCase(), KunciIdeal: $('bqIdeal').value.trim(), Rubrik: $('bqRubric').value.trim(), Pembahasan: $('bqExplain').value.trim(), Bobot: Number($('bqScore').value) };
-    }
-    function showValidation(errors, warnings) {
-      const el = $('qsValidation'); const has = (errors || []).length || (warnings || []).length;
-      el.classList.toggle('hidden', !has && !arguments[2]);
-      el.className = 'md:col-span-3 p-3 rounded-panel ' + ((errors || []).length ? 'bg-danger-container text-danger-onContainer' : (warnings || []).length ? 'bg-warning-container text-warning-onContainer' : 'bg-success-container text-success-onContainer') + (has || arguments[2] ? '' : ' hidden');
-      el.innerHTML = has ? '<ul class="list-disc pl-5">' + (errors || []).map(x => '<li><b>Kesalahan:</b> ' + E(x) + '</li>').join('') + (warnings || []).map(x => '<li>Peringatan: ' + E(x) + '</li>').join('') + '</ul>' : 'Validasi lolos tanpa kesalahan.';
-    }
-    async function validate() {
-      busy(true);
-      try { const d = await call('questionSave', { row: readForm(), dryRun: true }); showValidation(d.errors, d.warnings, true); } catch (e) { toast(e.message, 'danger'); } finally { busy(false); }
-    }
-    async function save(mode, then) {
-      if (S.busy) return;
-      busy(true); setSave('Menyimpan...', 'bg-info-container text-info-onContainer');
-      try {
-        const d = await call('questionSave', { row: readForm(), mode: mode, expectVersion: $('bqEditVer').value || undefined });
-        showValidation(d.errors, d.warnings); S.dirty = false; setSave('Tersimpan · ' + d.id + ' v' + d.versi, 'bg-success-container text-success-onContainer');
-        toast('Soal ' + d.id + ' tersimpan sebagai draf.', 'success');
-        if (then === 'submit') { busy(false); await act('submit', [d.id]); }
-        if (then === 'new' || then === 'submit') reset(false); else { $('bqEditId').value = d.id; $('bqEditVer').value = d.versi; $('qsFormTitle').textContent = 'Edit Soal ' + d.id; }
-        await load();
-      } catch (e) {
-        S.dirty = true; setSave('Gagal menyimpan', 'bg-danger-container text-danger-onContainer'); if (e.resp) showValidation(e.resp.errors, e.resp.warnings); toast(e.message, 'danger');
-      } finally { busy(false); }
-    }
-    function reset(ask) {
-      if (ask && S.dirty && !confirm('Perubahan belum disimpan akan hilang. Reset formulir?')) return;
-      ['bqEditId', 'bqEditVer', 'bqTitle', 'bqTopik', 'bqStimulus', 'bqStem', 'bqOptions', 'bqKey', 'bqIdeal', 'bqRubric', 'bqExplain'].forEach(id => $(id).value = '');
-      $('bqScore').value = 2.5; $('bqDiff').value = ''; $('bqImagePreview').innerHTML = ''; window.__questionImageData = ''; S.dirty = false;
-      $('qsFormTitle').textContent = 'Soal Baru'; setSave('Belum disimpan'); showValidation([], []); $('qsValidation').classList.add('hidden'); hint();
-    }
-    function edit(id) {
-      const r = S.rows.find(x => x.ID_Soal === id); if (!r) return;
-      if (S.dirty && !confirm('Perubahan belum disimpan akan hilang. Lanjut mengedit soal lain?')) return;
-      const setv = (k, v) => { $(k).value = v == null ? '' : v; };
-      let opts = []; try { opts = JSON.parse(r.OpsiJSON || '[]'); } catch (e) {}
-      setv('bqEditId', r.ID_Soal); setv('bqEditVer', r.Versi || 1); setv('bqTitle', r.Judul); setv('bqMapel', r.Mapel); setv('bqKelas', r.Kelas || ''); setv('bqTopik', r.Topik); setv('bqType', r.Bentuk); setv('bqCat', r.Kategori); setv('bqLevel', r.Level); setv('bqDiff', r.Kesulitan);
-      setv('bqStimulus', r.Stimulus); setv('bqStem', r.Pertanyaan); setv('bqOptions', opts.map(o => String(o).replace(/^[A-E]\.\s*/, '')).join(' | ')); setv('bqKey', r.Kunci); setv('bqIdeal', r.KunciIdeal); setv('bqRubric', r.Rubrik); setv('bqExplain', r.Pembahasan); setv('bqScore', r.Bobot);
-      $('bqDir').value = /[\u0600-\u06FF]/.test(r.Pertanyaan) ? 'RTL' : 'LTR'; window.__questionImageData = r.GambarURL || ''; $('bqImagePreview').innerHTML = r.GambarURL ? '<img alt="Gambar soal" class="max-h-40 rounded-panel border border-brand-border" src="' + E(r.GambarURL) + '">' : '';
-      $('qsFormTitle').textContent = 'Edit Soal ' + r.ID_Soal; $('qsFormCard').open = true; setSave('Tersimpan · v' + (r.Versi || 1), 'bg-success-container text-success-onContainer'); S.dirty = false; hint(); $('qsFormCard').scrollIntoView({ behavior: 'smooth' });
-    }
-    function hint() { const h = $('qsHint'); if (h) h.textContent = HINT[$('bqType').value] || ''; const t = $('bqType').value; $('bqOptions').disabled = t === 'Benar/Salah' || t === 'Isian Singkat' || t === 'Uraian'; }
-
-    // ---------- Pratinjau & riwayat ----------
-    function card(r) {
-      let opts = []; try { opts = JSON.parse(r.OpsiJSON || '[]'); } catch (e) {}
-      const rtl = /[\u0600-\u06FF]/.test(r.Pertanyaan); const body = String(r.Pertanyaan).split('\n').map(E).join('<br>');
-      return (r.Stimulus ? '<div class="p-3 mb-3 rounded-panel bg-brand-surfaceLow text-sm" dir="auto">' + E(r.Stimulus).replace(/\n/g, '<br>') + '</div>' : '') + (r.GambarURL ? '<img alt="Gambar soal" class="max-h-48 mb-3 rounded-panel" src="' + E(r.GambarURL) + '">' : '') +
-        '<div class="font-semibold mb-2" dir="' + (rtl ? 'rtl' : 'ltr') + '">' + body + '</div>' + (opts.length ? '<ul class="flex flex-col gap-1.5">' + opts.map(o => '<li class="p-2 rounded-btn border border-brand-border/60" dir="auto">' + E(o) + '</li>').join('') + '</ul>' : '') +
-        '<div class="mt-3 p-3 rounded-panel bg-success-container text-success-onContainer text-xs"><b>Kunci:</b> ' + E(r.Kunci || r.KunciIdeal || '—') + (r.Rubrik ? '<br><b>Rubrik:</b> ' + E(r.Rubrik) : '') + (r.Pembahasan ? '<br><b>Pembahasan:</b> ' + E(r.Pembahasan) : '') + '</div><p class="text-[11px] text-brand-muted mt-2">Tampilan staf (memuat kunci). Siswa tidak pernah menerima kunci.</p>';
-    }
-    function modal(html) { $('qsModalBody').innerHTML = html + '<div class="mt-4 text-right"><button type="button" onclick="QS.closeModal()" class="px-4 py-2 rounded-btn bg-brand-surfaceHigh font-semibold text-xs">Tutup</button></div>'; $('qsModal').classList.remove('hidden'); if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([$('qsModalBody')]).catch(() => {}); }
-    function preview(id) { const r = S.rows.find(x => x.ID_Soal === id); if (r) modal('<h3 class="font-headline text-lg mb-3">' + E(r.ID_Soal) + ' · ' + E(r.Bentuk) + '</h3>' + card(r)); }
-    function previewForm() { const r = readForm(); r.Kunci = r.Kunci; modal('<h3 class="font-headline text-lg mb-3">Pratinjau · ' + E(r.Bentuk) + '</h3>' + card(r)); }
-    async function history(id) {
-      try {
-        const d = await call('questionVersions', { id: id });
-        modal('<h3 class="font-headline text-lg mb-3">Riwayat Versi ' + E(id) + '</h3>' + (d.versions.length ? d.versions.slice().reverse().map(v => '<div class="p-3 mb-2 rounded-panel border border-brand-border/60 text-xs"><b>v' + E(v.versi) + '</b> · ' + E(v.editor) + ' · ' + E(String(v.waktu).slice(0, 16).replace('T', ' ')) + '<br>' + E(v.alasan) + '<br><span class="text-brand-muted">' + E(String(v.snapshot.Pertanyaan || '').slice(0, 120)) + ' · kunci: ' + E(v.snapshot.Kunci || '—') + '</span> <button type="button" class="underline text-brand-primary" onclick="QS.closeModal();QS.act(\'restoreVersion\',[\'' + E(id) + '\'],{versi:' + Number(v.versi) + '})">Pulihkan sebagai versi baru</button></div>').join('') : '<p class="text-brand-muted">Belum ada riwayat versi (soal lama sebelum fitur ini).</p>'));
-      } catch (e) { toast(e.message, 'danger'); }
-    }
-
-    // ---------- AI ----------
-    function lrm(total, obj) { const k = Object.keys(obj), raw = k.map(x => total * Number(obj[x] || 0) / 100), c = raw.map(Math.floor); let rest = total - c.reduce((a, b) => a + b, 0); raw.map((v, i) => ({ i, f: v - Math.floor(v) })).sort((a, b) => b.f - a.f).slice(0, rest).forEach(x => c[x.i]++); const o = {}; k.forEach((x, i) => o[x] = c[i]); return o; }
-    const mixOf = (sel, key) => { const o = {}; document.querySelectorAll(sel).forEach(e => o[e.dataset[key]] = Number(e.value || 0)); return o; };
-    const sum = o => Object.values(o).reduce((a, b) => a + b, 0);
-    function aiPreview() {
-      const el = $('aiTargetPreview'); if (!el) return; const n = Number($('aiTotalQuestions').value || 0), lp = Number($('aiLiteracyPct').value || 0), np = Number($('aiNumeracyPct').value || 0);
-      const sets = [['Bentuk', mixOf('.question-mix', 'kind')], ['Kesulitan', mixOf('.diff-mix', 'k')], ['Level', mixOf('.lvl-mix', 'k')], ['Domain', { Literasi: lp, Numerasi: np }]];
-      const bad = sets.filter(s => sum(s[1]) !== 100).map(s => s[0]);
-      el.innerHTML = bad.length ? 'Komposisi ' + bad.join(', ') + ' harus tepat 100%.' : '<b>Target (Largest Remainder, ' + n + ' butir):</b><br>' + sets.map(s => s[0] + ': ' + Object.entries(lrm(n, s[1])).filter(x => x[1]).map(x => x[0] + ' ' + x[1]).join(', ')).join('<br>');
-    }
-    async function generate() {
-      if (S.busy) return;
-      const mapel = $('aiGenMapel').value, kelas = $('aiGenGrade').value, prompt = $('aiGenPrompt').value.trim(), cat = $('aiGenCat').value, lp = Number($('aiLiteracyPct').value || 0), np = Number($('aiNumeracyPct').value || 0);
-      const mix = mixOf('.question-mix', 'kind'), dm = mixOf('.diff-mix', 'k'), lm = mixOf('.lvl-mix', 'k');
-      if (!mapel || !kelas) return toast('Pilih mata pelajaran dan kelas dari data master.', 'warning');
-      if (!prompt) return toast('Masukkan materi, indikator, atau stimulus sumber.', 'warning');
-      if ([mix, dm, lm].some(m => sum(m) !== 100)) return toast('Komposisi bentuk, kesulitan, dan level masing-masing harus 100%.', 'warning');
-      if (lp + np !== 100) return toast('Proporsi Literasi dan Numerasi harus 100%.', 'warning');
-      if (cat === 'Literasi' && lp !== 100) return toast('Fokus Literasi: atur Literasi 100%.', 'warning');
-      if (cat === 'Numerasi' && np !== 100) return toast('Fokus Numerasi: atur Numerasi 100%.', 'warning');
-      busy(true); const btn = $('aiGenBtn'); const old = btn.textContent; btn.textContent = 'AI sedang menyusun soal...';
-      try {
-        const d = await call('generateAISoal', { mapel, kelas, jenjang: jenjang(kelas), indikator: prompt, total: Number($('aiTotalQuestions').value || 10), mix, diffMix: dm, levelMix: lm, literacyPct: lp, numeracyPct: np, kategori: cat });
-        toast(d.drafts.length + ' draf soal dibuat.' + (d.warnings.length ? ' Ada ' + d.warnings.length + ' peringatan komposisi.' : ''), d.warnings.length ? 'warning' : 'success');
-        S.lastWarn = d.warnings; await loadDrafts();
-      } catch (e) { toast(e.message, 'danger'); } finally { busy(false); btn.textContent = old; }
-    }
-    async function loadDrafts() {
-      if (!ready()) { S.drafts = []; return renderDrafts(); }
-      try { const d = await call('aiDraftList', {}); S.drafts = d.rows; S.aiOk = d.aiConfigured; S.quota = d; } catch (e) { toast(e.message, 'danger'); }
-      renderDrafts();
-    }
-    function renderDrafts() {
-      const box = $('aiDraftQueueContainer'); if (!box) return;
-      const st = $('aiApiStatus'); if (st) { st.textContent = !ready() ? 'Belum terhubung' : S.aiOk ? 'Terkonfigurasi' : 'Belum diatur'; st.className = 'px-2.5 py-0.5 rounded-full font-semibold ' + (S.aiOk ? 'bg-success-container text-success-onContainer' : 'bg-warning-container text-warning-onContainer'); }
-      const qi = $('aiQuotaInfo'); if (qi && S.quota) qi.textContent = S.quota.kuotaHarian ? 'Kuota harian: terpakai ' + S.quota.terpakai + ' dari ' + S.quota.kuotaHarian + ' butir.' : 'Super Admin: tanpa batas kuota harian.';
-      const ins = S.drafts.map(d => { try { return JSON.parse(d.Inspeksi || '{}'); } catch (e) { return {}; } });
-      box.innerHTML = S.drafts.length ? S.drafts.map((d, i) => '<div class="p-3 rounded-panel bg-brand-surfaceLow border border-brand-border/60 text-xs"><div class="flex items-start gap-2"><input type="checkbox" ' + (S.aiSel.has(d.ID) ? 'checked' : '') + ' onchange="QS.aiSel(\'' + d.ID + '\',this.checked)" aria-label="Pilih draf" /><div class="flex-1"><div class="flex flex-wrap gap-1.5 mb-1"><b>' + (i + 1) + '.</b><span class="px-2 py-0.5 rounded-full bg-brand-surfaceHigh">' + E(d.Bentuk) + '</span><span class="px-2 py-0.5 rounded-full bg-brand-surfaceHigh">' + E(d.Kategori) + ' · ' + E(d.Level) + ' · ' + E(d.Kesulitan || '—') + '</span><span class="px-2 py-0.5 rounded-full ' + (ins[i].hasil === 'Lolos pemeriksaan awal' ? 'bg-success-container text-success-onContainer' : ins[i].hasil === 'Perlu perbaikan' ? 'bg-danger-container text-danger-onContainer' : 'bg-warning-container text-warning-onContainer') + '">' + E(ins[i].hasil || 'Belum diperiksa') + '</span></div><div dir="auto">' + E(String(d.Pertanyaan).slice(0, 220)) + '</div>' + ((ins[i].alasan || []).length ? '<ul class="list-disc pl-4 mt-1 text-brand-muted">' + ins[i].alasan.map(a => '<li>' + E(a) + '</li>').join('') + '</ul>' : '') + '</div></div></div>').join('') : '<p class="text-xs text-brand-muted">Belum ada draf AI. Atur parameter lalu klik "Buat Draf Soal".</p>';
-      const q = $('aiQualityPanel'); if (q) { const c = { 'Lolos pemeriksaan awal': 0, 'Perlu pemeriksaan guru': 0, 'Perlu perbaikan': 0 }; ins.forEach(x => { if (c[x.hasil] !== undefined) c[x.hasil]++; }); q.innerHTML = S.drafts.length ? Object.entries(c).map(x => '<div class="flex justify-between"><span>' + x[0] + '</span><b class="tabular-nums">' + x[1] + '</b></div>').join('') + (S.lastWarn && S.lastWarn.length ? '<div class="mt-2 p-2 rounded-panel bg-warning-container text-warning-onContainer"><b>Komposisi tidak terpenuhi:</b><ul class="list-disc pl-4">' + S.lastWarn.map(w => '<li>' + E(w) + '</li>').join('') + '</ul></div>' : '') : 'Belum ada hasil generasi.'; }
-    }
-    async function aiAct(op) {
-      const ids = [...S.aiSel]; if (!ids.length) return toast('Pilih draf terlebih dahulu.', 'warning'); if (S.busy) return;
-      if (!confirm((op === 'delete' ? 'Hapus ' : 'Simpan ke Bank Soal sebagai Draf: ') + ids.length + ' draf?')) return;
-      busy(true); try { const d = await call('aiDraftAction', { op, ids }); toast(d.done.length + ' berhasil' + (d.failed.length ? ', ' + d.failed.length + ' gagal' : '') + '.', d.failed.length ? 'warning' : 'success'); S.aiSel.clear(); await loadDrafts(); if (op !== 'delete') load(); } catch (e) { toast(e.message, 'danger'); } finally { busy(false); }
-    }
-    async function loadQuota() {
-      const box = $('qsQuotaBars'); if (!box) return;
-      if (!ready()) { box.textContent = 'Hubungkan Spreadsheet untuk melihat kuota.'; return; }
-      try {
-        const [k, l] = await Promise.all([call('crudList', { sheet: 'Kisi_Kisi' }), call('questionList', { filters: {}, page: 1, size: 5 })]), tgt = {};
-        (k.rows || []).forEach(r => { tgt[r.Mapel] = (tgt[r.Mapel] || 0) + (Number(r.Kuota) || 0); });
-        const names = Object.keys(tgt).filter(n => tgt[n] > 0);
-        box.innerHTML = names.length ? names.map(n => { const have = ((l.byMapel || {})[n] || {}).disetujui || 0, p = Math.min(100, Math.round(have / tgt[n] * 100)); return '<div><div class="flex justify-between mb-1"><span class="font-semibold">' + E(n) + '</span><span>' + have + ' / ' + tgt[n] + ' soal disetujui (' + p + '%)</span></div><div class="h-2.5 rounded-full bg-brand-surfaceHigh overflow-hidden"><div class="h-full ' + (p >= 100 ? 'bg-success' : 'bg-brand-primary') + '" style="width:' + p + '%"></div></div></div>'; }).join('') : 'Belum ada target kuota. Super Admin dapat mengisi kolom Kuota pada sheet Kisi_Kisi.';
-      } catch (e) { box.textContent = e.message; }
-    }
-
-    // ---------- Pengait ke aplikasi lama (nama fungsi dipertahankan) ----------
-    window.QS = { load, save, reset, validate, previewForm, preview, edit, act, bulk, history, hint, aiPreview, aiSave: () => aiAct('approve'), aiDelete: () => aiAct('delete'), closeModal: () => $('qsModal').classList.add('hidden'),
-      debounced: () => { clearTimeout(S.timer); S.timer = setTimeout(() => load(1), 350); }, toggleAll: c => { S.rows.forEach(r => c ? S.sel.add(r.ID_Soal) : S.sel.delete(r.ID_Soal)); render(); }, sel: (id, c) => { c ? S.sel.add(id) : S.sel.delete(id); bulkBar(); },
-      stat: s => { $('bqFilterStatus').value = s; QS.load(1); }, aiSel: (id, c) => { c ? S.aiSel.add(id) : S.aiSel.delete(id); }, aiSelAll: c => { S.drafts.forEach(d => c ? S.aiSel.add(d.ID) : S.aiSel.delete(d.ID)); renderDrafts(); } };
-    window.renderBankQuestionsTable = () => { hint(); load(1); };
-    window.addBankQuestion = () => save('draft');
-    window.deleteBankQuestion = id => act('delete', [id]);
-    window.exportBankQuestionsCsv = () => exportCsv(S.rows);
-    window.validateQuestionMix = () => { const t = sum(mixOf('.question-mix', 'kind')), el = $('mixValidation'); if (el) { el.textContent = 'Total: ' + t + '%' + (t === 100 ? ' · Valid' : ' · Harus tepat 100%'); el.className = 'mt-2 ' + (t === 100 ? 'text-success' : 'text-danger'); } aiPreview(); };
-    window.generateAiDraftItem = generate;
-    window.renderAiDraftQueue = () => { loadMaster().then(() => { aiPreview(); loadDrafts(); loadQuota(); }); };
-    window.approveAiDraft = id => { S.aiSel = new Set([id]); aiAct('approve'); };
-    const oldEssay = window.renderEssayGradingQueue; window.renderEssayGradingQueue = function () { oldEssay(); const qs = $('essayQuestionSelect'); if (qs && S.rows.length) { const es = S.rows.filter(r => r.Bentuk === 'Uraian' && r.Status === 'Disetujui'); if (es.length) qs.innerHTML = es.map(q => '<option value="' + E(q.ID_Soal) + '">' + E(q.ID_Soal) + ' · ' + E(String(q.Pertanyaan).slice(0, 90)) + '</option>').join(''); } };
-    ['bqTitle', 'bqMapel', 'bqKelas', 'bqTopik', 'bqType', 'bqCat', 'bqLevel', 'bqDiff', 'bqScore', 'bqStimulus', 'bqStem', 'bqOptions', 'bqKey', 'bqIdeal', 'bqRubric', 'bqExplain'].forEach(id => { const el = $(id); if (el) el.addEventListener('input', markDirty); });
-    hint(); aiPreview();
   })();
   </script>
 
