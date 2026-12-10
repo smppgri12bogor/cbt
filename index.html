@@ -1183,21 +1183,7 @@ body.print-mode-back .cbt-card-front {
         
       </div>
 
-      <!-- Toolbar -->
-      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
-        <div class="flex items-center gap-2 text-xs">
-          <span class="px-2.5 py-1 rounded-full bg-brand-primary text-brand-onPrimary font-mono font-bold" id="psCountBadge">0 / 40</span>
-          <span class="px-2.5 py-1 rounded-full bg-brand-surfaceLow border border-brand-border font-mono" id="psBobotBadge">Bobot: 0</span>
-        </div>
-        <div class="flex flex-wrap gap-1.5">
-          <button onclick="psAddBlank('Pilihan Ganda')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ PG</button>
-          <button onclick="psAddBlank('Pilihan Ganda Kompleks')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ PGK</button>
-          <button onclick="psAddBlank('Benar/Salah')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ B/S Multi</button>
-          <button onclick="psAddBlank('Menjodohkan')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ Jodoh</button>
-          <button onclick="psAddBlank('Isian Singkat')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ Isian</button>
-          <button onclick="psAddBlank('Uraian')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ Uraian</button>
-        </div>
-      </div>
+      
 
       <div id="psImportReport" class="hidden rounded-panel bg-info-container text-info-onContainer p-3 text-xs"></div>
 
@@ -1210,7 +1196,7 @@ body.print-mode-back .cbt-card-front {
 
 <!-- Ultra-Compact Sticky Dock -->
 <div class="sticky bottom-2 z-30 rounded-btn bg-brand-surfaceCard/95 backdrop-blur-md border border-brand-border shadow-md px-2 py-1 space-y-1 transition-all">
-  <!-- Baris Atas: Jenis Butir Soal (Kiri) + Simpan Sekarang (Kanan) -->
+  <!-- Baris Atas: Jenis Butir Soal (Kiri) + Badge & Simpan Sekarang (Kanan) -->
   <div class="flex flex-wrap items-center justify-between gap-1">
     <div class="flex flex-wrap items-center gap-1">
       <button
@@ -1268,15 +1254,21 @@ body.print-mode-back .cbt-card-front {
       </button>
     </div>
 
-    <button
-      type="button"
-      onclick="psSaveDraft(true)"
-      title="Amankan draf sebelum listrik atau browser ngambek"
-      class="px-2 py-0.5 rounded bg-brand-primary hover:opacity-95 active:scale-95 text-brand-onPrimary text-[10px] leading-tight font-semibold shadow-sm transition-all cursor-pointer shrink-0"
-    >
-      💾 Simpan
-    </button>
+    <div class="flex items-center gap-1 shrink-0">
+      <span class="px-1.5 py-0.5 rounded-full bg-brand-primary text-brand-onPrimary font-mono font-bold text-[10px] leading-tight" id="psCountBadge">0 / 40</span>
+      <span class="px-1.5 py-0.5 rounded-full bg-brand-surfaceLow border border-brand-border font-mono text-[10px] leading-tight" id="psBobotBadge">Bobot: 0</span>
+
+      <button
+        type="button"
+        onclick="psSaveDraft(true)"
+        title="Amankan draf sebelum listrik atau browser ngambek"
+        class="px-2 py-0.5 rounded bg-brand-primary hover:opacity-95 active:scale-95 text-brand-onPrimary text-[10px] leading-tight font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+      >
+        💾 Simpan
+      </button>
+    </div>
   </div>
+</div>
     </section>
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2">
