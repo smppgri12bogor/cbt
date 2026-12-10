@@ -1214,63 +1214,63 @@ body.print-mode-back .cbt-card-front {
         Belum ada butir. Klik tombol <b>+ PG</b> / <b>+ B/S Multi</b> di atas atau <b>📚 Tarik dari Bank</b>.
       </div>
 
-<!-- Cute & Funny Compact Sticky Dock -->
-<div class="sticky bottom-3 z-30 rounded-card bg-brand-surfaceCard/95 backdrop-blur-md border border-brand-border shadow-lg px-2.5 py-2 space-y-1.5 transition-all">
+<!-- Ultra-Compact Sticky Dock -->
+<div class="sticky bottom-2 z-30 rounded-btn bg-brand-surfaceCard/95 backdrop-blur-md border border-brand-border shadow-md px-2 py-1 space-y-1 transition-all">
   <!-- Baris Atas: Jenis Butir Soal (Kiri) + Simpan Sekarang (Kanan) -->
-  <div class="flex flex-wrap items-center justify-between gap-1.5">
+  <div class="flex flex-wrap items-center justify-between gap-1">
     <div class="flex flex-wrap items-center gap-1">
       <button
         type="button"
         onclick="psAddBlank('Pilihan Ganda')"
         title="Satu jawaban benar, jangan sampai salah klik ya!"
-        class="px-2 py-1 rounded-btn bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[11px] font-semibold transition-all cursor-pointer"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        🎯 + PG
+        🎯 +PG
       </button>
 
       <button
         type="button"
         onclick="psAddBlank('Pilihan Ganda Kompleks')"
         title="Pilihan ganda yang agak overthinking (bisa lebih dari satu jawaban)"
-        class="px-2 py-1 rounded-btn bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[11px] font-semibold transition-all cursor-pointer"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        🧩 + PGK
+        🧩 +PGK
       </button>
 
       <button
         type="button"
         onclick="psAddBlank('Benar/Salah')"
         title="Antara fakta, hoaks, atau drama masa lalu"
-        class="px-2 py-1 rounded-btn bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[11px] font-semibold transition-all cursor-pointer"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        ⚖️ + B/S Multi
+        ⚖️ +B/S
       </button>
 
       <button
         type="button"
         onclick="psAddBlank('Menjodohkan')"
         title="Bantu mereka menemukan pasangan yang tepat (bukan jodoh di kehidupan nyata)"
-        class="px-2 py-1 rounded-btn bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[11px] font-semibold transition-all cursor-pointer"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        💘 + Jodoh
+        💘 +Jodoh
       </button>
 
       <button
         type="button"
         onclick="psAddBlank('Isian Singkat')"
         title="Singkat, padat, dan anti bertele-tele"
-        class="px-2 py-1 rounded-btn bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[11px] font-semibold transition-all cursor-pointer"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        ✍️ + Isian
+        ✍️ +Isian
       </button>
 
       <button
         type="button"
         onclick="psAddBlank('Uraian')"
         title="Mode curhat panjang lebar ala esai"
-        class="px-2 py-1 rounded-btn bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[11px] font-semibold transition-all cursor-pointer"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        📜 + Uraian
+        📜 +Uraian
       </button>
     </div>
 
@@ -1278,12 +1278,18 @@ body.print-mode-back .cbt-card-front {
       type="button"
       onclick="psSaveDraft(true)"
       title="Amankan draf sebelum listrik atau browser ngambek"
-      class="px-2.5 py-1 rounded-btn bg-brand-primary hover:opacity-95 active:scale-95 text-brand-onPrimary text-[11px] font-semibold shadow-sm transition-all cursor-pointer shrink-0"
+      class="px-2 py-0.5 rounded bg-brand-primary hover:opacity-95 active:scale-95 text-brand-onPrimary text-[10px] leading-tight font-semibold shadow-sm transition-all cursor-pointer shrink-0"
     >
-      💾 Simpan Sekarang
+      💾 Simpan
     </button>
   </div>
 
+  <!-- Baris Bawah: Status Mini -->
+  <div class="flex items-center gap-1 border-t border-brand-border/40 pt-0.5">
+    <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+    <span class="text-[10px] leading-none text-brand-muted truncate" id="psFooterStatus"></span>
+  </div>
+</div>
   
     </section>
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
