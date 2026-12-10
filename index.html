@@ -1253,6 +1253,7 @@ body.print-mode-back .cbt-card-front {
         aria-live="polite"
         class="px-1.5 py-0.5 rounded-full bg-brand-surfaceLow border border-brand-border text-[9px] leading-none font-mono whitespace-nowrap"
       >💾 idle</span>
+      <span id="psFooterStatus" aria-live="polite" class="text-[9px] text-brand-muted truncate max-w-[180px]"></span>
       <span id="psCountBadge" class="px-1.5 py-0.5 rounded-full bg-brand-primary text-brand-onPrimary text-[10px] leading-tight font-mono font-bold">0 / 40</span>
       <span id="psBobotBadge" class="px-1.5 py-0.5 rounded-full bg-brand-surfaceLow border border-brand-border text-[10px] leading-tight font-mono">Bobot: 0</span>
 
@@ -5082,13 +5083,13 @@ function printStudentCards(side = 'front') {
       if(!items.length){if(showToast)notifyToast('Belum ada butir.','warning');return false;}
       const title=document.getElementById('psNama').value.trim(),mapel=document.getElementById('psMapel').value.trim();
       if(!title||!mapel){if(showToast)notifyToast('Nama paket dan mata pelajaran wajib diisi.','warning');return false;}
-      psPersistLocal();const badge=document.getElementById('psAutoSaveBadge');badge.textContent='⏳ menyimpan…';
+      psPersistLocal();const badge=document.getElementById('psAutoSaveBadge');if(badge)badge.textContent='⏳ menyimpan…';
       if(!state.paketBuilder.idPaket)state.paketBuilder.idPaket='PKT-LOCAL-'+Date.now().toString(36).toUpperCase();
       if(!window.phelasApi||!window.phelasSession?.token||!navigator.onLine){
         let lib=[];try{lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]')}catch(e){}
         const entry={ID_Paket:state.paketBuilder.idPaket,Judul:title,Mapel:mapel,Tingkat:document.getElementById('psTingkat').value,ID_Pembuat:state.currentUser?.code||'LOCAL',NamaPembuat:state.currentUser?.name||'Guru Lokal',JumlahSoal:items.length,Status:'Draf Lokal',DibuatPada:new Date().toISOString(),_local:true,questions:JSON.parse(JSON.stringify(items))};
         lib=[entry,...lib.filter(x=>String(x.ID_Paket)!==String(entry.ID_Paket))];try{localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));}catch(e){}
-        state.paketBuilder.dirty=false;psPersistLocal();badge.textContent='✓ tersimpan lokal';psRenderPackageList();if(showToast)notifyToast('Paket tersimpan di penyimpanan perangkat. Sinkronkan saat Spreadsheet terhubung.','warning');return true;
+        state.paketBuilder.dirty=false;psPersistLocal();if(badge)badge.textContent='✓ tersimpan lokal';psRenderPackageList();if(showToast)notifyToast('Paket tersimpan di penyimpanan perangkat. Sinkronkan saat Spreadsheet terhubung.','warning');return true;
       }
       try{
         for(const q of items){if(String(q.GambarURL||'').startsWith('data:')){const parts=q.GambarURL.split(',');const mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'image/jpeg';const up=await window.phelasApi('uploadQuestionImage',{fileName:'Soal_'+(q.ID_Soal||'gambar')+'.jpg',mimeType:mime,base64:parts[1]||''});q.GambarURL=up.url;}}
@@ -5096,11 +5097,11 @@ function printStudentCards(side = 'front') {
         const r=await window.phelasApi('saveQuestionBatch',{packageId:state.paketBuilder.idPaket,judul:title,mapel,tingkat:document.getElementById('psTingkat').value,questions:payload});
         state.paketBuilder.idPaket=r.packageId||state.paketBuilder.idPaket;
         (r.saved||[]).forEach((id,i)=>{if(items[i])items[i].ID_Soal=id;});
-        state.paketBuilder.dirty=false;psPersistLocal();badge.textContent='✓ tersimpan '+new Date().toLocaleTimeString('id-ID');await psLoadBankData();
+        state.paketBuilder.dirty=false;psPersistLocal();if(badge)badge.textContent='✓ tersimpan '+new Date().toLocaleTimeString('id-ID');await psLoadBankData();
         badge.className='px-3 py-1 rounded-full bg-success-container text-success-onContainer border border-success text-[11px] font-mono';
-        document.getElementById('psFooterStatus').textContent=items.length+' butir · draf tersinkron ke Paket_Asesmen dan Bank_Soal.';
+        const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent=items.length+' butir · draf tersinkron ke Paket_Asesmen dan Bank_Soal.';
         if(showToast)notifyToast('Paket draf berhasil disinkronkan.','success');return true;
-      }catch(e){badge.textContent='❌ gagal sinkron';if(showToast)notifyToast(e.message,'error');return false;}
+      }catch(e){if(badge)badge.textContent='❌ gagal sinkron';if(showToast)notifyToast(e.message,'error');return false;}
     }
     function psPopulateSubjects(masterRows=[]){
       const sel=document.getElementById('psMapel');if(!sel)return;
@@ -5164,7 +5165,7 @@ function printStudentCards(side = 'front') {
         const ids=items.map(x=>x.ID_Soal).filter(Boolean);
         const r=await window.phelasApi('publishQuestionPackage',{packageId:state.paketBuilder.idPaket,judul:title,mapel,tingkat,kelas:classes,tanggal:document.getElementById('psPubTanggal').value,jamMulai:document.getElementById('psPubMulai').value,durasiMenit:Number(document.getElementById('psPubDurasi').value||90),questionIds:ids});
         document.getElementById('psPublishModal').classList.add('hidden');state.paketBuilder.idPaket=r.idPaket;await psLoadBankData();notifyToast('Paket '+r.idPaket+' diterbitkan untuk '+r.jumlahKelas+' kelas.','success');
-        document.getElementById('psFooterStatus').textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
+        const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
       }catch(e){notifyToast(e.message,'error');}
     }
     function psImportParsedQuestions(parsed){
