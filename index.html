@@ -1155,69 +1155,79 @@ body.print-mode-back .cbt-card-front {
 
         <!-- Subtab Bank Soal -->
         <div id="gPanel-bank" class="flex flex-col gap-4">
-          <section class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 sm:p-5 shadow-sm flex flex-col gap-4">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap"><h3 class="font-semibold text-lg">Builder Paket Soal</h3><span class="px-2 py-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-[10px] font-bold">MAKS. 40 BUTIR</span></div>
-                <p class="text-xs text-brand-muted mt-1">Susun hingga 40 butir dalam satu paket. Auto-save localStorage dan sinkronisasi Spreadsheet saat koneksi tersedia; satu paket dapat diterbitkan ke beberapa kelas.</p>
-              </div>
-              <div class="flex flex-wrap gap-2">
-                <span id="batchConnectionStatus" class="px-3 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs">Memeriksa koneksi…</span>
-                <span id="batchSaveStatus" class="px-3 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs">💾 idle</span>
-                <span id="batchTotalWeight" class="px-3 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs">Bobot: 0</span>
-              </div>
-            </div>
+              <section id="psBuilderExact" class="flex flex-col gap-4">
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
-              <div class="md:col-span-2"><label class="block text-xs font-semibold mb-1">Judul Paket / Event <span class="text-danger">*</span></label><input id="batchPackageTitle" type="text" placeholder="Contoh: Asesmen Sumatif Akhir Semester" class="w-full min-h-[42px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" oninput="onBatchMetaInput()" /></div>
-              <div><label class="block text-xs font-semibold mb-1">Mata Pelajaran <span class="text-danger">*</span></label><input id="batchMapel" type="text" placeholder="Mata pelajaran" class="w-full min-h-[42px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" oninput="onBatchMetaInput()" /></div>
-              <div><label class="block text-xs font-semibold mb-1">Tingkat / Kelas <span class="text-danger">*</span></label><select id="batchTingkat" class="w-full min-h-[42px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" onchange="onBatchMetaInput()"><option value="">Pilih tingkat</option><option value="7">Kelas 7</option><option value="8">Kelas 8</option><option value="9">Kelas 9</option></select></div>
-            </div>
+      <!-- Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-headline text-xl sm:text-2xl">Builder Paket Soal</h2>
+          <p class="text-xs text-brand-muted">Susun hingga 40 butir dalam 1 halaman · Auto-save localStorage + server · Kirim 1 event ke banyak kelas.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="psAutoSaveBadge" class="px-3 py-1 rounded-full bg-brand-surfaceLow border border-brand-border text-[11px] font-mono">💾 idle</span>
+          <button onclick="psOpenBankPicker()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">📚 Tarik dari Bank</button>
+          <button onclick="psSaveDraft(true)" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">💾 Simpan Draft</button>
+          <button onclick="psOpenPublishModal()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">📤 Publikasikan</button>
+          <button onclick="psResetBuilder()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">🆕 Paket Baru</button>
+        </div>
+      </div>
 
-            <div class="rounded-panel bg-brand-surfaceLow border border-brand-border/60 p-3.5 flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><h4 class="font-semibold text-sm">Kirim Event ke Kelas</h4><p class="text-[11px] text-brand-muted">Centang satu atau beberapa kelas. Sistem membuat satu paket dan jadwal terpisah untuk tiap kelas terpilih.</p></div>
-                <div class="flex gap-2"><button type="button" onclick="selectAllBatchClasses(true)" class="text-xs font-semibold text-brand-primary">Pilih semua</button><button type="button" onclick="selectAllBatchClasses(false)" class="text-xs font-semibold text-brand-muted">Kosongkan</button></div>
-              </div>
-              <div id="batchClassChoices" class="flex flex-wrap gap-2"><span class="text-xs text-brand-muted">Memuat kelas dari Data Master…</span></div>
-              <div class="grid grid-cols-2 md:grid-cols-4 gap-2 pt-2 border-t border-brand-border/60">
-                <div><label class="block text-[11px] font-semibold mb-1">Tanggal Event</label><input id="batchTanggal" type="date" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2 text-xs" oninput="onBatchMetaInput()" /></div>
-                <div><label class="block text-[11px] font-semibold mb-1">Jam Mulai</label><input id="batchJamMulai" type="time" value="07:30" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2 text-xs" oninput="onBatchMetaInput()" /></div>
-                <div><label class="block text-[11px] font-semibold mb-1">Durasi (menit)</label><input id="batchDurasi" type="number" min="10" max="300" value="90" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2 text-xs" oninput="onBatchMetaInput()" /></div>
-                <div class="flex items-end"><p id="batchClassSummary" class="text-xs text-brand-muted pb-2">Belum ada kelas dipilih</p></div>
-              </div>
-            </div>
+      <!-- Metadata -->
+      <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+        <div>
+          <label class="block font-semibold mb-1">Nama Paket</label>
+          <input id="psNama" type="text" placeholder="Mis. AKM Numerasi Bab 3" oninput="psMetaChanged()"
+            class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Mata Pelajaran</label>
+          <input id="psMapel" type="text" placeholder="Matematika" oninput="psMetaChanged()"
+            class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" />
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Tingkat</label>
+          <select id="psTingkat" onchange="psMetaChanged()" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3">
+            <option value="7">7</option><option value="8" selected>8</option><option value="9">9</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-semibold mb-1">Kelas Target (multi)</label>
+          <div id="psKelasChips" class="flex flex-wrap gap-1.5 p-1.5 min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border"></div>
+        </div>
+      </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div><h4 class="font-semibold text-sm">Butir Soal dalam Paket</h4><p class="text-[11px] text-brand-muted">Setiap kartu memuat identitas, kisi-kisi, stimulus, pertanyaan, opsi/kunci, pembahasan, dan penskoran.</p></div>
-              <div class="flex flex-wrap gap-2">
-                <button type="button" onclick="addBatchQuestion('Pilihan Ganda')" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">+ PG</button>
-                <button type="button" onclick="addBatchQuestion('Pilihan Ganda Kompleks')" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">+ PGK</button>
-                <button type="button" onclick="addBatchQuestion('Benar/Salah')" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">+ B/S</button>
-                <button type="button" onclick="addBatchQuestion('Menjodohkan')" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">+ Jodoh</button>
-                <button type="button" onclick="addBatchQuestion('Isian Singkat')" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">+ Isian</button>
-                <button type="button" onclick="addBatchQuestion('Uraian')" class="min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">+ Uraian</button>
-                <button type="button" onclick="toggleBatchBankPicker()" class="min-h-[40px] px-3.5 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">📚 Tarik dari Bank</button>
-                <button type="button" onclick="syncBatchDrafts(true)" class="min-h-[40px] px-3.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">💾 Simpan Draft</button>
-                <button type="button" onclick="resetBatchBuilder()" class="min-h-[40px] px-3.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Paket Baru</button>
-              </div>
-            </div>
-            <div id="batchBankPicker" class="hidden rounded-panel border border-brand-border bg-brand-surfaceLow p-3 flex flex-col gap-2">
-              <div class="flex flex-wrap items-center justify-between gap-2"><div><h5 class="font-semibold text-sm">Pilih dari Bank Soal</h5><p class="text-[11px] text-brand-muted">Soal terpilih akan ditambahkan ke editor tanpa mengubah sumber aslinya.</p></div><input id="batchBankSearch" type="search" placeholder="Cari soal…" oninput="renderBatchBankPicker()" class="min-h-[36px] rounded-btn bg-brand-surfaceCard border border-brand-border px-3 text-xs" /></div>
-              <div id="batchBankPickerList" class="max-h-56 overflow-y-auto flex flex-col gap-1"></div>
-              <div class="flex justify-end"><button type="button" onclick="addSelectedBankQuestions()" class="min-h-[38px] px-4 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tambahkan pilihan ke editor</button></div>
-            </div>
-            <div id="batchQuestionsContainer" class="flex flex-col gap-3"></div>
+      <!-- Toolbar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+        <div class="flex items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-brand-primary text-brand-onPrimary font-mono font-bold" id="psCountBadge">0 / 40</span>
+          <span class="px-2.5 py-1 rounded-full bg-brand-surfaceLow border border-brand-border font-mono" id="psBobotBadge">Bobot: 0</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button onclick="psAddBlank('Pilihan Ganda')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ PG</button>
+          <button onclick="psAddBlank('Pilihan Ganda Kompleks')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ PGK</button>
+          <button onclick="psAddBlank('Benar/Salah')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ B/S Multi</button>
+          <button onclick="psAddBlank('Menjodohkan')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ Jodoh</button>
+          <button onclick="psAddBlank('Isian Singkat')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ Isian</button>
+          <button onclick="psAddBlank('Uraian')" class="px-2.5 py-1.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">+ Uraian</button>
+        </div>
+      </div>
 
-            <div class="rounded-card border-2 border-brand-primary/30 p-4 flex flex-col gap-3">
-              <div class="flex flex-wrap items-center justify-between gap-2"><div><h4 class="font-semibold">Pemeriksaan & Penerbitan Paket</h4><p class="text-xs text-brand-muted">Periksa jumlah soal dan kelas tujuan sebelum menerbitkan event.</p></div><span id="batchQuestionCount" class="px-3 py-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-bold">0 / 40 butir</span></div>
-              <div id="batchValidationSummary" class="text-xs text-brand-muted">Lengkapi metadata, seluruh butir, dan kelas tujuan.</div>
-              <div class="flex flex-wrap justify-end gap-2">
-                <button type="button" onclick="previewBatchPackage()" class="min-h-[42px] px-4 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Pratinjau Paket</button>
-                <button type="button" onclick="publishBatchPackage()" class="min-h-[44px] px-5 rounded-btn bg-success text-white text-sm font-bold">Terbitkan & Kirim ke Kelas Terpilih</button>
-              </div>
-              <p class="text-[11px] text-brand-muted">Penerbitan mengubah draf terpilih menjadi soal disetujui, menyimpan relasi paket-soal, lalu membuat satu event jadwal untuk setiap kelas yang dicentang. Kunci jawaban tetap berada di server.</p>
-            </div>
+      <!-- Items -->
+      <div id="psItemsContainer" class="flex flex-col gap-3"></div>
+
+      <div id="psEmptyState" class="rounded-card bg-brand-surfaceCard border border-dashed border-brand-border p-10 text-center text-xs text-brand-muted">
+        Belum ada butir. Klik tombol <b>+ PG</b> / <b>+ B/S Multi</b> di atas atau <b>📚 Tarik dari Bank</b>.
+      </div>
+
+      <!-- Sticky Footer -->
+      <div class="sticky bottom-3 rounded-card bg-brand-surfaceCard border border-brand-border shadow-lg p-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-brand-muted" id="psFooterStatus">Siap menyusun.</span>
+        <div class="flex gap-2">
+          <button onclick="psAddBlank('Pilihan Ganda')" class="px-3.5 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs font-semibold">+ Butir</button>
+          <button onclick="psSaveDraft(true)" class="px-3.5 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">💾 Simpan Sekarang</button>
+        </div>
+      </div>
+    </section>
           </section>
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
             <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2">
@@ -1242,6 +1252,55 @@ body.print-mode-back .cbt-card-front {
             </div>
           </div>
         </div>
+
+<div id="psBankModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto">
+  <div class="max-w-3xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-headline text-lg">Tarik Soal dari Bank</h3>
+      <button onclick="document.getElementById('psBankModal').classList.add('hidden')" class="p-2 rounded-btn bg-brand-surfaceLow"><span class="material-symbols-outlined">close</span></button>
+    </div>
+    <input id="psBankSearch" type="search" oninput="psRenderBankPicker()" placeholder="Cari pertanyaan / mapel..." class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm mb-3" />
+    <div id="psBankList" class="flex flex-col gap-2 max-h-[60vh] overflow-y-auto"></div>
+    <div class="flex justify-between items-center gap-2 mt-4">
+      <span class="text-xs text-brand-muted" id="psBankSelectedCount">0 terpilih</span>
+      <div class="flex gap-2">
+        <button onclick="document.getElementById('psBankModal').classList.add('hidden')" class="px-4 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs font-semibold">Batal</button>
+        <button onclick="psAttachSelected()" class="px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tarik Terpilih</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- MODAL: PUBLIKASIKAN PAKET                                    -->
+<!-- ============================================================ -->
+<div id="psPublishModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto">
+  <div class="max-w-lg mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl flex flex-col gap-3">
+    <h3 class="font-headline text-lg">Publikasikan Paket ke Kelas</h3>
+    <p class="text-xs text-brand-muted">Setiap kelas terpilih akan dibuatkan jadwal ujian terpisah dengan token yang sama (1 event → banyak kelas).</p>
+    <div>
+      <label class="block text-xs font-semibold mb-1">Kelas yang Dicentang</label>
+      <div id="psPublishKelas" class="flex flex-wrap gap-2 p-2 rounded-btn bg-brand-surfaceLow border border-brand-border"></div>
+    </div>
+    <div class="grid grid-cols-2 gap-2 text-xs">
+      <div><label class="block font-semibold mb-1">Tanggal</label><input id="psPubTanggal" type="date" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
+      <div><label class="block font-semibold mb-1">Durasi (menit)</label><input id="psPubDurasi" type="number" value="90" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
+      <div><label class="block font-semibold mb-1">Jam Mulai</label><input id="psPubMulai" type="time" value="07:30" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
+      <div><label class="block font-semibold mb-1">Jam Selesai</label><input id="psPubSelesai" type="time" value="09:00" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
+      <div><label class="block font-semibold mb-1">Sesi</label><input id="psPubSesi" type="text" value="Sesi 1" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
+      <div><label class="block font-semibold mb-1">Token</label><input id="psPubToken" type="text" placeholder="Otomatis" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 font-mono uppercase" /></div>
+    </div>
+    <div><label class="block text-xs font-semibold mb-1">Mode Rilis Nilai</label>
+      <select id="psPubRilis" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs">
+        <option value="Ditahan">Ditahan</option><option value="Langsung">Langsung</option><option value="Terjadwal">Terjadwal</option>
+      </select>
+    </div>
+    <div class="flex justify-end gap-2 pt-2">
+      <button onclick="document.getElementById('psPublishModal').classList.add('hidden')" class="px-4 py-2 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs font-semibold">Batal</button>
+      <button onclick="psPublish()" class="px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">📤 Publikasikan Sekarang</button>
+    </div>
+  </div>
+</div>
 
         <!-- Subtab Import Massal -->
         <div id="gPanel-impor" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-4 text-xs sm:text-sm">
@@ -2096,7 +2155,7 @@ function writeResponsesBatch_(sessionId, rows) {
       if (viewName === 'admin-backup') { renderBackupSnapshots(); renderAuditLogs(); }
       if (viewName === 'rapor') { populateRaporStudentSelect(); loadStudentRaporFields(); }
       if (viewName === 'kisi-ai') renderAiDraftQueue();
-      if (viewName === 'guru-bank-soal') { renderBankQuestionsTable(); renderEssayGradingQueue(); initBatchQuestionWorkspace(); if (subTab) switchGuruBankSubTab(subTab); }
+      if (viewName === 'guru-bank-soal') { renderBankQuestionsTable(); renderEssayGradingQueue(); psInit(); if (subTab) switchGuruBankSubTab(subTab); }
       if (viewName === 'siswa-konfirmasi') populateStudentConfirmation();
       if (viewName === 'siswa-ujian') { startExamCountdownLoop(); renderExamQuestion(); }
       if (viewName === 'siswa-hasil') renderStudentResultsView();
@@ -4685,7 +4744,208 @@ function printStudentCards(side = 'front') {
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
     document.addEventListener('visibilitychange', () => { if (document.hidden && stu() && S().currentView === 'siswa-ujian') window.simulateTabSwitchViolation(); });
   })();
-  </script>
+  
+    // ============================================================
+    // BUILDER PAKET SOAL — markup dan alur mengikuti html deep.txt
+    // Sinkronisasi menggunakan endpoint resmi updated_code.gs.
+    // ============================================================
+    const PS_STORAGE_KEY = 'phelas_ps_builder_v3';
+    let psBankRows = [];
+    let psSelectedBank = [];
+
+    function psEnsureState() {
+      if (!state.paketBuilder) state.paketBuilder = {idPaket:'',items:[],kelasTarget:[],saveTimer:null,dirty:false};
+      if (!Array.isArray(state.paketBuilder.items)) state.paketBuilder.items=[];
+      if (!Array.isArray(state.paketBuilder.kelasTarget)) state.paketBuilder.kelasTarget=[];
+    }
+    function psId() { return 'SOAL-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2,6).toUpperCase(); }
+    function psInit() {
+      psEnsureState();
+      try {
+        const saved=JSON.parse(localStorage.getItem(PS_STORAGE_KEY)||'null');
+        if(saved) {
+          state.paketBuilder.idPaket=saved.idPaket||'';
+          state.paketBuilder.items=Array.isArray(saved.items)?saved.items:[];
+          state.paketBuilder.kelasTarget=Array.isArray(saved.kelasTarget)?saved.kelasTarget:[];
+          document.getElementById('psNama').value=saved.namaPaket||'';
+          document.getElementById('psMapel').value=saved.mapel||'';
+          document.getElementById('psTingkat').value=saved.tingkat||'8';
+        }
+      } catch(e) {}
+      psRenderKelasChips(); psRenderItems(); psUpdateBadges(); psLoadBankData();
+    }
+    function psMetaChanged(){psMarkDirty();psPersistLocal();psScheduleAutoSave();}
+    function psMarkDirty(){
+      psEnsureState(); state.paketBuilder.dirty=true;
+      const b=document.getElementById('psAutoSaveBadge'); if(!b)return;
+      b.textContent='💾 belum tersimpan';
+      b.className='px-3 py-1 rounded-full bg-warning-container text-warning-onContainer border border-warning text-[11px] font-mono';
+    }
+    function psPersistLocal(){
+      psEnsureState();
+      const data={idPaket:state.paketBuilder.idPaket,items:state.paketBuilder.items,kelasTarget:state.paketBuilder.kelasTarget,
+        namaPaket:document.getElementById('psNama')?.value||'',mapel:document.getElementById('psMapel')?.value||'',
+        tingkat:document.getElementById('psTingkat')?.value||'8'};
+      try{localStorage.setItem(PS_STORAGE_KEY,JSON.stringify(data));}catch(e){}
+    }
+    function psScheduleAutoSave(){clearTimeout(state.paketBuilder.saveTimer);state.paketBuilder.saveTimer=setTimeout(()=>psSaveDraft(false),2500);}
+    function psUpdateBadges(){
+      psEnsureState();const items=state.paketBuilder.items;
+      const c=document.getElementById('psCountBadge'),w=document.getElementById('psBobotBadge'),empty=document.getElementById('psEmptyState');
+      if(c)c.textContent=items.length+' / 40';
+      if(w)w.textContent='Bobot: '+items.reduce((s,x)=>s+Number(x.Bobot||0),0).toFixed(2).replace(/\.00$/,'');
+      if(empty)empty.classList.toggle('hidden',items.length>0);
+    }
+    function psRenderKelasChips(){
+      psEnsureState();
+      let classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[...new Set((state.students||[]).map(x=>x.kelas).filter(Boolean))];
+      if(!classes.length)classes=['7A','7B','7C','8A','8B','8C','9A','9B','9C'];
+      const allowed=state.currentRole==='guru'?String(state.currentUser?.kelas||'').split(/[;,]/).map(x=>x.trim()).filter(Boolean):null;
+      if(allowed&&allowed.length)classes=classes.filter(x=>allowed.includes(x));
+      const sel=state.paketBuilder.kelasTarget;
+      const box=document.getElementById('psKelasChips');if(!box)return;
+      box.innerHTML=classes.map(k=>`<label class="flex items-center gap-1 px-2 py-1 rounded cursor-pointer text-[11px] font-mono ${sel.includes(k)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${sel.includes(k)?'checked':''} onchange="psToggleKelas('${esc(k)}',this.checked)" class="hidden" />${esc(k)}</label>`).join('');
+    }
+    function psToggleKelas(k,checked){
+      psEnsureState();const a=state.paketBuilder.kelasTarget;
+      if(checked&&!a.includes(k))a.push(k);if(!checked){const i=a.indexOf(k);if(i>=0)a.splice(i,1);}
+      psRenderKelasChips();psMarkDirty();psPersistLocal();psScheduleAutoSave();
+    }
+    function psAddBlank(bentuk){
+      psEnsureState();if(state.paketBuilder.items.length>=40)return notifyToast('Maksimal 40 butir.','warning');
+      const it={ID_Soal:psId(),Bentuk:bentuk,Kategori:'Literasi',Level:'L2',Stimulus:'',GambarURL:'',Pertanyaan:'',Bobot:2.5,
+        Opsi:(bentuk==='Pilihan Ganda'||bentuk==='Pilihan Ganda Kompleks')?['A. ','B. ','C. ','D. ']:[],
+        Pernyataan:bentuk==='Benar/Salah'?[{teks:'',kunci:true},{teks:'',kunci:false}]:[],Kunci:'',KunciIdeal:'',Rubrik:'',Pembahasan:''};
+      state.paketBuilder.items.push(it);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();
+    }
+    function psRenderItems(){
+      psEnsureState();const c=document.getElementById('psItemsContainer');if(!c)return;
+      c.innerHTML=state.paketBuilder.items.map((it,i)=>psRenderOneItem(it,i)).join('');
+      psUpdateBadges();if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([c]);
+    }
+    function psRenderOneItem(it,idx){
+      const bentukOpt=['Pilihan Ganda','Pilihan Ganda Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'].map(b=>`<option ${b===it.Bentuk?'selected':''}>${b}</option>`).join('');
+      const katOpt=['Literasi','Numerasi'].map(k=>`<option ${k===it.Kategori?'selected':''}>${k}</option>`).join('');
+      const lvlOpt=['L1','L2','L3'].map(k=>`<option ${k===it.Level?'selected':''}>${k}</option>`).join('');
+      let extra='';
+      if(it.Bentuk==='Pilihan Ganda'||it.Bentuk==='Pilihan Ganda Kompleks'){
+        extra=`<div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Opsi Jawaban</label>${(it.Opsi||[]).map((o,j)=>`<div class="flex gap-1.5 mb-1"><input type="text" value="${esc(o)}" oninput="psEditOpsi(${idx},${j},this.value)" class="flex-1 min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><button onclick="psDelOpsi(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer text-xs">×</button></div>`).join('')}<button onclick="psAddOpsi(${idx})" class="mt-1 px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] font-semibold">+ Opsi</button><div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Kunci (huruf, mis. A / A,C untuk PGK)</label><input type="text" value="${esc(it.Kunci)}" oninput="psEditField(${idx},'Kunci',this.value)" class="w-full min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs font-mono uppercase" /></div></div>`;
+      }else if(it.Bentuk==='Benar/Salah'){
+        extra=`<div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Pernyataan (checklist Benar/Salah per pernyataan)</label>${(it.Pernyataan||[]).map((p,j)=>`<div class="flex gap-1.5 mb-1 items-center"><input type="text" value="${esc(p.teks)}" oninput="psEditPernyataan(${idx},${j},'teks',this.value)" placeholder="Pernyataan ke-${j+1}" class="flex-1 min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><label class="flex items-center gap-1 text-[11px]"><input type="checkbox" ${p.kunci?'checked':''} onchange="psEditPernyataan(${idx},${j},'kunci',this.checked)" /> Benar</label><button onclick="psDelPernyataan(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer text-xs">×</button></div>`).join('')}<button onclick="psAddPernyataan(${idx})" class="mt-1 px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] font-semibold">+ Pernyataan</button></div>`;
+      }else if(it.Bentuk==='Uraian'){
+        extra=`<div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="text-[11px] font-semibold text-brand-muted block mb-1">Kunci Ideal</label><textarea oninput="psEditField(${idx},'KunciIdeal',this.value)" rows="2" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs">${esc(it.KunciIdeal)}</textarea></div><div><label class="text-[11px] font-semibold text-brand-muted block mb-1">Rubrik</label><textarea oninput="psEditField(${idx},'Rubrik',this.value)" rows="2" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs">${esc(it.Rubrik)}</textarea></div></div>`;
+      }else{
+        extra=`<div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Kunci</label><input type="text" value="${esc(it.Kunci)}" oninput="psEditField(${idx},'Kunci',this.value)" class="w-full min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /></div>`;
+      }
+      return `<div class="ps-item-card rounded-panel bg-brand-surfaceCard border border-brand-border p-3 shadow-sm" data-idx="${idx}">
+        <div class="flex items-center justify-between gap-2 flex-wrap"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full bg-brand-primary text-brand-onPrimary flex items-center justify-center font-bold text-xs">${idx+1}</span><select onchange="psEditField(${idx},'Bentuk',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs font-semibold">${bentukOpt}</select><select onchange="psEditField(${idx},'Kategori',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs">${katOpt}</select><select onchange="psEditField(${idx},'Level',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs">${lvlOpt}</select><input type="number" step="0.5" min="0.5" value="${it.Bobot||2.5}" oninput="psEditField(${idx},'Bobot',Number(this.value))" class="w-16 min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs" title="Bobot" /></div><div class="flex gap-1"><button onclick="psDuplicateItem(${idx})" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px]">⎘</button><button onclick="psDeleteItem(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></div>
+        <div class="ps-item-body mt-2 flex flex-col gap-2"><textarea oninput="psEditField(${idx},'Stimulus',this.value)" rows="2" placeholder="Stimulus (opsional, mendukung LaTeX $...$ dan teks Arab)" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 py-1.5 text-xs">${esc(it.Stimulus)}</textarea><input type="text" value="${esc(it.GambarURL)}" oninput="psEditField(${idx},'GambarURL',this.value)" placeholder="URL gambar (opsional)" class="w-full min-h-[32px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><textarea oninput="psEditField(${idx},'Pertanyaan',this.value)" rows="2" placeholder="Pertanyaan *wajib" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 py-1.5 text-xs font-medium">${esc(it.Pertanyaan)}</textarea>${extra}</div>
+      </div>`;
+    }
+    function psEditField(i,f,v){state.paketBuilder.items[i][f]=v;if(f==='Bentuk'){const q=state.paketBuilder.items[i];if(q.Bentuk==='Benar/Salah'&&!q.Pernyataan?.length)q.Pernyataan=[{teks:'',kunci:true},{teks:'',kunci:false}];psRenderItems();}psUpdateBadges();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
+    function psEditOpsi(i,j,v){state.paketBuilder.items[i].Opsi[j]=v;psMarkDirty();psPersistLocal();psScheduleAutoSave();}
+    function psAddOpsi(i){state.paketBuilder.items[i].Opsi.push('');psRenderItems();psMarkDirty();psPersistLocal();}
+    function psDelOpsi(i,j){state.paketBuilder.items[i].Opsi.splice(j,1);psRenderItems();psMarkDirty();psPersistLocal();}
+    function psEditPernyataan(i,j,f,v){state.paketBuilder.items[i].Pernyataan[j][f]=v;psMarkDirty();psPersistLocal();psScheduleAutoSave();}
+    function psAddPernyataan(i){state.paketBuilder.items[i].Pernyataan.push({teks:'',kunci:false});psRenderItems();psMarkDirty();psPersistLocal();}
+    function psDelPernyataan(i,j){state.paketBuilder.items[i].Pernyataan.splice(j,1);psRenderItems();psMarkDirty();psPersistLocal();}
+    function psDeleteItem(i){if(!confirm('Hapus butir #'+(i+1)+'?'))return;state.paketBuilder.items.splice(i,1);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
+    function psDuplicateItem(i){if(state.paketBuilder.items.length>=40)return notifyToast('Maksimal 40 butir.','warning');const c=JSON.parse(JSON.stringify(state.paketBuilder.items[i]));c.ID_Soal=psId();state.paketBuilder.items.splice(i+1,0,c);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
+    function psResetBuilder(){if(!confirm('Kosongkan builder dan mulai paket baru?'))return;clearTimeout(state.paketBuilder.saveTimer);state.paketBuilder={idPaket:'',items:[],kelasTarget:[],saveTimer:null,dirty:false};localStorage.removeItem(PS_STORAGE_KEY);['psNama','psMapel'].forEach(id=>document.getElementById(id).value='');document.getElementById('psTingkat').value='8';psRenderKelasChips();psRenderItems();psUpdateBadges();document.getElementById('psAutoSaveBadge').textContent='💾 idle';}
+    function psToApiQuestion(it){
+      return {id:it.ID_Soal||psId(),mapel:document.getElementById('psMapel').value.trim(),tingkat:document.getElementById('psTingkat').value,
+        bentuk:it.Bentuk,kategori:it.Kategori,level:it.Level,stimulus:it.Stimulus,gambarURL:it.GambarURL,pertanyaan:it.Pertanyaan,
+        opsi:it.Bentuk==='Benar/Salah'?(it.Pernyataan||[]).map(p=>p.teks):it.Opsi,kunci:it.Kunci,kunciIdeal:it.KunciIdeal,rubrik:it.Rubrik,
+        bobot:it.Bobot,pembahasan:it.Pembahasan||'',jenisStimulus:'Teks',skemaPenskoran:it.Bentuk==='Uraian'?'Rubrik':'Otomatis'};
+    }
+    async function psSaveDraft(showToast=true){
+      psEnsureState();const items=state.paketBuilder.items;
+      if(!items.length){if(showToast)notifyToast('Belum ada butir.','warning');return false;}
+      if(!document.getElementById('psNama').value.trim()||!document.getElementById('psMapel').value.trim()){if(showToast)notifyToast('Nama paket dan mata pelajaran wajib diisi.','warning');return false;}
+      psPersistLocal();const badge=document.getElementById('psAutoSaveBadge');badge.textContent='⏳ menyimpan…';
+      if(!window.phelasApi||!window.phelasSession?.token||!navigator.onLine){badge.textContent='⚠ tersimpan lokal · offline';state.paketBuilder.dirty=true;if(showToast)notifyToast('Draf tersimpan lokal. Hubungkan Spreadsheet untuk sinkronisasi.','warning');return false;}
+      try{
+        const payload=items.filter(x=>!x.fromBank).map(psToApiQuestion);
+        if(payload.length){const r=await window.phelasApi('saveQuestionBatch',{questions:payload});(r.saved||[]).forEach((id,i)=>{const q=items.filter(x=>!x.fromBank)[i];if(q)q.ID_Soal=id;});}
+        state.paketBuilder.dirty=false;psPersistLocal();badge.textContent='✓ tersimpan '+new Date().toLocaleTimeString('id-ID');
+        badge.className='px-3 py-1 rounded-full bg-success-container text-success-onContainer border border-success text-[11px] font-mono';
+        document.getElementById('psFooterStatus').textContent=items.length+' butir · '+state.paketBuilder.kelasTarget.length+' kelas target · draf tersinkron ke Bank_Soal.';
+        if(showToast)notifyToast('Draf soal berhasil disinkronkan.','success');return true;
+      }catch(e){badge.textContent='❌ gagal sinkron';if(showToast)notifyToast(e.message,'error');return false;}
+    }
+    async function psLoadBankData(){
+      if(!window.phelasApi||!window.phelasSession?.token)return;
+      try{
+        const [b,m]=await Promise.all([window.phelasApi('crudList',{sheet:'Bank_Soal'}),window.phelasApi('crudList',{sheet:'Master_Sekolah'})]);
+        psBankRows=(b.rows||[]).map(r=>({ID_Soal:r.ID_Soal,Mapel:r.Mapel,Bentuk:r.Bentuk,Kategori:r.Kategori,Level:r.Level,Stimulus:r.Stimulus,GambarURL:r.GambarURL,Pertanyaan:r.Pertanyaan,Opsi:(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),Kunci:r.Kunci,KunciIdeal:r.KunciIdeal,Rubrik:r.Rubrik,Bobot:r.Bobot,Status:r.Status,fromBank:true}));
+        const classes=(m.rows||[]).filter(r=>String(r.Tipe).toLowerCase()==='kelas').map(r=>String(r.Nama||r.Kode||'').trim()).filter(Boolean);
+        if(classes.length){batchClassNames=classes;psRenderKelasChips();}
+      }catch(e){console.warn('Bank Soal belum dapat dimuat',e);}
+    }
+    function psOpenBankPicker(){
+      document.getElementById('psBankModal').classList.remove('hidden');document.getElementById('psBankSearch').value='';
+      psSelectedBank=[];psRenderBankPicker();psLoadBankData().then(psRenderBankPicker);
+    }
+    function psRenderBankPicker(){
+      const q=(document.getElementById('psBankSearch')?.value||'').toLowerCase();
+      const rows=psBankRows.filter(x=>(!q||String(x.Pertanyaan||'').toLowerCase().includes(q)||String(x.Mapel||'').toLowerCase().includes(q))&&x.Status!=='Ditolak');
+      document.getElementById('psBankList').innerHTML=rows.map(x=>`<label class="flex items-start gap-2 p-2 rounded-btn bg-brand-surfaceLow border border-brand-border cursor-pointer"><input type="checkbox" ${psSelectedBank.includes(x.ID_Soal)?'checked':''} onchange="psToggleBankItem('${esc(x.ID_Soal)}')" class="mt-0.5" /><div class="flex-1 min-w-0"><p class="text-xs font-semibold">${esc(x.Mapel)} · ${esc(x.Bentuk)} · ${esc(x.Kategori)}</p><p class="text-[11px] text-brand-muted line-clamp-2">${esc((x.Pertanyaan||'').slice(0,180))}</p></div></label>`).join('')||'<p class="text-xs text-brand-muted">Tidak ada soal.</p>';
+      document.getElementById('psBankSelectedCount').textContent=psSelectedBank.length+' terpilih';
+    }
+    function psToggleBankItem(id){psSelectedBank.includes(id)?psSelectedBank=psSelectedBank.filter(x=>x!==id):psSelectedBank.push(id);psRenderBankPicker();}
+    function psAttachSelected(){
+      const rows=psBankRows.filter(x=>psSelectedBank.includes(x.ID_Soal));if(!rows.length)return notifyToast('Pilih minimal satu soal.','warning');
+      if(state.paketBuilder.items.length+rows.length>40)return notifyToast('Maksimal 40 butir dalam satu paket.','warning');
+      rows.forEach(x=>state.paketBuilder.items.push({...JSON.parse(JSON.stringify(x)),fromBank:true}));
+      psRenderItems();psMarkDirty();psPersistLocal();document.getElementById('psBankModal').classList.add('hidden');notifyToast(rows.length+' soal ditambahkan dari Bank Soal.','success');
+    }
+    function psOpenPublishModal(){
+      if(!state.paketBuilder.items.length)return notifyToast('Tambahkan minimal satu butir.','warning');
+      const box=document.getElementById('psPublishKelas'),classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:['7A','7B','7C','8A','8B','8C','9A','9B','9C'];
+      box.innerHTML=classes.map(k=>`<label class="flex items-center gap-1 px-2 py-1 rounded cursor-pointer text-[11px] font-mono ${state.paketBuilder.kelasTarget.includes(k)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${state.paketBuilder.kelasTarget.includes(k)?'checked':''} onchange="psTogglePublishKelas('${esc(k)}',this.checked)" class="hidden" />${esc(k)}</label>`).join('');
+      document.getElementById('psPubTanggal').value=new Date().toISOString().slice(0,10);document.getElementById('psPubToken').value='';document.getElementById('psPublishModal').classList.remove('hidden');
+    }
+    function psTogglePublishKelas(k,on){psToggleKelas(k,on);psOpenPublishModal();}
+    async function psPublish(){
+      const title=document.getElementById('psNama').value.trim(),mapel=document.getElementById('psMapel').value.trim(),tingkat=document.getElementById('psTingkat').value;
+      const items=state.paketBuilder.items,classes=state.paketBuilder.kelasTarget;
+      if(!title||!mapel||!classes.length)return notifyToast('Lengkapi nama paket, mapel, dan pilih kelas.','warning');
+      const bad=items.findIndex(x=>!String(x.Pertanyaan||'').trim()||(x.Bentuk==='Uraian'&&(!x.KunciIdeal||!x.Rubrik))||(x.Bentuk!=='Uraian'&&!String(x.Kunci||'').trim()));
+      if(bad>=0)return notifyToast('Periksa butir nomor '+(bad+1)+': pertanyaan, kunci, atau rubrik belum lengkap.','warning');
+      if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan Spreadsheet dan login terlebih dahulu.','warning');
+      try{
+        const saved=await psSaveDraft(false);if(!saved)return;
+        const ids=items.map(x=>x.ID_Soal).filter(Boolean);
+        const r=await window.phelasApi('publishQuestionPackage',{judul:title,mapel,tingkat,kelas:classes,tanggal:document.getElementById('psPubTanggal').value,jamMulai:document.getElementById('psPubMulai').value,durasiMenit:Number(document.getElementById('psPubDurasi').value||90),questionIds:ids});
+        document.getElementById('psPublishModal').classList.add('hidden');notifyToast('Paket '+r.idPaket+' diterbitkan untuk '+r.jumlahKelas+' kelas.','success');
+        document.getElementById('psFooterStatus').textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
+      }catch(e){notifyToast(e.message,'error');}
+    }
+    function psImportParsedQuestions(parsed){
+      psEnsureState();const remaining=40-state.paketBuilder.items.length;
+      const incoming=parsed.slice(0,Math.max(0,remaining)).map(q=>({ID_Soal:psId(),Bentuk:normalizeImportedQuestionType(q.type||q.bentuk),Kategori:q.category||q.kategori||'Literasi',Level:q.level||'L2',Stimulus:q.stimulus||'',GambarURL:q.gambarURL||'',Pertanyaan:q.stem||q.pertanyaan||'',Opsi:q.options||q.opsi||[],Pernyataan:[],Kunci:q.kunci||'',KunciIdeal:q.ideal||q.kunciIdeal||'',Rubrik:q.rubric||q.rubrik||'',Bobot:Number(q.bobot)||1,Pembahasan:q.pembahasan||''}));
+      state.paketBuilder.items.push(...incoming);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();return incoming.length;
+    }
+    async function importQuestionFile(ev){
+      const f=ev.target.files?.[0];if(!f)return;const report=document.getElementById('questionImportReport');report.classList.remove('hidden');report.textContent='Membaca dan memvalidasi file…';
+      try{
+        let parsed=[];
+        if(/\.xlsx?$/i.test(f.name)&&window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:''});parsed=rows.map(r=>({category:r.Kategori||r.kategori||'Literasi',type:r.Bentuk||r.BentukSoal||r.Tipe||'PG',stimulus:r.Stimulus||'',stem:r.Pertanyaan||r.Soal||'',options:String(r.Opsi||'').split('|').map(x=>x.trim()).filter(Boolean),kunci:r.Kunci||'',ideal:r.KunciIdeal||r['Kunci Ideal']||'',rubric:r.Rubrik||'',level:r.Level||'L2',bobot:r.Bobot||1}));}
+        else if(/\.docx?$/i.test(f.name)&&window.mammoth){const raw=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;parsed=parseTaggedQuestionText(raw);}
+        else throw new Error('Format tidak didukung atau library pembaca file belum tersedia.');
+        parsed=parsed.filter(q=>String(q.stem||'').trim());if(!parsed.length)throw new Error('Tidak ditemukan butir valid pada file.');
+        const added=psImportParsedQuestions(parsed);if(!added)throw new Error('Builder sudah mencapai batas 40 butir.');
+        report.textContent=added+' butir dimasukkan ke Builder Paket Soal. Periksa dan simpan draft.';switchGuruBankSubTab('bank');notifyToast(added+' soal berhasil diimpor.','success');
+      }catch(e){report.textContent='Import gagal: '+e.message;notifyToast(e.message,'error');}finally{ev.target.value='';}
+    }
+    function questionExportRows(){
+      psEnsureState();const rows=new Map((state.questions||[]).map(q=>[String(q.id),{id:q.id,type:q.type,category:q.category,level:q.level,stem:q.stem,options:q.options||[],status:q.status}]));
+      state.paketBuilder.items.forEach(q=>rows.set(String(q.ID_Soal),{id:q.ID_Soal,type:q.Bentuk,category:q.Kategori,level:q.Level,stimulus:q.Stimulus,stem:q.Pertanyaan,options:q.Opsi||[],kunci:q.Kunci,ideal:q.KunciIdeal,rubric:q.Rubrik,status:q.fromBank?'Bank':'Draf'}));
+      return Array.from(rows.values());
+    }
+    window.addEventListener('online',()=>{const b=document.getElementById('psAutoSaveBadge');if(b)psSaveDraft(false);});
+
+</script>
 
 </body>
 </html>
