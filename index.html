@@ -1162,7 +1162,7 @@ body.print-mode-back .cbt-card-front {
 </div>
 
       <!-- Metadata -->
-      <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+      <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
         <div>
           <label class="block font-semibold mb-1">Nama Paket</label>
           <input id="psNama" type="text" placeholder="Mis. AKM Numerasi Bab 3" oninput="psMetaChanged()"
@@ -1172,12 +1172,7 @@ body.print-mode-back .cbt-card-front {
           <label class="block font-semibold mb-1">Mata Pelajaran</label>
           <select id="psMapel" onchange="psMetaChanged()" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Memuat mata pelajaran…</option></select>
         </div>
-        <div>
-          <label class="block font-semibold mb-1">Tingkat</label>
-          <select id="psTingkat" onchange="psMetaChanged()" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3">
-            <option value="7">7</option><option value="8" selected>8</option><option value="9">9</option>
-          </select>
-        </div>
+        <input id="psTingkat" type="hidden" value="8" />
         
       </div>
 
@@ -2104,13 +2099,13 @@ function writeResponsesBatch_(sessionId, rows) {
         <div class="flex flex-col gap-1">
           <p class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-brand-muted">${esc(g.group)}</p>
           ${g.items.map(it => {
-            const active = state.currentView === it.view;
+            const active = state.currentView === it.view && (!it.subTab || state.activeGuruBankSubTab === it.subTab || (!state.activeGuruBankSubTab && it.subTab === 'bank'));
             const clickAction = it.subTab
               ? `navigateTo('${it.view}', '${it.subTab}'); toggleMobileSidebar(false);`
               : `navigateTo('${it.view}'); toggleMobileSidebar(false);`;
             return `<button type="button" onclick="${clickAction}" class="w-full min-h-[40px] px-3 py-1.5 rounded-btn flex items-center justify-between gap-2 text-xs font-medium transition ${active ? 'bg-brand-primary text-brand-onPrimary font-semibold shadow-sm' : 'text-brand-onSurface hover:bg-brand-surfaceHigh'}">
               <span class="flex items-center gap-2 min-w-0">
-                <span class="material-symbols-outlined text-[19px] shrink-0 ${active ? 'text-brand-onPrimary' : it.color}">${it.icon}</span>
+                <span class="material-symbols-outlined text-[19px] shrink-0 ${active ? 'text-brand-onPrimary' : 'text-brand-muted'}">${it.icon}</span>
                 <span class="truncate">${esc(it.label)}</span>
               </span>
               ${it.badge ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${active ? 'bg-white text-brand-primary' : 'bg-danger text-white'}">${it.badge}</span>` : ''}
@@ -2287,7 +2282,7 @@ function writeResponsesBatch_(sessionId, rows) {
           navigateTo('admin-dashboard');
         } else if (code.startsWith('GRU')) {
           state.currentRole = 'guru';
-          state.currentUser = { name: 'Siti Aminah, M.Pd', role: 'GURU', code, kelas: '8A–8C', kelasDiampu:'8A,8B,8C', mapelDiampu:'Matematika', ruang: 'Lab 1' };
+          state.currentUser = { name: 'Siti Aminah, M.Pd', role: 'GURU', code, kelas: '8A,8B,8C', kelasDiampu:'8A,8B,8C', mapelDiampu:'Matematika', ruang: 'Lab 1' };
           addAuditLog(code, 'LOGIN_GURU · Masuk workspace Guru/Pembuat Soal');
           navigateTo('guru-bank-soal');
         } else {
@@ -3200,6 +3195,8 @@ function printStudentCards(side = 'front') {
     // GURU BANK SOAL, AI DRAFTS & GAS SCRIPT STUDIO
     // =====================================================================
     function switchGuruBankSubTab(tab) {
+      state.activeGuruBankSubTab = tab;
+      renderRoleSidebars();
       ['bank', 'draf', 'impor', 'paket', 'koreksi'].forEach(t => {
         const panel=document.getElementById('gPanel-' + t),button=document.getElementById('gTab-' + t);
         if(panel)panel.classList.toggle('hidden', t !== tab);
@@ -3276,16 +3273,53 @@ function printStudentCards(side = 'front') {
       const img=new Image();img.onload=()=>{const side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2,canvas=document.createElement('canvas');canvas.width=Math.min(1200,side);canvas.height=Math.min(1200,side);const ctx=canvas.getContext('2d');ctx.drawImage(img,sx,sy,side,side,0,0,canvas.width,canvas.height);window.__questionImageData=canvas.toDataURL('image/jpeg',0.82);document.getElementById('bqImagePreview').innerHTML='<img alt="Gambar setelah crop" class="max-h-40 rounded-panel border border-brand-border" src="'+window.__questionImageData+'">';};img.src=src;
     }
     function downloadQuestionTemplate(kind) {
+      const guideRows = [
+        ['PETUNJUK TEMPLATE SOAL PHELAS CBT','','','','','','','',''],
+        ['Isi satu baris untuk satu butir soal. Kategori wajib Literasi atau Numerasi.','','','','','','','',''],
+        ['Bentuk soal yang didukung: PG, PGK, BS, JODOH, ISIAN, URAIAN.','','','','','','','',''],
+        ['PG: Opsi berisi A|B|C|D; Kunci satu huruf, contoh B.','','','','','','','',''],
+        ['PGK: Opsi berisi A|B|C|D; Kunci beberapa huruf dipisah koma, contoh A,C.','','','','','','','',''],
+        ['BS: Opsi berisi pernyataan dipisah |; Kunci BENAR atau SALAH untuk setiap pernyataan, urut dan dipisah koma.','','','','','','','',''],
+        ['JODOH: isi kolom Pasangan sebagai JSON array objek kiri/kanan; minimal dua pasangan.','','','','','','','',''],
+        ['ISIAN: tulis jawaban tepat pada kolom Kunci; pisahkan alternatif jawaban dengan tanda | bila diperlukan.','','','','','','','',''],
+        ['URAIAN: isi Kunci Ideal dan Rubrik; keduanya wajib untuk penskoran.','','','','','','','',''],
+        ['Stimulus opsional; gunakan bila bacaan/data/gambar menjadi dasar pertanyaan.','','','','','','','',''],
+        ['Setelah impor, periksa kembali semua draf di Builder Paket Soal sebelum diterbitkan.','','','','','','','','']
+      ];
+      const sampleRows = [
+        {Kategori:'Literasi',Bentuk:'PG',Stimulus:'Bacaan: Perpustakaan sekolah dibuka pukul 07.00–14.00.',Pertanyaan:'Kapan perpustakaan mulai dibuka?',Opsi:'A. 06.00|B. 07.00|C. 08.00|D. 09.00',Kunci:'B','Kunci Ideal':'',Rubrik:'',Level:'L1',Pasangan:''},
+        {Kategori:'Numerasi',Bentuk:'PGK',Stimulus:'Data: 2, 4, 6, 8.',Pertanyaan:'Pilih semua pernyataan yang benar tentang data tersebut.',Opsi:'A. Semua bilangan genap|B. Jumlahnya 20|C. Rata-ratanya 5|D. Nilai terbesar 8',Kunci:'A,B,C,D','Kunci Ideal':'',Rubrik:'',Level:'L2',Pasangan:''},
+        {Kategori:'Literasi',Bentuk:'BS',Stimulus:'Informasi: Air mendidih pada kondisi normal sekitar 100°C.',Pertanyaan:'Tentukan benar atau salah untuk setiap pernyataan.',Opsi:'Air membeku pada 0°C|Matahari terbit dari barat',Kunci:'BENAR,SALAH','Kunci Ideal':'',Rubrik:'',Level:'L1',Pasangan:''},
+        {Kategori:'Numerasi',Bentuk:'JODOH',Stimulus:'',Pertanyaan:'Jodohkan istilah dengan hasil yang tepat.',Opsi:'',Kunci:'', 'Kunci Ideal':'',Rubrik:'',Level:'L2',Pasangan:'[{"kiri":"2 × 3","kanan":"6"},{"kiri":"4 × 2","kanan":"8"},{"kiri":"5 × 2","kanan":"10"}]'},
+        {Kategori:'Literasi',Bentuk:'ISIAN',Stimulus:'',Pertanyaan:'Sinonim kata “cermat” adalah _____.',Opsi:'',Kunci:'teliti','Kunci Ideal':'',Rubrik:'',Level:'L2',Pasangan:''},
+        {Kategori:'Numerasi',Bentuk:'URAIAN',Stimulus:'Sebuah persegi panjang memiliki panjang 8 cm dan lebar 5 cm.',Pertanyaan:'Jelaskan cara menghitung luas persegi panjang tersebut.',Opsi:'',Kunci:'','Kunci Ideal':'Luas = panjang × lebar = 8 × 5 = 40 cm².','Rubrik':'Rumus benar (2); substitusi angka benar (1); hasil dan satuan benar (1).',Level:'L3',Pasangan:''}
+      ];
       if(kind==='xlsx' && window.XLSX) {
-        const rows=[['Kategori','Bentuk','Stimulus','Pertanyaan','Opsi','Kunci','Kunci Ideal','Rubrik','Level'],['Literasi','[PG]','Teks bacaan','Apa simpulan teks?','A. ...|B. ...|C. ...|D. ...','B','','','L2'],['Numerasi','[URAIAN]','Stimulus data','Jelaskan proses penyelesaian.','','','Jawaban ideal','Langkah 1=2; langkah 2=3','L3']];
-        const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Template_Soal');XLSX.writeFile(wb,'Template_Resmi_Soal_PHELAS.xlsx');return;
+        const wb=XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sampleRows,[ 'Kategori','Bentuk','Stimulus','Pertanyaan','Opsi','Pasangan','Kunci','Kunci Ideal','Rubrik','Level' ]),'Template_Soal');
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guideRows),'Petunjuk');
+        const blank={Kategori:'',Bentuk:'PG / PGK / BS / JODOH / ISIAN / URAIAN',Stimulus:'',Pertanyaan:'',Opsi:'',Pasangan:'',Kunci:'','Kunci Ideal':'',Rubrik:'',Level:'L1 / L2 / L3'};
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([blank]),'Template_Kosong');
+        XLSX.writeFile(wb,'Template_Resmi_Soal_PHELAS.xlsx');return;
       }
       if(kind==='docx' && window.docx) {
-        const {Document,Packer,Paragraph,TextRun,Table,TableRow,TableCell,WidthType}=window.docx;
-        const doc=new Document({sections:[{children:[new Paragraph({children:[new TextRun({text:'TEMPLATE RESMI SOAL PHELAS CBT',bold:true})]}),new Paragraph('Tag wajib: [LITERASI] atau [NUMERASI]'),new Paragraph('[LITERASI] [PG] Tulis stimulus dan pertanyaan'),new Paragraph('A. Opsi A   B. Opsi B   C. Opsi C   D. Opsi D'),new Paragraph('KUNCI: A'),new Paragraph('[NUMERASI] [URAIAN] Pertanyaan uraian'),new Paragraph('KUNCI IDEAL: ...'),new Paragraph('RUBRIK: ...')]}]});
+        const {Document,Packer,Paragraph,TextRun}=window.docx;
+        const para=[];
+        const add=(text,bold=false)=>para.push(new Paragraph({children:[new TextRun({text,bold})]}));
+        add('TEMPLATE RESMI SOAL PHELAS CBT',true);
+        add('PETUNJUK UMUM',true);
+        add('Gunakan tag kategori [LITERASI] atau [NUMERASI] dan tag bentuk soal berikut. Satu butir soal ditulis dalam satu blok. Setelah impor, periksa kembali draf di Builder Paket Soal.');
+        add('1. PILIHAN GANDA (PG)',true);add('[LITERASI] [PG]');add('Stimulus: Perpustakaan sekolah dibuka pukul 07.00–14.00.');add('Pertanyaan: Kapan perpustakaan mulai dibuka?');add('A. 06.00');add('B. 07.00');add('C. 08.00');add('D. 09.00');add('KUNCI: B');
+        add('2. PILIHAN GANDA KOMPLEKS (PGK)',true);add('[NUMERASI] [PGK]');add('Stimulus: Data 2, 4, 6, 8.');add('Pertanyaan: Pilih semua pernyataan yang benar.');add('A. Semua bilangan genap');add('B. Jumlahnya 20');add('C. Rata-ratanya 5');add('D. Nilai terbesar 8');add('KUNCI: A,B,C,D (pisahkan semua huruf jawaban benar dengan koma).');
+        add('3. BENAR / SALAH (BS)',true);add('[LITERASI] [BS]');add('Pertanyaan: Tentukan benar atau salah untuk setiap pernyataan.');add('Pernyataan 1: Air membeku pada 0°C.');add('Pernyataan 2: Matahari terbit dari barat.');add('KUNCI: BENAR,SALAH (urut sesuai urutan pernyataan).');
+        add('4. MENJODOHKAN (JODOH)',true);add('[NUMERASI] [JODOH]');add('Pertanyaan: Jodohkan operasi hitung dengan hasilnya.');add('PASANGAN: 2 × 3 = 6; 4 × 2 = 8; 5 × 2 = 10.');add('Untuk Excel, isi kolom Pasangan dengan JSON array berisi objek kiri dan kanan.');
+        add('5. ISIAN SINGKAT (ISIAN)',true);add('[LITERASI] [ISIAN]');add('Pertanyaan: Sinonim kata “cermat” adalah _____.');add('KUNCI: teliti (isi jawaban tepat; alternatif dapat dipisahkan dengan |).');
+        add('6. URAIAN',true);add('[NUMERASI] [URAIAN]');add('Stimulus: Persegi panjang memiliki panjang 8 cm dan lebar 5 cm.');add('Pertanyaan: Jelaskan cara menghitung luasnya.');add('KUNCI IDEAL: Luas = 8 × 5 = 40 cm².');add('RUBRIK: Rumus benar (2); substitusi angka benar (1); hasil dan satuan benar (1).');
+        add('DAFTAR TAG BENTUK: [PG], [PGK], [BS], [JODOH], [ISIAN], [URAIAN].');
+        const doc=new Document({sections:[{children:para}]});
         Packer.toBlob(doc).then(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Resmi_Soal_PHELAS.docx';a.click();URL.revokeObjectURL(a.href);});return;
       }
-      notifyToast('Library pembuat template Word belum tersedia pada browser ini.', 'error');
+      notifyToast('Library pembuat template Word/Excel belum tersedia pada browser ini.', 'error');
     }
     function normalizeImportedQuestionType(value) {
       const v=String(value||'PG').trim().toUpperCase().replace(/^\[|\]$/g,'');
@@ -3300,7 +3334,7 @@ function printStudentCards(side = 'front') {
         if(/\.xlsx?$/i.test(f.name) && window.XLSX) {
           const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}), ws=wb.Sheets[wb.SheetNames[0]];
           const rows=XLSX.utils.sheet_to_json(ws,{defval:''});
-          parsed=rows.map(r=>({category:r.Kategori||r.kategori||'Literasi',type:r.Bentuk||r.BentukSoal||r.Tipe||'PG',stimulus:r.Stimulus||'',stem:r.Pertanyaan||r.Soal||'',options:(()=>{const raw=String(r.Opsi||r.OpsiJSON||'');try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}catch(e){}return raw.split('|').map(x=>x.trim()).filter(Boolean);})(),kunci:r.Kunci||'',ideal:r['Kunci Ideal']||r.KunciIdeal||'',rubric:r.Rubrik||'',level:r.Level||'L2',bobot:r.Bobot||1,kompetensi:r.Kompetensi||'',materi:r.Materi||'',indikator:r.Indikator||''}));
+          parsed=rows.map(r=>({category:r.Kategori||r.kategori||'Literasi',type:r.Bentuk||r.BentukSoal||r.Tipe||'PG',stimulus:r.Stimulus||'',stem:r.Pertanyaan||r.Soal||'',options:(()=>{const raw=String(r.Opsi||r.OpsiJSON||'');try{const parsed=JSON.parse(raw);if(Array.isArray(parsed))return parsed;}catch(e){}return raw.split('|').map(x=>x.trim()).filter(Boolean);})(),pairs:(()=>{const raw=String(r.Pasangan||'').trim();if(!raw)return [];try{const parsed=JSON.parse(raw);return Array.isArray(parsed)?parsed:[];}catch(e){return [];}})(),kunci:r.Kunci||'',ideal:r['Kunci Ideal']||r.KunciIdeal||'',rubric:r.Rubrik||'',level:r.Level||'L2',bobot:r.Bobot||1,kompetensi:r.Kompetensi||'',materi:r.Materi||'',indikator:r.Indikator||''}));
         } else if(/\.docx?$/i.test(f.name) && window.mammoth) {
           const raw=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;
           parsed=parseTaggedQuestionText(raw);
@@ -4191,7 +4225,7 @@ function printStudentCards(side = 'front') {
         SES.token = j.token; sessionStorage.setItem('phelas_tok', j.token); META = null; state.srvJadwals = j.jadwals || [];
         const u = j.user, role = u.role === 'Super Admin' ? 'admin' : u.role === 'Guru' ? 'guru' : 'siswa';
         state.currentRole = role;
-        state.currentUser = { name: u.nama, role: role === 'admin' ? 'SUPER_ADMIN' : role.toUpperCase(), code: u.kode, kelas: u.kelas || '', kelasDiampu:u.kelasDiampu || u.kelas || '', mapelDiampu:u.mapelDiampu || '', ruang: u.ruang || '' };
+        state.currentUser = { name: u.nama, role: role === 'admin' ? 'SUPER_ADMIN' : role.toUpperCase(), code: u.kode, kelas: u.kelas || '', kelasDiampu:u.kelas || '', mapelDiampu:u.mapelDiampu || u.mengajar || u.Mengajar || '', ruang: u.ruang || '' };
         if (role === 'siswa') {
           if (!state.students.find(s => s.code === u.kode)) state.students.push({ id: 'S' + u.kode, code: u.kode, name: u.nama, kelas: u.kelas, ruang: u.ruang, nis: u.nis });
           const h = document.getElementById('stuWelcomeHeading'), s2 = document.getElementById('stuWelcomeSub');
@@ -4874,9 +4908,10 @@ function printStudentCards(side = 'front') {
     function psRenderKelasChips(){
       psEnsureState();
       let classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[...new Set((state.students||[]).map(x=>x.kelas).filter(Boolean))];
-      if(state.currentRole==='guru'){const allowed=String(state.currentUser?.kelasDiampu||state.currentUser?.kelas||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);classes=allowed.length?classes.filter(x=>allowed.includes(x)):[];}
+      if(state.currentRole==='guru'){const allowed=String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);classes=allowed.length?classes.filter(x=>allowed.includes(x)):[];}
       else if(!classes.length)classes=['7A','7B','7C','8A','8B','8C','9A','9B','9C'];
       const sel=state.paketBuilder.kelasTarget;
+      const grade=(sel.length?sel[0]:classes[0]||'8').match(/\d+/);const level=document.getElementById('psTingkat');if(level&&grade)level.value=grade[0];
       const box=document.getElementById('psKelasChips');if(!box)return;
       box.innerHTML=classes.map(k=>`<label class="flex items-center gap-1 px-2 py-1 rounded cursor-pointer text-[11px] font-mono ${sel.includes(k)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${sel.includes(k)?'checked':''} onchange="psToggleKelas('${esc(k)}',this.checked)" class="hidden" />${esc(k)}</label>`).join('');
     }
@@ -5069,9 +5104,9 @@ function printStudentCards(side = 'front') {
     }
     function psPopulateSubjects(masterRows=[]){
       const sel=document.getElementById('psMapel');if(!sel)return;
-      const assigned=String(state.currentUser?.mapelDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+      const assigned=state.currentRole==='guru'?String(state.currentUser?.mapelDiampu||state.currentUser?.mengajar||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean):[];
       const fromMaster=masterRows.filter(r=>/mapel|mata pelajaran/i.test(String(r.Tipe||''))).map(r=>String(r.Nama||r.Kode||'').trim()).filter(Boolean);
-      const values=[...new Set((assigned.length?fromMaster.filter(x=>assigned.some(a=>a.toLowerCase()===x.toLowerCase())):fromMaster).concat(assigned))];
+      const values=[...new Set(state.currentRole==='guru'?fromMaster.filter(x=>assigned.some(a=>a.toLowerCase()===x.toLowerCase())):fromMaster)];
       psMasterSubjects=values;
       const current=sel.value||'';sel.innerHTML='<option value="">Pilih mata pelajaran</option>'+values.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join('');
       if(current&&values.some(x=>x.toLowerCase()===current.toLowerCase()))sel.value=values.find(x=>x.toLowerCase()===current.toLowerCase());
@@ -5085,7 +5120,7 @@ function printStudentCards(side = 'front') {
         psBankRows=(b.rows||[]).map(r=>({ID_Soal:r.ID_Soal,Mapel:r.Mapel,Bentuk:r.Bentuk,Kategori:r.Kategori,Level:r.Level,Stimulus:r.Stimulus,GambarURL:r.GambarURL,Pertanyaan:r.Pertanyaan,Opsi:(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),Kunci:r.Kunci,KunciIdeal:r.KunciIdeal,Rubrik:r.Rubrik,Bobot:r.Bobot,Status:r.Status,WaktuUbah:r.WaktuUbah,Tingkat:r.Tingkat,OpsiJSON:r.OpsiJSON,ID_Pembuat:r.ID_Pembuat,fromBank:true}));
         const master=m.rows||[];psPopulateSubjects(master);
         const classes=master.filter(r=>String(r.Tipe).toLowerCase()==='kelas').map(r=>String(r.Nama||r.Kode||'').trim()).filter(Boolean);
-        const assigned=String(state.currentUser?.kelasDiampu||state.currentUser?.kelas||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+        const assigned=String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
         batchClassNames=state.currentRole==='guru'?(assigned.length?assigned:[]):classes;
         let local=[];try{local=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]').filter(x=>x._local&&!((p.rows||[]).some(y=>String(y.ID_Paket)===String(x.ID_Paket))))}catch(e){}
         psPackages=[...(p.rows||[]),...local];try{localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(psPackages));}catch(e){}
@@ -5112,7 +5147,7 @@ function printStudentCards(side = 'front') {
     function psOpenPublishModal(){
       if(!state.paketBuilder.items.length)return notifyToast('Tambahkan minimal satu butir.','warning');
       const box=document.getElementById('psPublishKelas'),classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[];
-      if(!classes.length){notifyToast('Akun guru belum memiliki KelasDiampu pada Database Akun. Minta Super Admin melengkapi penugasan.', 'warning');return;}
+      if(!classes.length){notifyToast('Kolom Kelas pada Database Akun belum berisi penugasan kelas guru. Minta Super Admin melengkapinya.', 'warning');return;}
       box.innerHTML=classes.map(k=>`<label class="flex items-center gap-1 px-2 py-1 rounded cursor-pointer text-[11px] font-mono ${state.paketBuilder.kelasTarget.includes(k)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${state.paketBuilder.kelasTarget.includes(k)?'checked':''} onchange="psTogglePublishKelas('${esc(k)}',this.checked)" class="hidden" />${esc(k)}</label>`).join('');
       document.getElementById('psPubTanggal').value=new Date().toISOString().slice(0,10);document.getElementById('psPubToken').value='';document.getElementById('psPublishModal').classList.remove('hidden');
     }
@@ -5138,24 +5173,36 @@ function printStudentCards(side = 'front') {
       state.paketBuilder.items.push(...incoming);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();return incoming.length;
     }
     function psParseGeneralQuestionText(raw){
-      const normalized=String(raw||'').replace(/\r/g,'').replace(/\s+(?=(?:\d{1,3}[.)]|[A-E][.)])\s)/g,'\n');
-      const tagged=parseTaggedQuestionText(normalized);if(tagged&&tagged.length)return tagged;
-      const lines=normalized.split('\n').map(x=>x.trim()).filter(Boolean);const out=[];let cur=null;
-      const flush=()=>{if(cur&&cur.stem)out.push(cur);};
-      lines.forEach(line=>{const m=line.match(/^(?:soal\s*)?(\d{1,3})[.)]\s*(.+)$/i);const op=line.match(/^([A-E])[.)\]:-]\s*(.+)$/i);const tag=line.match(/^\[(PGK|PG|BS|JODOH|ISIAN|URAIAN)\]/i);
-        if(m){flush();cur={category:'Literasi',type:'PG',stem:m[2],options:[],kunci:'',ideal:'',rubric:''};}
-        else if(tag){if(!cur){cur={category:'Literasi',type:tag[1],stem:'',options:[],kunci:'',ideal:'',rubric:''};}else cur.type=tag[1];line=line.replace(tag[0],'').trim();if(line)cur.stem+=(cur.stem?' ':'')+line;}
-        else if(op&&cur){cur.options.push(op[1].toUpperCase()+'. '+op[2]);}
-        else if(cur&&/^kunci ideal\s*[:=]/i.test(line)){cur.ideal=line.split(/[:=]/).slice(1).join(':').trim();}
-        else if(cur&&/^rubrik\s*[:=]/i.test(line)){cur.rubric=line.split(/[:=]/).slice(1).join(':').trim();}
-        else if(cur&&/^(kunci|jawaban)\s*[:=]/i.test(line)){cur.kunci=(line.split(/[:=]/).slice(1).join(':').trim()).replace(/\s/g,'');}
-        else if(cur){cur.stem+='\n'+line;}
-      });flush();return out;
+      const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),out=[];let cur=null;
+      const flush=()=>{if(cur&&String(cur.stem||'').trim())out.push(cur);cur=null;};
+      const ensure=()=>{if(!cur)cur={category:'Literasi',type:'PG',stem:'',options:[],pairs:[],kunci:'',ideal:'',rubric:'',stimulus:''};};
+      lines.forEach(original=>{
+        let line=original;
+        const numbered=line.match(/^\d+[.)]\s*(.*)$/);
+        if(numbered){flush();ensure();line=numbered[1];}
+        const cat=line.match(/\[(LITERASI|NUMERASI)\]/i),type=line.match(/\[(PGK|PG|BS|JODOH|ISIAN|URAIAN)\]/i);
+        if(cat||type){ensure();if(cat)cur.category=cat[1].toUpperCase()==='NUMERASI'?'Numerasi':'Literasi';if(type)cur.type=type[1].toUpperCase();line=line.replace(/\[(?:LITERASI|NUMERASI|PGK|PG|BS|JODOH|ISIAN|URAIAN)\]/ig,'').trim();if(!line)return;}
+        ensure();
+        if(/^stimulus\s*[:=]/i.test(line)){cur.stimulus=line.split(/[:=]/).slice(1).join(':').trim();return;}
+        if(/^pertanyaan\s*[:=]/i.test(line)){cur.stem=line.split(/[:=]/).slice(1).join(':').trim();return;}
+        if(/^kunci ideal\s*[:=]/i.test(line)){cur.ideal=line.split(/[:=]/).slice(1).join(':').trim();return;}
+        if(/^rubrik\s*[:=]/i.test(line)){cur.rubric=line.split(/[:=]/).slice(1).join(':').trim();return;}
+        if(/^(kunci|jawaban)\s*[:=]/i.test(line)){cur.kunci=line.split(/[:=]/).slice(1).join(':').trim().replace(/\s/g,'');return;}
+        if(/^pasangan\s*[:=]/i.test(line)){
+          const rawPairs=line.replace(/^pasangan\s*[:=]\s*/i,'').split(';').map(x=>x.trim()).filter(Boolean);
+          cur.pairs=rawPairs.map(x=>{const a=x.split(/\s*(?:→|->|=)\s*/);return a.length>=2?{kiri:a[0],kanan:a.slice(1).join('=')} : null;}).filter(Boolean);return;
+        }
+        const option=line.match(/^([A-E])[.)\]:-]\s*(.+)$/i);
+        if(option){cur.options.push(option[1].toUpperCase()+'. '+option[2]);return;}
+        if(/^pernyataan\s*\d+\s*[:=]/i.test(line)){cur.options.push(line.replace(/^pernyataan\s*\d+\s*[:=]\s*/i,''));return;}
+        if(cur.stem)cur.stem+='\n'+line;else cur.stem=line;
+      });
+      flush();return out;
     }
     async function importQuestionFile(ev){
       const f=ev.target.files?.[0];if(!f)return;const report=document.getElementById('questionImportReport'),builderReport=document.getElementById('psImportReport');[report,builderReport].filter(Boolean).forEach(x=>{x.classList.remove('hidden');x.textContent='Membaca dan memvalidasi file…';});
       try{let parsed=[];
-        if(/\.xlsx?$/i.test(f.name)&&window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:''});parsed=rows.map(r=>({category:r.Kategori||r.kategori||'Literasi',type:r.Bentuk||r.BentukSoal||r.Tipe||'PG',stimulus:r.Stimulus||'',stem:r.Pertanyaan||r.Soal||'',options:(()=>{const v=r.Opsi||r.OpsiJSON||'';try{const a=JSON.parse(v);if(Array.isArray(a))return a;}catch(e){}return psParseOptionsBlock(String(v).replace(/\s*\|\s*/g,'\n'));})(),gambarURL:r.GambarURL||r.Gambar||'',kunci:r.Kunci||'',ideal:r.KunciIdeal||r['Kunci Ideal']||'',rubric:r.Rubrik||'',level:r.Level||'L2',bobot:r.Bobot||1}));}
+        if(/\.xlsx?$/i.test(f.name)&&window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:''});parsed=rows.map(r=>({category:r.Kategori||r.kategori||'Literasi',type:r.Bentuk||r.BentukSoal||r.Tipe||'PG',stimulus:r.Stimulus||'',stem:r.Pertanyaan||r.Soal||'',options:(()=>{const v=r.Opsi||r.OpsiJSON||'';try{const a=JSON.parse(v);if(Array.isArray(a))return a;}catch(e){}return psParseOptionsBlock(String(v).replace(/\s*\|\s*/g,'\n'));})(),pairs:(()=>{const v=String(r.Pasangan||'').trim();if(!v)return [];try{const a=JSON.parse(v);return Array.isArray(a)?a:[];}catch(e){return [];}})(),gambarURL:r.GambarURL||r.Gambar||'',kunci:r.Kunci||'',ideal:r.KunciIdeal||r['Kunci Ideal']||'',rubric:r.Rubrik||'',level:r.Level||'L2',bobot:r.Bobot||1,stimulus:r.Stimulus||''}));}
         else if(/\.docx?$/i.test(f.name)&&window.mammoth){const raw=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;parsed=psParseGeneralQuestionText(raw);}
         else if(/\.pdf$/i.test(f.name)&&window.pdfjsLib){if(window.pdfjsLib.GlobalWorkerOptions)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let raw='';for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),c=await page.getTextContent();raw+=c.items.map(x=>x.str).join(' ').replace(/\s+(?=(?:\d{1,3}[.)]|[A-E][.)])\s)/g,'\n')+'\n';}parsed=psParseGeneralQuestionText(raw);}
         else throw new Error('Format tidak didukung atau pustaka pembaca file belum tersedia.');
