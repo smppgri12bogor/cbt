@@ -261,48 +261,45 @@ body.print-mode-back .cbt-card-front {
   </div>
 
   <!-- Top Bar (Workspace Header) -->
-  <header id="topBar" class="hidden sticky top-0 z-30 bg-brand-surfaceCard/95 backdrop-blur border-b border-brand-border/70 px-4 sm:px-6 py-3 no-print">
-    <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka laci navigasi" class="lg:hidden min-h-[42px] min-w-[42px] rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center">
-          <span class="material-symbols-outlined text-[22px]">menu</span>
-        </button>
-        <button type="button" onclick="toggleDesktopSidebarCollapse()" aria-label="Ciutkan atau bentangkan sidebar" class="hidden lg:flex min-h-[42px] min-w-[42px] rounded-btn bg-brand-surfaceLow border border-brand-border/70 items-center justify-center hover:bg-brand-surfaceHigh transition">
-          <span class="material-symbols-outlined text-[20px]">dock_to_left</span>
-        </button>
-        <button type="button" onclick="navigateTo(state.currentRole === 'siswa' ? 'siswa-beranda' : (state.currentRole === 'guru' ? 'guru-bank-soal' : 'admin-dashboard'))" class="flex items-center gap-2.5 text-left">
-          <div class="w-10 h-10 rounded-btn bg-brand-primary text-brand-onPrimary flex items-center justify-center font-headline text-lg shadow-sm">P</div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-headline text-base sm:text-lg leading-none">PHELAS CBT Online</span>
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-brand-secondarySoft text-brand-onSecondarySoft">gas2 v1.0</span>
-            </div>
-            <p id="topSchoolSubtitle" class="text-xs text-brand-muted mt-0.5 hidden sm:block">SMP Phelas Nusantara · Tahun Ajaran 2026/2027</p>
-          </div>
-        </button>
-      </div>
-
-      <!-- Right Controls: Quick Role Switcher, Dark Mode, Active User, Logout -->
-      <div class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
-        <button type="button" onclick="toggleDarkMode()" aria-label="Mode Terang / Gelap" class="min-h-[40px] min-w-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center hover:bg-brand-surfaceHigh transition">
-          <span id="darkModeIcon" class="material-symbols-outlined text-[20px]">dark_mode</span>
-        </button>
-
-        <div class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-brand-surfaceLow border border-brand-border/70">
-          <span class="w-2.5 h-2.5 rounded-full bg-success"></span>
-          <div class="leading-tight">
-            <p id="activeUserName" class="text-xs font-semibold">Budi Santoso, S.Pd</p>
-            <p id="activeUserMeta" class="text-[11px] font-mono text-brand-muted">SUPER_ADMIN · ADM9X4K2M7Q1</p>
-          </div>
+<header id="topBar" class="hidden sticky top-0 z-30 bg-brand-surfaceCard/95 backdrop-blur border-b border-brand-border/70 px-3 sm:px-4 h-11 no-print">
+  <div class="max-w-[1600px] mx-auto h-full flex items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka laci navigasi" class="lg:hidden h-7 w-7 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center">
+        <span class="material-symbols-outlined text-[17px]">menu</span>
+      </button>
+      <button type="button" onclick="toggleDesktopSidebarCollapse()" aria-label="Ciutkan atau bentangkan sidebar" class="hidden lg:flex h-7 w-7 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 items-center justify-center hover:bg-brand-surfaceHigh transition">
+        <span class="material-symbols-outlined text-[17px]">dock_to_left</span>
+      </button>
+      <button type="button" onclick="navigateTo(state.currentRole === 'siswa' ? 'siswa-beranda' : (state.currentRole === 'guru' ? 'guru-bank-soal' : 'admin-dashboard'))" class="flex items-center gap-2 text-left min-w-0">
+        <div class="w-6 h-6 shrink-0 rounded-btn bg-brand-primary text-brand-onPrimary flex items-center justify-center font-headline text-xs">P</div>
+        <div class="flex items-baseline gap-1.5 min-w-0">
+          <span class="font-headline text-sm leading-none truncate">PHELAS CBT Online</span>
+          <span class="px-1.5 py-0.5 rounded-full text-[10px] font-mono font-semibold bg-brand-secondarySoft text-brand-onSecondarySoft shrink-0">gas2 v1.0</span>
+          <span id="topSchoolSubtitle" class="text-[11px] text-brand-muted truncate hidden xl:inline">SMP Phelas Nusantara · Tahun Ajaran 2026/2027</span>
         </div>
-
-        <button type="button" onclick="logoutToLogin()" class="min-h-[40px] px-3 py-2 rounded-btn bg-brand-surfaceHigh hover:bg-danger-container hover:text-danger-onContainer text-xs font-semibold inline-flex items-center gap-1.5 transition">
-          <span class="material-symbols-outlined text-[18px]">logout</span>
-          <span>Keluar</span>
-        </button>
-      </div>
+      </button>
     </div>
-  </header>
+
+    <!-- Right Controls: Quick Role Switcher, Dark Mode, Active User, Logout -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button type="button" onclick="toggleDarkMode()" aria-label="Mode Terang / Gelap" class="h-7 w-7 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center hover:bg-brand-surfaceHigh transition">
+        <span id="darkModeIcon" class="material-symbols-outlined text-[17px]">dark_mode</span>
+      </button>
+
+      <div class="hidden sm:flex items-center gap-1.5 px-2.5 h-7 rounded-full bg-brand-surfaceLow border border-brand-border/70 max-w-[300px] lg:max-w-none">
+        <span class="w-2 h-2 rounded-full bg-success shrink-0"></span>
+        <span id="activeUserName" class="text-[11px] font-semibold truncate">Budi Santoso, S.Pd</span>
+        <span class="text-[10px] text-brand-muted hidden md:inline">·</span>
+        <span id="activeUserMeta" class="text-[10px] font-mono text-brand-muted truncate hidden md:inline">SUPER_ADMIN · ADM9X4K2M7Q1</span>
+      </div>
+
+      <button type="button" onclick="logoutToLogin()" class="h-7 px-2.5 rounded-btn bg-brand-surfaceHigh hover:bg-danger-container hover:text-danger-onContainer text-[11px] font-semibold inline-flex items-center gap-1 shrink-0 transition">
+        <span class="material-symbols-outlined text-[15px]">logout</span>
+        <span>Keluar</span>
+      </button>
+    </div>
+  </div>
+</header>
 
   <!-- Mobile Sidebar Drawer -->
   <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-black/40 hidden lg:hidden no-print"></div>
