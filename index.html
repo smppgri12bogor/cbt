@@ -1139,28 +1139,26 @@ body.print-mode-back .cbt-card-front {
         <div id="gPanel-bank" class="flex flex-col gap-4">
               <section id="psBuilderExact" class="flex flex-col gap-4">
 
-      <!-- Header -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-headline text-xl sm:text-2xl">Builder Paket Soal</h2>
-          <p class="text-xs text-brand-muted">Susun hingga 40 butir dalam 1 halaman · Auto-save localStorage + server · Kirim 1 event ke banyak kelas.</p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          
-          <button onclick="psOpenBankPicker()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">📚 Tarik dari Bank</button>
-          <button onclick="psExportExcel()" class="min-h-[40px] px-3 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Excel</button>
-          <button onclick="psExportPdf()" class="min-h-[40px] px-3 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">PDF</button>
-          <button onclick="downloadQuestionTemplate('xlsx')" class="min-h-[40px] px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Template Excel</button>
-          <button onclick="downloadQuestionTemplate('docx')" class="min-h-[40px] px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Template Word</button>
-          <label class="min-h-[40px] px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold cursor-pointer">Import Excel<input id="psImportExcel" type="file" accept=".xlsx,.xls" class="hidden" onchange="importQuestionFile(event)"></label>
-          <label class="min-h-[40px] px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold cursor-pointer">Import Word<input id="psImportWord" type="file" accept=".docx" class="hidden" onchange="importQuestionFile(event)"></label>
-          <label class="min-h-[40px] px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold cursor-pointer">Import PDF<input id="psImportPdf" type="file" accept=".pdf" class="hidden" onchange="importQuestionFile(event)"></label>
-          <button onclick="switchGuruBankSubTab('koreksi');renderEssayGradingQueue()" class="min-h-[40px] px-3 py-2 rounded-btn bg-warning-container text-warning-onContainer text-xs font-semibold">Koreksi Uraian</button>
-          <button onclick="psSaveDraft(true)" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold">💾 Simpan Draft</button>
-          <button onclick="psOpenPublishModal()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">📤 Publikasikan</button>
-          <button onclick="psResetBuilder()" class="min-h-[40px] px-3.5 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">🆕 Paket Baru</button>
-        </div>
-      </div>
+     <!-- Header -->
+<div class="flex flex-wrap items-center justify-between gap-1.5">
+  <h2 class="font-headline text-sm sm:text-base font-bold">Builder Paket Soal</h2>
+  
+  <!-- Container tombol disatukan menjadi satu bar ultra-kompak -->
+  <div class="inline-flex flex-wrap items-center rounded-btn border border-brand-border bg-brand-surfaceCard overflow-hidden divide-x divide-brand-border shadow-xs">
+    <button onclick="psOpenBankPicker()" class="px-2 py-1 bg-brand-secondarySoft text-brand-onSecondarySoft text-[10px] leading-tight font-semibold hover:opacity-90 transition">📚 Tarik Bank</button>
+    <button onclick="psExportExcel()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">Excel</button>
+    <button onclick="psExportPdf()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">PDF</button>
+    <button onclick="downloadQuestionTemplate('xlsx')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">Tpl Excel</button>
+    <button onclick="downloadQuestionTemplate('docx')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">Tpl Word</button>
+    <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp Excel<input id="psImportExcel" type="file" accept=".xlsx,.xls" class="hidden" onchange="importQuestionFile(event)"></label>
+    <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp Word<input id="psImportWord" type="file" accept=".docx" class="hidden" onchange="importQuestionFile(event)"></label>
+    <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp PDF<input id="psImportPdf" type="file" accept=".pdf" class="hidden" onchange="importQuestionFile(event)"></label>
+    <button onclick="switchGuruBankSubTab('koreksi');renderEssayGradingQueue()" class="px-2 py-1 bg-warning-container text-warning-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">Koreksi Uraian</button>
+    <button onclick="psSaveDraft(true)" class="px-2 py-1 bg-brand-surfaceCard text-[10px] leading-tight font-semibold hover:opacity-90 transition">💾 Draft</button>
+    <button onclick="psOpenPublishModal()" class="px-2 py-1 bg-brand-primary text-brand-onPrimary text-[10px] leading-tight font-semibold hover:opacity-90 transition">📤 Publikasi</button>
+    <button onclick="psResetBuilder()" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">🆕 Baru</button>
+  </div>
+</div>
 
       <!-- Metadata -->
       <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
