@@ -1230,9 +1230,9 @@ body.print-mode-back .cbt-card-front {
 <!-- ============================================================ -->
 <!-- MODAL: PUBLIKASIKAN PAKET                                    -->
 <!-- ============================================================ -->
-<div id="psPublishModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')" role="dialog" aria-modal="true" aria-labelledby="psPublishTitle">
+<div id="psPublishModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto">
   <div class="max-w-lg mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl flex flex-col gap-3">
-    <div class="flex items-center justify-between gap-3"><h3 id="psPublishTitle" class="font-headline text-lg">Publikasikan Paket ke Kelas</h3><button type="button" aria-label="Tutup" onclick="document.getElementById('psPublishModal').classList.add('hidden')" class="w-9 h-9 rounded-btn bg-brand-surfaceLow border border-brand-border text-lg">×</button></div>
+    <h3 class="font-headline text-lg">Publikasikan Paket ke Kelas</h3>
     <p class="text-xs text-brand-muted">Setiap kelas terpilih akan dibuatkan jadwal ujian terpisah dengan token yang sama (1 event → banyak kelas).</p>
     <div>
       <label class="block text-xs font-semibold mb-1">Kelas yang Dicentang</label>
@@ -1335,14 +1335,36 @@ body.print-mode-back .cbt-card-front {
           <div class="text-4xl mascot-el hidden sm:block">🦉</div>
         </div>
 
-        <!-- Jadwal Ujian Hari Ini: sumber data dari jadwal yang dipublikasikan -->
+        <!-- Jadwal Ujian Hari Ini -->
         <div class="flex flex-col gap-3">
           <h3 class="font-headline text-lg">Jadwal Ujian Hari Ini</h3>
-          <div id="studentScheduleList" class="flex flex-col gap-3">
-            <div class="rounded-card bg-brand-surfaceCard border border-brand-border/60 p-5 text-xs text-brand-muted">Memuat jadwal asesmen...</div>
+
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/80 p-5 shadow-sm flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+              <span class="px-3 py-1 rounded-full bg-warning-container text-warning-onContainer text-xs font-semibold">Berlangsung</span>
+              <span class="font-mono text-xs text-brand-muted tabular-nums">07.30–09.30 WIB · 90 Menit</span>
+            </div>
+            <div>
+              <h4 class="font-headline text-lg">Matematika &amp; AKM Literasi-Numerasi</h4>
+              <p class="text-xs text-brand-muted mt-0.5">6 Bentuk Soal AKM + Bahasa Arab RTL · Paket diunduh sekali ke HP.</p>
+            </div>
+            <div class="flex flex-wrap gap-2.5 pt-1">
+              <button type="button" onclick="navigateTo('siswa-konfirmasi')" class="flex-1 min-h-[48px] px-5 py-2.5 rounded-btn bg-brand-primary hover:bg-brand-primaryHover text-brand-onPrimary font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5">
+                <span>Lanjut ke Konfirmasi &amp; Tata Tertib</span>
+                <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+              </button>
+              <button type="button" onclick="navigateTo('siswa-hasil')" class="min-h-[48px] px-4 py-2.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Hasil &amp; Riwayat</button>
+            </div>
+          </div>
+
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/60 p-4 flex items-center justify-between gap-3 opacity-85">
+            <div>
+              <h4 class="font-semibold text-sm">Bahasa Indonesia (Sesi 2)</h4>
+              <p class="text-xs text-brand-muted">10.00–11.30 WIB · Ruang 01</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-info-container text-info-onContainer text-xs font-semibold">Belum Mulai</span>
           </div>
         </div>
-
       </section>
 
       <!-- =================================================================== -->
@@ -2086,7 +2108,6 @@ function writeResponsesBatch_(sessionId, rows) {
       updateTopBarSession();
       renderRoleSidebars();
 
-      if (viewName === 'siswa-beranda') renderStudentSchedules();
       if (viewName === 'admin-dashboard') loadAdminDashboard();
       if (viewName === 'admin-pengaturan') { renderThemePresetCards(); ['setPrincipal','setLogo','setLetterhead','setSignature'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[state.schoolPrincipal,state.schoolLogo,state.schoolLetterhead,state.schoolSignature][i]||'';}); }
       if (viewName === 'admin-master') renderDataMasterLists();
@@ -2619,54 +2640,19 @@ function printStudentCards(side = 'front') {
   }, 150);
 }
 
-    function renderStudentSchedules(){
-      const host=document.getElementById('studentScheduleList');if(!host)return;
-      const today=new Date();const ymd=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-');
-      const className=String(state.currentUser?.kelas||'').trim();
-      const schedules=(state.srvJadwals||[]).filter(sc=>{
-        const cls=String(sc.Kelas||sc.kelas||'').trim();
-        return sc.ID_Paket && cls && className && cls.toLowerCase()===className.toLowerCase() && String(sc.Status||sc.status||'').toLowerCase()!=='dihapus';
-      }).sort((a,b)=>String(a.Tanggal||a.date||'').localeCompare(String(b.Tanggal||b.date||''))||String(a.JamMulai||a.startTime||'').localeCompare(String(b.JamMulai||b.startTime||'')));
-      const todays=schedules.filter(sc=>String(sc.Tanggal||sc.date||'').slice(0,10)===ymd);
-      if(!todays.length){
-        host.innerHTML='<div class="rounded-card bg-brand-surfaceCard border border-brand-border/60 p-5 text-center"><p class="font-semibold text-sm">Tidak ada jadwal ujian hari ini.</p><p class="text-xs text-brand-muted mt-1">Jadwal hanya ditampilkan setelah guru memublikasikan paket soal untuk kelas Anda.</p></div>';
-        return;
-      }
-      const now=new Date(),nowMinutes=now.getHours()*60+now.getMinutes();
-      const fmt=t=>String(t||'').slice(0,5).replace(':','.');
-      host.innerHTML=todays.map(sc=>{
-        const start=fmt(sc.JamMulai||sc.startTime),end=fmt(sc.JamSelesai||sc.endTime);
-        const sm=Number(start.slice(0,2))*60+Number(start.slice(3,5)),em=Number(end.slice(0,2))*60+Number(end.slice(3,5));
-        const status=nowMinutes<sm?'Belum Mulai':nowMinutes<=em?'Berlangsung':'Selesai';
-        const duration=Number(sc.DurasiMenit||sc.durasi||0);
-        const title=sc.JudulPaket||sc.Judul||sc.Mapel||sc.mapel||'Asesmen';
-        const room=sc.Ruang||'';
-        return `<article class="rounded-card bg-brand-surfaceCard border border-brand-border/80 p-5 shadow-sm flex flex-col gap-3">
-          <div class="flex items-center justify-between gap-2"><span class="px-3 py-1 rounded-full text-xs font-semibold ${status==='Berlangsung'?'bg-warning-container text-warning-onContainer':status==='Selesai'?'bg-success-container text-success-onContainer':'bg-info-container text-info-onContainer'}">${status}</span><span class="font-mono text-xs text-brand-muted">${esc(start)}–${esc(end)} WIB · ${duration} Menit</span></div>
-          <div><h4 class="font-headline text-lg">${esc(title)}</h4><p class="text-xs text-brand-muted mt-0.5">${esc(sc.Mapel||sc.mapel||'')} · ${esc(sc.Sesi||sc.sesi||'')} ${room?'· '+esc(room):''}</p></div>
-          <div class="flex flex-wrap gap-2.5 pt-1">${status!=='Selesai'?`<button type="button" onclick="state.activeScheduleId='${esc(sc.ID_Jadwal||sc.id||'')}';navigateTo('siswa-konfirmasi')" class="flex-1 min-h-[46px] px-5 py-2.5 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold text-xs inline-flex items-center justify-center">Lanjut ke Konfirmasi & Tata Tertib</button>`:''}<button type="button" onclick="navigateTo('siswa-hasil')" class="min-h-[46px] px-4 py-2.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Hasil & Riwayat</button></div>
-        </article>`;
-      }).join('');
-    }
-
     function renderSchedulesTable() {
       const body=document.getElementById('schedulesTableBody');if(!body)return;
       const dayNames=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
       const sorted=(state.schedules||[]).slice().sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))||String(a.startTime||'').localeCompare(String(b.startTime||'')));
       body.innerHTML = sorted.map(sc => {
         const d=sc.date?new Date(sc.date+'T00:00:00'):null,day=d&&!isNaN(d)?dayNames[d.getDay()]:'—';
-        return `<tr class="align-top hover:bg-brand-surfaceLow/50"><td class="px-3 py-3"><div class="font-semibold">${esc(sc.mapel||'—')}</div><div class="text-[11px] text-brand-onSurface">${esc(sc.paket||sc.idPaket||'')}</div><div class="text-[10px] text-brand-muted">${esc(sc.idPaket||'')}</div></td><td class="px-3 py-3 text-xs"><b>${esc(sc.kelas||'—')}</b><div>${esc(sc.sesi||'—')}</div></td><td class="px-3 py-3 text-xs whitespace-nowrap"><b>${day}, ${esc(sc.date||'—')}</b><br><span class="font-mono">${esc(sc.startTime||'—')}–${esc(sc.endTime||'—')}</span></td><td class="px-3 py-3 font-mono text-xs">${Number(sc.durasi||0)} mnt</td><td class="px-3 py-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-bold text-brand-primary">${esc(sc.token||'—')}</span><button type="button" onclick="regenScheduleToken('${esc(sc.id)}')" class="text-[11px] underline text-info">Acak</button><button type="button" onclick="toggleScheduleToken('${esc(sc.id)}')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sc.tokenActive?'bg-success-container text-success-onContainer':'bg-brand-surfaceHigh text-brand-muted'}">${sc.tokenActive?'Aktif':'Nonaktif'}</button></div></td><td class="px-3 py-3 text-xs font-semibold">${esc(sc.status||'—')}</td><td class="px-3 py-3 text-xs whitespace-nowrap"><button type="button" onclick="editSchedule('${esc(sc.id)}')" class="text-brand-primary font-semibold">Edit</button> · <button type="button" onclick="deleteSchedule('${esc(sc.id)}')" class="text-danger font-semibold">Hapus</button></td></tr>`;
+        return `<tr class="align-top hover:bg-brand-surfaceLow/50"><td class="px-3 py-3"><div class="font-semibold">${esc(sc.mapel||'—')}</div><div class="text-[10px] text-brand-muted">${esc(sc.paket||sc.idPaket||'')}</div></td><td class="px-3 py-3 text-xs"><b>${esc(sc.kelas||'—')}</b><div>${esc(sc.sesi||'—')}</div></td><td class="px-3 py-3 text-xs whitespace-nowrap"><b>${day}, ${esc(sc.date||'—')}</b><br><span class="font-mono">${esc(sc.startTime||'—')}–${esc(sc.endTime||'—')}</span></td><td class="px-3 py-3 font-mono text-xs">${Number(sc.durasi||0)} mnt</td><td class="px-3 py-3"><div class="flex flex-wrap items-center gap-2"><span class="font-mono font-bold text-brand-primary">${esc(sc.token||'—')}</span><button type="button" onclick="regenScheduleToken('${esc(sc.id)}')" class="text-[11px] underline text-info">Acak</button><button type="button" onclick="toggleScheduleToken('${esc(sc.id)}')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${sc.tokenActive?'bg-success-container text-success-onContainer':'bg-brand-surfaceHigh text-brand-muted'}">${sc.tokenActive?'Aktif':'Nonaktif'}</button></div></td><td class="px-3 py-3 text-xs font-semibold">${esc(sc.status||'—')}</td><td class="px-3 py-3 text-xs whitespace-nowrap"><button type="button" onclick="editSchedule('${esc(sc.id)}')" class="text-brand-primary font-semibold">Edit</button> · <button type="button" onclick="deleteSchedule('${esc(sc.id)}')" class="text-danger font-semibold">Hapus</button></td></tr>`;
       }).join('')||'<tr><td colspan="7" class="p-5 text-center text-xs text-brand-muted">Belum ada jadwal. Publikasikan paket dari Builder Paket Soal untuk mengisi daftar ini.</td></tr>';
       const sel=document.getElementById('globalReleaseSelect');if(sel)sel.value=state.releaseMode;
     }
     async function refreshSchedulesFromServer(){
       if(!window.phelasApi||!window.phelasSession?.token)return;
-      try{
-        const [r,p]=await Promise.all([window.phelasApi('crudList',{sheet:'Jadwal_Ujian'}),window.phelasApi('crudList',{sheet:'Paket_Asesmen'})]);
-        const packageTitles=Object.fromEntries((p.rows||[]).map(x=>[String(x.ID_Paket),x.Judul||'']));
-        state.schedules=(r.rows||[]).filter(x=>String(x.ID_Paket||'').trim()).map(x=>({id:x.ID_Jadwal,mapel:x.Mapel,kelas:x.Kelas||(/^\d+$/.test(String(x.Tingkat||''))?'Kelas '+x.Tingkat:x.Tingkat),sesi:x.Sesi,date:x.Tanggal||'',startTime:x.JamMulai||'',endTime:x.JamSelesai||'',durasi:Number(x.DurasiMenit||0),token:x.Token||'',tokenActive:String(x.TokenAktif).toUpperCase()==='YA',status:x.Status||'Belum Mulai',paket:packageTitles[String(x.ID_Paket)]||x.ID_Paket||'',idPaket:x.ID_Paket||''}));
-        persistState();renderSchedulesTable();
-      }catch(e){console.warn('Jadwal server belum dimuat',e);}
+      try{const r=await window.phelasApi('crudList',{sheet:'Jadwal_Ujian'});state.schedules=(r.rows||[]).map(x=>({id:x.ID_Jadwal,mapel:x.Mapel,kelas:x.Kelas||(/^\d+$/.test(String(x.Tingkat||''))?'Kelas '+x.Tingkat:x.Tingkat),sesi:x.Sesi,date:x.Tanggal||'',startTime:x.JamMulai||'',endTime:x.JamSelesai||'',durasi:Number(x.DurasiMenit||0),token:x.Token||'',tokenActive:String(x.TokenAktif).toUpperCase()==='YA',status:x.Status||'Belum Mulai',paket:x.ID_Paket||'',idPaket:x.ID_Paket||''}));persistState();renderSchedulesTable();}catch(e){console.warn('Jadwal server belum dimuat',e);}
     }
 
     function addNewSchedule() { return notifyToast('Jadwal dibuat dari Builder Paket Soal melalui Publikasikan Paket ke Kelas.','info'); }
@@ -5019,15 +5005,14 @@ function printStudentCards(side = 'front') {
       const rows=(psPackages||[]).filter(x=>(!q||[x.Judul,x.Mapel,x.Tingkat,x.Status].join(' ').toLowerCase().includes(q))&&(state.currentRole!=='guru'||String(x.ID_Pembuat||'')===String(state.currentUser?.code||'')));
       const localOnly=(()=>{try{return JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]').filter(x=>x._local)}catch(e){return[]}})();
       const all=[...rows,...localOnly.filter(x=>!rows.some(r=>String(r.ID_Paket)===String(x.ID_Paket)))];
-      el.innerHTML=all.map(x=>{let kelas='';try{kelas=JSON.parse(x.KelasJSON||'[]').join(', ')}catch(e){};return `<article class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold">${esc(x.Judul||'Paket tanpa judul')}</p><p class="text-[11px] text-brand-muted">${esc(x.Mapel||'—')} · Kelas ${esc(kelas||'Belum dipilih')} · ${Number(x.JumlahSoal||x.questions?.length||0)} soal</p><p class="text-[10px] text-brand-muted mt-1">${esc(x.Status||'Diarsipkan')}</p></div><span class="px-2 py-1 rounded-full text-[10px] bg-brand-surfaceHigh text-brand-muted">${esc(x.Status||'Diarsipkan')}</span></div><div class="flex flex-wrap gap-1 mt-3"><button type="button" onclick="psOpenPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-primary text-white text-[11px]">Edit</button><button type="button" onclick="psPublishSavedPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-success text-white text-[11px]">Publikasikan</button><button type="button" onclick="psRemovePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></article>`}).join('')||'<p class="text-xs text-brand-muted">Belum ada paket tersimpan. Buat soal melalui Builder Paket Soal lalu tekan Simpan.</p>';
+      el.innerHTML=all.map(x=>{let kelas='';try{kelas=JSON.parse(x.KelasJSON||'[]').join(', ')}catch(e){};return `<article class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold">${esc(x.Judul||'Paket tanpa judul')}</p><p class="text-[11px] text-brand-muted">${esc(x.Mapel||'—')} · Kelas ${esc(kelas||'Belum dipilih')} · ${Number(x.JumlahSoal||x.questions?.length||0)} soal</p><p class="text-[10px] text-brand-muted mt-1">${esc(x.Status||'Draf')}</p></div><span class="px-2 py-1 rounded-full text-[10px] bg-brand-surfaceHigh text-brand-muted">${esc(x.Status||'Draf')}</span></div><div class="flex flex-wrap gap-1 mt-3"><button type="button" onclick="psOpenPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-primary text-white text-[11px]">Edit</button><button type="button" onclick="psPublishSavedPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-success text-white text-[11px]">Publikasikan</button><button type="button" onclick="psRemovePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></article>`}).join('')||'<p class="text-xs text-brand-muted">Belum ada paket tersimpan. Buat soal melalui Builder Paket Soal lalu tekan Simpan.</p>';
       const count=document.getElementById('psDraftCount');if(count)count.textContent=all.length+' paket';
     }
     async function psOpenPackage(id){
       try{let pkg,questions=[];
-        if(window.phelasApi&&window.phelasSession?.token&&!String(id).startsWith('PKT-LOCAL-')){const r=await window.phelasApi('teacherQuestionPackageAction',{subAction:'open',packageId:id});pkg=r.package;questions=(r.questions||[]).map(row=>JSON.parse(JSON.stringify(psDraftQuestionFromRow(row))));}
+        if(window.phelasApi&&window.phelasSession?.token&&!String(id).startsWith('PKT-LOCAL-')){const r=await window.phelasApi('teacherQuestionPackageAction',{subAction:'open',packageId:id});pkg=r.package;questions=(r.questions||[]).map(psDraftQuestionFromRow);}
         else {const lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');pkg=lib.find(x=>String(x.ID_Paket)===String(id));questions=JSON.parse(JSON.stringify(pkg?.questions||[]));}
         if(!pkg)throw new Error('Paket tidak ditemukan.');
-        if(!Array.isArray(questions)||!questions.length)throw new Error('Butir soal paket tidak ditemukan. Data paket tidak diubah agar soal tidak terhapus.');
         if(state.currentRole==='guru'&&String(pkg.ID_Pembuat||'')!==String(state.currentUser?.code||'')&&!pkg._local)throw new Error('Paket bukan milik Anda.');
         const editableDraft=['Draf','Draf Lokal','Diarsipkan'].includes(String(pkg.Status||''));
         if(!editableDraft){questions=questions.map(q=>{q.ID_Soal=psId();q.fromBank=false;return q;});state.paketBuilder.idPaket='';document.getElementById('psNama').value=pkg.Judul||'';notifyToast('Paket yang sudah terbit dibuka sebagai revisi baru agar riwayat ujian lama tetap aman.','info');}
@@ -5036,7 +5021,7 @@ function printStudentCards(side = 'front') {
         psRenderItems();psPersistLocal();switchGuruBankSubTab('bank');document.getElementById('psBuilderExact')?.scrollIntoView({behavior:'smooth',block:'start'});notifyToast('Paket dibuka di Builder untuk diperbaiki.','success');return true;
       }catch(e){notifyToast(e.message,'error');return false;}
     }
-    async function psArchivePackage(id,action){try{if(!window.phelasApi||!window.phelasSession?.token){let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');const row=lib.find(x=>String(x.ID_Paket)===String(id));if(!row)throw new Error('Paket lokal tidak ditemukan.');row.Status='Diarsipkan';localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();notifyToast(action==='archive'?'Paket diarsipkan di perangkat.':'Paket dipulihkan di perangkat.','success');return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:action,packageId:id});await psLoadBankData();notifyToast(action==='archive'?'Paket diarsipkan.':'Paket dipulihkan.','success');}catch(e){notifyToast(e.message,'error');}}
+    async function psArchivePackage(id,action){try{if(!window.phelasApi||!window.phelasSession?.token){let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');const row=lib.find(x=>String(x.ID_Paket)===String(id));if(!row)throw new Error('Paket lokal tidak ditemukan.');row.Status=action==='archive'?'Diarsipkan':'Draf Lokal';localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();notifyToast(action==='archive'?'Paket diarsipkan di perangkat.':'Paket dipulihkan di perangkat.','success');return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:action,packageId:id});await psLoadBankData();notifyToast(action==='archive'?'Paket diarsipkan.':'Paket dipulihkan.','success');}catch(e){notifyToast(e.message,'error');}}
     async function psRemovePackage(id){if(!confirm('Hapus paket ini beserta butir draf yang tidak digunakan paket lain?'))return;try{if(!window.phelasApi||!window.phelasSession?.token) {let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');lib=lib.filter(x=>String(x.ID_Paket)!==String(id));localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:'delete',packageId:id});await psLoadBankData();notifyToast('Paket berhasil dihapus.','success');}catch(e){notifyToast(e.message,'error');}}
     async function psPublishSavedPackage(id){if(await psOpenPackage(id))psOpenPublishModal();}
     function psPreviewLocalDraft(i){const q=state.paketBuilder.items[i];if(!q)return;document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(document.getElementById('psMapel')?.value||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${esc(q.Pertanyaan||'')}</p>${q.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${esc(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${(q.Opsi||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}${(q.Pasangan||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(o.kiri+' → '+o.kanan)}</div>`).join('')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
@@ -5160,7 +5145,6 @@ function printStudentCards(side = 'front') {
       rows.forEach(x=>state.paketBuilder.items.push({...JSON.parse(JSON.stringify(x)),fromBank:true}));
       psRenderItems();psMarkDirty();psPersistLocal();document.getElementById('psBankModal').classList.add('hidden');notifyToast(rows.length+' soal ditambahkan dari Bank Soal.','success');
     }
-    if(!window.__psPublishEscapeBound){window.__psPublishEscapeBound=true;document.addEventListener('keydown',e=>{if(e.key==='Escape')document.getElementById('psPublishModal')?.classList.add('hidden');});}
     function psOpenPublishModal(){
       if(!state.paketBuilder.items.length)return notifyToast('Tambahkan minimal satu butir.','warning');
       const box=document.getElementById('psPublishKelas'),classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[];
@@ -5168,7 +5152,7 @@ function printStudentCards(side = 'front') {
       box.innerHTML=classes.map(k=>`<label class="flex items-center gap-1 px-2 py-1 rounded cursor-pointer text-[11px] font-mono ${state.paketBuilder.kelasTarget.includes(k)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${state.paketBuilder.kelasTarget.includes(k)?'checked':''} onchange="psTogglePublishKelas('${esc(k)}',this.checked)" class="hidden" />${esc(k)}</label>`).join('');
       document.getElementById('psPubTanggal').value=new Date().toISOString().slice(0,10);document.getElementById('psPubToken').value='';document.getElementById('psPublishModal').classList.remove('hidden');
     }
-    function psTogglePublishKelas(k,on){psToggleKelas(k,on);const box=document.getElementById('psPublishKelas');if(box){const classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[];box.innerHTML=classes.map(x=>`<label class="flex items-center gap-1 px-2 py-1 rounded cursor-pointer text-[11px] font-mono ${state.paketBuilder.kelasTarget.includes(x)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${state.paketBuilder.kelasTarget.includes(x)?'checked':''} onchange="psTogglePublishKelas('${esc(x)}',this.checked)" class="hidden" />${esc(x)}</label>`).join('');}}
+    function psTogglePublishKelas(k,on){psToggleKelas(k,on);psOpenPublishModal();}
     async function psPublish(){
       const title=document.getElementById('psNama').value.trim(),mapel=document.getElementById('psMapel').value.trim(),tingkat=document.getElementById('psTingkat').value;
       const items=state.paketBuilder.items,classes=state.paketBuilder.kelasTarget;
