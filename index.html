@@ -2523,9 +2523,13 @@ function buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, 
       </div>
 
       <!-- Footer Tipis Kartu Depan -->
-      <div class="flex justify-between items-center pt-1 border-t border-slate-300 text-[7.5px] text-slate-500">
+      <div class="flex justify-between items-end pt-1 border-t border-slate-300 text-[7px] text-slate-500">
         <span>Kartu Peserta Ujian Berbasis Komputer</span>
-        <span class="font-bold text-slate-700">Panitia Ujian</span>
+        <div class="flex flex-col items-center text-slate-700" style="min-width:78px;line-height:1.05">
+          <span class="font-bold">Panitia Ujian</span>
+          <span style="height:15px;display:block;width:100%"></span>
+          <span style="display:block;width:72px;border-top:1px solid #475569;padding-top:2px;text-align:center">Nama Panitia</span>
+        </div>
       </div>
     </div>
   `;
@@ -3089,16 +3093,17 @@ function printStudentCards(side = 'front') {
           <div class="text-center flex-1" style="text-align:center;flex:1"><h3 class="font-headline text-lg">${esc(state.schoolName)}</h3>${state.schoolLetterhead?`<p class="text-[11px] text-gray-700">${esc(state.schoolLetterhead)}</p>`:''}<p class="text-[11px] text-gray-600">Laporan Hasil Asesmen · ${esc(state.schoolYear)} · Format A4 Satu Siswa Satu Lembar</p></div>
           <div class="w-11" style="width:44px;flex-shrink:0"></div>
         </div>
-        <table class="w-full border-collapse border border-gray-400 text-xs"><tbody>
-          <tr><th class="w-32 p-2 border border-gray-400 text-left bg-gray-50">Nama</th><td class="p-2 border border-gray-400">${esc(m.name)}</td><th class="w-28 p-2 border border-gray-400 text-left bg-gray-50">Kelas</th><td class="p-2 border border-gray-400">${esc(m.kelas)}</td></tr>
-          <tr><th class="p-2 border border-gray-400 text-left bg-gray-50">Kode / NIS</th><td colspan="3" class="p-2 border border-gray-400">${esc(m.code)} / ${esc(m.nis)}</td></tr>
-          <tr><th class="p-2 border border-gray-400 text-left bg-gray-50">Kehadiran</th><td colspan="3" class="p-2 border border-gray-400">Sakit ${Number(m.sick||0)} · Izin ${Number(m.permit||0)} · Alfa ${Number(m.absent||0)}</td></tr>
-          <tr><th class="p-2 border border-gray-400 text-left bg-gray-50">Rata-rata</th><td colspan="3" class="p-2 border border-gray-400 font-bold">${avgScore(m).toFixed(2)}</td></tr>
-        </tbody></table>
+        <div class="grid grid-cols-[110px_minmax(0,1fr)_72px_52px] gap-x-2 gap-y-1.5 text-xs my-3 px-1" style="display:grid;grid-template-columns:110px minmax(0,1fr) 72px 52px;column-gap:8px;row-gap:7px">
+          <strong>NAMA MURID :</strong><span>${esc(m.name)}</span><strong>SAKIT :</strong><span>${Number(m.sick||0)}</span>
+          <strong>KELAS :</strong><span>${esc(m.kelas)}</span><strong>IZIN :</strong><span>${Number(m.permit||0)}</span>
+          <strong>KODE :</strong><span>${esc(m.code)}${m.nis?' / '+esc(m.nis):''}</span><strong>ALFA :</strong><span>${Number(m.absent||0)}</span>
+        </div>
         <table class="w-full border-collapse border border-gray-300 text-xs tabular-nums">
           <thead class="bg-gray-100"><tr><th class="p-2 border border-gray-300">No</th><th class="p-2 border border-gray-300 text-left">Mata Pelajaran</th><th class="p-2 border border-gray-300">KKM</th><th class="p-2 border border-gray-300">Nilai</th><th class="p-2 border border-gray-300 text-left">Terbilang</th><th class="p-2 border border-gray-300 text-left">Ketercapaian</th></tr></thead>
           <tbody>
             ${mapels.map(mp => `<tr><td class="p-2 border border-gray-300 text-center">${mp.no}</td><td class="p-2 border border-gray-300 font-medium">${mp.nama}</td><td class="p-2 border border-gray-300 text-center">75</td><td class="p-2 border border-gray-300 text-center font-bold">${mp.nilai}</td><td class="p-2 border border-gray-300 italic">${terbilangId(mp.nilai)}</td><td class="p-2 border border-gray-300 font-semibold">${mp.nilai > 75 ? 'Terlampaui' : mp.nilai === 75 ? 'Tercapai' : 'Tidak Tercapai'}</td></tr>`).join('') || '<tr><td colspan="6" class="p-3 text-center">Belum ada nilai asesmen.</td></tr>'}
+            <tr><td colspan="3" class="p-2 border border-gray-300 text-right font-bold">JUMLAH</td><td class="p-2 border border-gray-300 text-center font-bold">${mapels.reduce((a,x)=>a+(Number(x.nilai)||0),0).toFixed(2)}</td><td colspan="2" class="p-2 border border-gray-300"></td></tr>
+            <tr><td colspan="3" class="p-2 border border-gray-300 text-right font-bold">RATA-RATA</td><td class="p-2 border border-gray-300 text-center font-bold">${avgScore(m).toFixed(2)}</td><td colspan="2" class="p-2 border border-gray-300"></td></tr>
           </tbody>
         </table>
         <div class="grid grid-cols-2 gap-2 text-xs">
@@ -3106,10 +3111,10 @@ function printStudentCards(side = 'front') {
           <div class="p-2.5 rounded-btn border border-gray-200"><strong>ASPEK AKHLAK DAN KEPRIBADIAN</strong><table class="w-full mt-1"><tr><th class="text-left">ASPEK AKHLAK DAN KEPRIBADIAN</th><th class="text-left">PREDIKAT</th></tr><tr><td>1. Akhlak</td><td>${esc(m.akhlak || 'Baik')}</td></tr><tr><td>2. Kepribadian</td><td>Baik</td></tr></table></div>
         </div>
         <div class="p-2.5 rounded-btn bg-gray-50 border border-gray-200 text-xs"><strong>Catatan Wali Kelas:</strong> ${esc(m.catatan)}</div>
-        <div class="grid grid-cols-3 gap-4 pt-5 mx-auto w-full max-w-3xl text-center text-xs items-end" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-top:20px;margin:0 auto;max-width:760px;width:100%;text-align:center;align-items:end">
-          <div class="flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center"><p>Orang Tua / Wali</p><div class="h-14"></div><p class="w-11/12 border-b border-gray-700 pb-1" style="width:92%;border-bottom:1px solid #444;padding-bottom:4px">&nbsp;</p></div>
-          <div class="flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center"><p>Wali Kelas ${esc(m.kelas)}</p><div class="h-14"></div><p class="w-11/12 border-b border-gray-700 pb-1 font-semibold" style="width:92%;border-bottom:1px solid #444;padding-bottom:4px;font-weight:600">${esc(state.currentRole==='guru'&&state.currentUser?.wali?state.currentUser.name:'')}</p></div>
-          <div class="flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center"><p>${esc((state.schoolCity||'Bogor')+', '+new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}))}</p><p>Kepala Sekolah</p><div class="h-10"></div>${state.schoolSignature?`<img src="${esc(driveAssetUrl(state.schoolSignature))}" alt="Tanda tangan kepala sekolah" class="h-10 max-w-[120px] object-contain mx-auto" style="height:40px;max-width:120px;object-fit:contain;margin:0 auto">`:'<div class="h-10"></div>'}<p class="w-11/12 border-b border-gray-700 pb-1 font-semibold" style="width:92%;border-bottom:1px solid #444;padding-bottom:4px;font-weight:600">${esc(state.schoolPrincipal || 'Kepala Sekolah')}</p></div>
+        <div class="grid grid-cols-3 gap-6 pt-6 mx-auto w-full max-w-3xl text-center text-xs items-end" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-top:24px;margin:0 auto;max-width:760px;width:100%;text-align:center;align-items:end">
+          <div class="flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center"><p>Orang Tua / Wali</p><div style="height:72px;width:100%"></div><p style="width:88%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px">&nbsp;</p></div>
+          <div class="flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center"><p>Wali Kelas ${esc(m.kelas)}</p><div style="height:72px;width:100%"></div><p style="width:88%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px;font-weight:600">${esc(state.currentRole==='guru'&&state.currentUser?.wali?state.currentUser.name:'&nbsp;')}</p></div>
+          <div class="flex flex-col items-center" style="display:flex;flex-direction:column;align-items:center"><p>${esc((state.schoolCity||'Bogor')+', '+new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}))}</p><p>Kepala Sekolah</p><div style="height:52px;width:100%;display:flex;align-items:center;justify-content:center">${state.schoolSignature?`<img src="${esc(driveAssetUrl(state.schoolSignature))}" alt="Tanda tangan kepala sekolah" style="height:42px;max-width:120px;object-fit:contain">`:''}</div><p style="width:88%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px;font-weight:600">${esc(state.schoolPrincipal || 'Kepala Sekolah')}</p></div>
         </div>
       `;
     }
@@ -3554,12 +3559,12 @@ function printStudentCards(side = 'front') {
       try {
         const r=await window.phelasApi('saveQuestionBatch',{questions:payload});
         payload.forEach(q=>{
-          const row={id:q.id,type:q.bentuk,category:q.kategori,dir:/[\u0600-\u06FF]/.test(q.pertanyaan||'')?'RTL':'LTR',stem:q.pertanyaan,options:q.opsi||[],status:'Draf',level:q.level};
+          const row={id:q.id,type:q.bentuk,category:q.kategori,dir:/[\u0600-\u06FF]/.test(q.pertanyaan||'')?'RTL':'LTR',stem:q.pertanyaan,options:q.opsi||[],status:'Diarsipkan',level:q.level};
           const ix=state.questions.findIndex(x=>x.id===q.id); if(ix>=0)state.questions[ix]=Object.assign(state.questions[ix],row);else state.questions.unshift(row);
         });
         persistState(); renderBankQuestionsTable();
         batchStatus('Tersimpan ke Spreadsheet · '+new Date().toLocaleTimeString('id-ID'),'ok');
-        if(showToast)notifyToast('Draf '+(r.saved||[]).length+' butir berhasil disinkronkan.','success');
+        if(showToast)notifyToast((r.message||((r.saved||[]).length+' butir berhasil diarsipkan.')),'success');
       } catch(e) { batchStatus('Draf lokal aman · sinkronisasi gagal','warn'); if(showToast)notifyToast(e.message,'error'); }
       finally {
         batchSyncBusy=false;
