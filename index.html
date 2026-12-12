@@ -1236,8 +1236,9 @@ body.print-mode-back .cbt-card-front {
     <div id="psPublishKelas" class="flex flex-wrap gap-1 p-1.5 rounded-btn bg-brand-surfaceLow border border-brand-border"></div>
     <div class="grid grid-cols-3 gap-1.5">
       <div class="col-span-3"><label class="block font-semibold mb-0.5">Tanggal</label><input id="psPubTanggal" type="date" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></div>
-      <div class="col-span-2"><label class="block font-semibold mb-0.5">Jam Mulai</label><input id="psPubMulai" type="time" value="07:30" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></div>
-      <div><label class="block font-semibold mb-0.5">Menit</label><input id="psPubDurasi" type="number" min="10" max="300" value="90" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></div>
+      <div class="col-span-2"><label class="block font-semibold mb-0.5">Jam Mulai</label><input id="psPubMulai" type="time" value="07:30" oninput="psPubSyncEnd('mulai')" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></div>
+      <div><label class="block font-semibold mb-0.5">Menit</label><input id="psPubDurasi" type="number" min="10" max="300" value="90" oninput="psPubSyncEnd('durasi')" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></div>
+      <div class="col-span-3"><label class="block font-semibold mb-0.5">Jam Selesai</label><input id="psPubSelesai" type="time" value="09:00" onchange="psPubSyncEnd('selesai')" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2" /></div>
       <div class="col-span-2"><label class="block font-semibold mb-0.5">Token</label><input id="psPubToken" type="text" maxlength="6" placeholder="Otomatis" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 font-mono uppercase" /></div>
       <div><label class="block font-semibold mb-0.5">Rilis Nilai</label><select id="psPubRilis" class="w-full min-h-[30px] rounded-btn bg-brand-surfaceLow border border-brand-border px-1"><option value="Ditahan">Ditahan</option><option value="Langsung">Langsung</option><option value="Terjadwal">Terjadwal</option></select></div>
     </div>
@@ -4157,7 +4158,7 @@ function printStudentCards(side = 'front') {
 
     async function api(action, body) {
       if (!connected()) throw new Error('URL Web App belum diisi. Klik "Hubungkan" lalu tempel URL deployment (/exec).');
-      const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action, token: SES.token }, body || {})) });
+      const r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(Object.assign({ action: action }, body || {}, { token: SES.token })) });
       const j = await r.json();
       if (j.code === 'UNAUTHORIZED') { SES.token = ''; sessionStorage.removeItem('phelas_tok'); }
       if (j.status !== 'ok') { const e = new Error(j.message || 'Permintaan gagal'); e.resp = j; throw e; }
@@ -5043,6 +5044,12 @@ function printStudentCards(side = 'front') {
     }
     async function psOpenPackage(id){
       try{let pkg,questions=[];
+        psEnsureState();
+        if(state.paketBuilder.items.length&&state.paketBuilder.dirty){
+          clearTimeout(state.paketBuilder.saveTimer);
+          const okSave=await psSaveDraft(false);
+          if(!okSave&&!confirm('Ada butir di Builder yang belum tersimpan ke server dan akan terganti oleh paket yang dibuka. Lanjutkan?'))return false;
+        }
         if(window.phelasApi&&window.phelasSession?.token&&!String(id).startsWith('PKT-LOCAL-')){const r=await window.phelasApi('teacherQuestionPackageAction',{subAction:'open',packageId:id});pkg=r.package;questions=(r.questions||[]).map(psDraftQuestionFromRow);}
         else {const lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');pkg=lib.find(x=>String(x.ID_Paket)===String(id));questions=JSON.parse(JSON.stringify(pkg?.questions||[]));}
         if(!pkg)throw new Error('Paket tidak ditemukan.');
@@ -5057,7 +5064,7 @@ function printStudentCards(side = 'front') {
     async function psRemovePackage(id){if(!confirm('Hapus paket ini beserta butir draf yang tidak digunakan paket lain?'))return;try{if(!window.phelasApi||!window.phelasSession?.token) {let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');lib=lib.filter(x=>String(x.ID_Paket)!==String(id));localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:'delete',packageId:id});await psLoadBankData();notifyToast('Paket berhasil dihapus.','success');}catch(e){notifyToast(e.message,'error');}}
     async function psPublishSavedPackage(id){if(await psOpenPackage(id))psOpenPublishModal();}
     function psPreviewLocalDraft(i){const q=state.paketBuilder.items[i];if(!q)return;document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(document.getElementById('psMapel')?.value||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${esc(q.Pertanyaan||'')}</p>${q.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${esc(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${(q.Opsi||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}${(q.Pasangan||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(o.kiri+' → '+o.kanan)}</div>`).join('')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
-    function psContinueLocalDraft(i){const q=state.paketBuilder.items[i];if(!q)return;const copy=JSON.parse(JSON.stringify(q));copy.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[copy];document.getElementById('psNama').value='';psRenderItems();psPersistLocal();psMarkDirty();switchGuruBankSubTab('bank');document.getElementById('psBuilderExact')?.scrollIntoView({behavior:'smooth',block:'start'});}
+    function psContinueLocalDraft(i){psEnsureState();if(!state.paketBuilder.items[i])return;psFocusItem(i);}
     function psDeleteLocalDraft(i){if(!confirm('Hapus draf lokal ini?'))return;state.paketBuilder.items.splice(i,1);psRenderItems();psPersistLocal();psMarkDirty();psRenderDraftList();}
     function psPreviewDraft(id){const r=psBankRows.find(x=>String(x.ID_Soal)===String(id));if(!r)return;const opts=(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})();document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(r.Mapel||'')} · ${esc(r.Bentuk||'')} · ${esc(r.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${esc(r.Pertanyaan||'')}</p>${r.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${esc(r.Stimulus)}</div>`:''}${r.GambarURL?`<img src="${esc(r.GambarURL)}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${opts.map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}</div><div class="mt-3 text-xs text-brand-muted">Status: ${esc(r.Status||'Draf')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
     async function psPublishArchivedQuestion(id){
@@ -5069,7 +5076,24 @@ function printStudentCards(side = 'front') {
       document.getElementById('psNama').value=title.trim();document.getElementById('psMapel').value=row.Mapel||'';document.getElementById('psTingkat').value=row.Tingkat||'8';
       const assigned=String(state.currentUser?.kelas||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);state.paketBuilder.kelasTarget=assigned.slice();psRenderKelasChips();psRenderItems();psPersistLocal();switchGuruBankSubTab('bank');psOpenPublishModal();
     }
-    async function psContinueDraft(id){const link=psPackageLinks.find(x=>String(x.ID_Soal)===String(id));if(link){await psOpenPackage(link.ID_Paket);return;}const r=psBankRows.find(x=>String(x.ID_Soal)===String(id));if(!r)return;const it=psDraftQuestionFromRow(r);it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];document.getElementById('psMapel').value=r.Mapel||'';document.getElementById('psTingkat').value=r.Tingkat||'8';document.getElementById('psNama').value='';state.paketBuilder.kelasTarget=[];psRenderKelasChips();psRenderItems();psPersistLocal();psMarkDirty();switchGuruBankSubTab('bank');document.getElementById('psBuilderExact')?.scrollIntoView({behavior:'smooth',block:'start'});notifyToast('Butir soal arsip dibuka di Builder. Lengkapi nama paket lalu simpan atau publikasikan.','success');}
+    function psFocusItem(i){
+      switchGuruBankSubTab('bank');
+      setTimeout(()=>{const el=document.getElementById('psItemsContainer')?.children[i];if(!el)return;el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.add('ring-2','ring-brand-primary');setTimeout(()=>el.classList.remove('ring-2','ring-brand-primary'),1800);},80);
+    }
+    async function psContinueDraft(id){
+      psEnsureState();const cur=state.paketBuilder.items;
+      const existing=cur.findIndex(x=>String(x.ID_Soal)===String(id));
+      if(existing>=0){psFocusItem(existing);notifyToast('Butir ini sudah ada di Builder. Silakan edit langsung di sini.','info');return;}
+      const link=psPackageLinks.find(x=>String(x.ID_Soal)===String(id));
+      if(link&&!cur.length){await psOpenPackage(link.ID_Paket);return;}
+      const r=psBankRows.find(x=>String(x.ID_Soal)===String(id));if(!r)return;const it=psDraftQuestionFromRow(r);
+      if(cur.length){
+        it.fromBank=false;cur.push(it);
+        const mp=document.getElementById('psMapel');if(mp&&!mp.value&&r.Mapel)mp.value=r.Mapel;
+        psRenderItems();psPersistLocal();psMarkDirty();psScheduleAutoSave();psFocusItem(cur.length-1);
+        notifyToast('Butir soal ditambahkan ke Builder tanpa mengubah butir yang sudah ada.','success');return;
+      }
+it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];document.getElementById('psMapel').value=r.Mapel||'';document.getElementById('psTingkat').value=r.Tingkat||'8';document.getElementById('psNama').value='';state.paketBuilder.kelasTarget=[];psRenderKelasChips();psRenderItems();psPersistLocal();psMarkDirty();switchGuruBankSubTab('bank');document.getElementById('psBuilderExact')?.scrollIntoView({behavior:'smooth',block:'start'});notifyToast('Butir soal arsip dibuka di Builder. Lengkapi nama paket lalu simpan atau publikasikan.','success');}
     async function psDeleteDraft(id){if(!confirm('Hapus draf soal '+id+'?'))return;try{if(!window.phelasApi||!window.phelasSession?.token)throw new Error('Hubungkan Spreadsheet terlebih dahulu untuk menghapus draf server.');await window.phelasApi('crudDelete',{sheet:'Bank_Soal',ids:[id]});psBankRows=psBankRows.filter(x=>String(x.ID_Soal)!==String(id));psRenderDraftList();renderBankQuestionsTable();notifyToast('Draf berhasil dihapus.','success');}catch(e){notifyToast(e.message,'error');}}
     function psNewDraftFromList(){psResetBuilder();switchGuruBankSubTab('bank');psAddBlank('Pilihan Ganda');}
     function psExportExcel(){if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');const rows=state.paketBuilder.items.map((q,i)=>({No:i+1,Kategori:q.Kategori,Bentuk:q.Bentuk,Level:q.Level,Stimulus:q.Stimulus,Pertanyaan:q.Pertanyaan,Opsi:(q.Bentuk==='Menjodohkan'?(q.Pasangan||[]):(q.Opsi||[])).map(x=>typeof x==='object'?JSON.stringify(x):x).join('|'),Kunci:q.Bentuk==='Menjodohkan'?(q.Pasangan||[]).map(x=>x.kiri+':'+x.kanan).join(','):q.Kunci,KunciIdeal:q.KunciIdeal,Rubrik:q.Rubrik,Bobot:q.Bobot,GambarURL:q.GambarURL.startsWith('data:')?'(gambar tersimpan di builder) ':q.GambarURL}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Paket_Soal');XLSX.writeFile(wb,'Builder_Paket_Soal_PHELAS.xlsx');}
@@ -5202,8 +5226,27 @@ function printStudentCards(side = 'front') {
       document.getElementById('psPubTanggal').value=prev&&prev.date?prev.date:today;
       document.getElementById('psPubMulai').value=prev&&prev.startTime?prev.startTime:'07:30';
       document.getElementById('psPubDurasi').value=prev&&prev.durasi?prev.durasi:90;
+      const selEl=document.getElementById('psPubSelesai');
+      selEl.dataset.manual='';
+      selEl.value=psPubAutoEnd();
+      if(prev&&prev.endTime&&/^\d{2}:\d{2}$/.test(prev.endTime)&&prev.endTime!==selEl.value){selEl.value=prev.endTime;selEl.dataset.manual='1';}
       document.getElementById('psPubToken').value='';
       document.getElementById('psPublishModal').classList.remove('hidden');
+    }
+    function psPubToMin(t){const m=String(t||'').match(/^(\d{1,2}):(\d{2})/);return m?Number(m[1])*60+Number(m[2]):NaN;}
+    function psPubFromMin(m){m=Math.max(0,Math.min(23*60+59,m));return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');}
+    function psPubDuration(){return Math.max(10,Math.min(300,Number(document.getElementById('psPubDurasi').value||90)));}
+    function psPubAutoEnd(){const s=psPubToMin(document.getElementById('psPubMulai').value);return isNaN(s)?'':psPubFromMin(s+psPubDuration());}
+    // Jam selesai otomatis = jam mulai + durasi, sampai guru mengisinya sendiri.
+    function psPubSyncEnd(src){
+      const el=document.getElementById('psPubSelesai');if(!el)return;
+      if(src==='selesai'){el.dataset.manual='1';return;}
+      if(el.dataset.manual==='1'){
+        const s=psPubToMin(document.getElementById('psPubMulai').value),e=psPubToMin(el.value);
+        if(!isNaN(s)&&!isNaN(e)&&e-s>=psPubDuration())return; // pilihan manual masih valid: pertahankan
+        el.dataset.manual='';
+      }
+      const auto=psPubAutoEnd();if(auto)el.value=auto;
     }
     function psTogglePublishKelas(k,on){psToggleKelas(k,on);psRenderPublishKelas();}
     function psSetPublishBusy(b){const x=document.getElementById('psPublishNowBtn');if(x){x.disabled=b;x.textContent=b?'Memproses…':'📤 Publikasikan';}}
@@ -5239,14 +5282,18 @@ function printStudentCards(side = 'front') {
       if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan Spreadsheet dan login terlebih dahulu.','warning');
       const tingkat=(String(classes[0]).match(/\d+/)||[document.getElementById('psTingkat').value||'8'])[0];
       document.getElementById('psTingkat').value=tingkat;
-      const em=Number(jamMulai.slice(0,2))*60+Number(jamMulai.slice(3,5))+durasi,endMin=Math.min(em,23*60+59);
-      const jamSelesai=String(Math.floor(endMin/60)).padStart(2,'0')+':'+String(endMin%60).padStart(2,'0');
+      const jamSelesai=String(document.getElementById('psPubSelesai').value||'').trim();
+      if(!jamSelesai)return notifyToast('Jam selesai wajib diisi.','warning');
+      const startMin=psPubToMin(jamMulai),endMin=psPubToMin(jamSelesai);
+      if(isNaN(endMin)||endMin<=startMin)return notifyToast('Jam selesai harus lebih besar dari jam mulai.','warning');
+      if(endMin-startMin<durasi)return notifyToast('Rentang jam mulai–selesai ('+(endMin-startMin)+' menit) lebih pendek dari durasi ('+durasi+' menit). Majukan jam selesai atau kurangi durasi.','warning');
       psSetPublishBusy(true);
       try{
+        clearTimeout(state.paketBuilder.saveTimer);
         const saved=await psSaveDraft(false);
         if(!saved)throw new Error(state.paketBuilder.lastError||'Paket belum dapat disimpan ke Spreadsheet. Periksa koneksi lalu coba lagi.');
         const ids=items.map(x=>x.ID_Soal).filter(Boolean);
-        const r=await window.phelasApi('publishQuestionPackage',{packageId:state.paketBuilder.idPaket,judul:title,mapel,tingkat,kelas:classes,tanggal,jamMulai,jamSelesai,token:document.getElementById('psPubToken').value.trim().toUpperCase(),modeRilis:document.getElementById('psPubRilis').value,durasiMenit:durasi,questionIds:ids});
+        const r=await window.phelasApi('publishQuestionPackage',{packageId:state.paketBuilder.idPaket,judul:title,mapel,tingkat,kelas:classes,tanggal,jamMulai,jamSelesai,examToken:document.getElementById('psPubToken').value.trim().toUpperCase(),modeRilis:document.getElementById('psPubRilis').value,durasiMenit:durasi,questionIds:ids});
         document.getElementById('psPublishModal').classList.add('hidden');state.paketBuilder.idPaket=r.idPaket;await psLoadBankData();await refreshSchedulesFromServer();notifyToast('Paket '+r.idPaket+' diterbitkan untuk '+r.jumlahKelas+' kelas. Jadwal masuk ke Daftar Jadwal Asesmen.','success');
         const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
       }catch(e){notifyToast('Gagal publikasi: '+e.message,'error');}
