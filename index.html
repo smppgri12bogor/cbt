@@ -481,6 +481,18 @@ body.print-mode-back .cbt-card-front {
               </div>
               <button type="button" onclick="saveSchoolBranding()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold w-fit">Simpan Pengaturan</button>
             </div>
+
+            <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
+              <div>
+                <h3 class="font-semibold text-base">Pengaturan Akses</h3>
+                <p class="text-brand-muted mt-0.5">Jika dicentang, pembatasan berlaku: fitur disembunyikan dari semua akun selain Super Admin.</p>
+              </div>
+              <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accPublikasi" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan tombol &quot;Publikasi&quot; kecuali Super Admin</span></label>
+              <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accRapor" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Cetak Rapor A4&quot; di sidebar kecuali Super Admin</span></label>
+              <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accKisi" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Kisi-Kisi, Kuota &amp; AI&quot; di sidebar kecuali Super Admin</span></label>
+              <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accMonitoring" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Monitoring&quot; di sidebar kecuali Super Admin</span></label>
+              <button type="button" onclick="saveAccessSettings()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold w-fit">Simpan Pengaturan Akses</button>
+            </div>
           </div>
 
           <!-- Tema Lavender Manis (7 Preset + Custom + Corner + Font Size + Cute Touch + WCAG Contrast) -->
@@ -1055,7 +1067,7 @@ body.print-mode-back .cbt-card-front {
     <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp PDF<input id="psImportPdf" type="file" accept=".pdf" class="hidden" onchange="importQuestionFile(event)"></label>
     <button onclick="switchGuruBankSubTab('koreksi');renderEssayGradingQueue()" class="px-2 py-1 bg-warning-container text-warning-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">Koreksi Uraian</button>
     <button onclick="psOpenStudentPreview()" class="px-2 py-1 bg-brand-secondarySoft text-brand-onSecondarySoft text-[10px] leading-tight font-semibold hover:opacity-90 transition inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">smartphone</span> Buka Pratinjau Ujian Siswa (HP)</button>
-    <button onclick="psOpenPublishModal()" class="px-2 py-1 bg-brand-primary text-brand-onPrimary text-[10px] leading-tight font-semibold hover:opacity-90 transition">📤 Publikasi</button>
+    <button id="psPublishBtnTop" onclick="psOpenPublishModal()" class="px-2 py-1 bg-brand-primary text-brand-onPrimary text-[10px] leading-tight font-semibold hover:opacity-90 transition">📤 Publikasi</button>
     <button onclick="psResetBuilder()" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">🆕 Baru</button>
   </div>
 </div>
@@ -1977,7 +1989,7 @@ function writeResponsesBatch_(sessionId, rows) {
     }
 
     function renderRoleSidebars() {
-      const groups = getSidebarMenusForRole(state.currentRole).map(g=>({...g,items:g.items.filter(it=>it.view!=='rapor'||state.currentRole!=='guru'||!!state.currentUser?.wali)}));
+      const groups = getSidebarMenusForRole(state.currentRole).map(g=>({...g,items:g.items.filter(it=>(it.view!=='rapor'||state.currentRole!=='guru'||!!state.currentUser?.wali)&&!isViewRestricted(it.view))})).filter(g=>g.items.length);
       const html = groups.map(g => `
         <div class="flex flex-col gap-1">
           <p class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-brand-muted">${esc(g.group)}</p>
@@ -2027,6 +2039,7 @@ function writeResponsesBatch_(sessionId, rows) {
               { view: 'admin-pengaturan', label: 'Tema', icon: 'palette' }
             ];
         if(state.currentRole==='guru'&&!state.currentUser?.wali){const ri=quickItems.findIndex(q=>q.view==='rapor');if(ri>=0)quickItems.splice(ri,1);}
+        for(let qi=quickItems.length-1;qi>=0;qi--){if(isViewRestricted(quickItems[qi].view))quickItems.splice(qi,1);}
         bottomNav.innerHTML = quickItems.map(q => `
           <button type="button" onclick="navigateTo('${q.view}')" class="flex flex-col items-center py-1 px-2 rounded-btn ${state.currentView === q.view ? 'text-brand-primary font-bold' : 'text-brand-muted'}">
             <span class="material-symbols-outlined text-[20px]">${q.icon}</span>
@@ -2052,6 +2065,7 @@ function writeResponsesBatch_(sessionId, rows) {
     }
 
     function navigateTo(viewName, subTab = null) {
+      if (isViewRestricted(viewName)) { viewName = 'guru-bank-soal'; subTab = null; }
       state.currentView = viewName;
       persistState();
 
@@ -2080,9 +2094,10 @@ function writeResponsesBatch_(sessionId, rows) {
 
       updateTopBarSession();
       renderRoleSidebars();
+      applyAccessSettings();
 
       if (viewName === 'admin-dashboard') loadAdminDashboard();
-      if (viewName === 'admin-pengaturan') { renderThemePresetCards(); ['setPrincipal','setLogo','setLetterhead','setSignature'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[state.schoolPrincipal,state.schoolLogo,state.schoolLetterhead,state.schoolSignature][i]||'';}); }
+      if (viewName === 'admin-pengaturan') { renderThemePresetCards(); populateAccessSettingsForm(); ['setPrincipal','setLogo','setLetterhead','setSignature'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[state.schoolPrincipal,state.schoolLogo,state.schoolLetterhead,state.schoolSignature][i]||'';}); }
       if (viewName === 'admin-master') { renderDataMasterLists(); loadMasterAkunOptions(); }
       if (viewName === 'admin-peserta') toggleStudentCardsPreview(true);
       if (viewName === 'admin-jadwal') { refreshSchedulesFromServer(); renderSchedulesTable(); }
@@ -3303,6 +3318,45 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const rows=state.students.map(s=>({Kode:s.code,Nama:s.name,Kelas:s.kelas,Ruang:s.ruang,Status:s.status||'Aktif'}));
       const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Data_Siswa'); XLSX.writeFile(wb,'Data_Siswa_PHELAS.xlsx');
     }
+    // ===== PENGATURAN AKSES (pembatasan fitur selain Super Admin) =====
+    function getAccessSettings() {
+      const a = state.accessSettings || {};
+      return { publikasi: !!a.publikasi, rapor: !!a.rapor, kisi: !!a.kisi, monitoring: !!a.monitoring };
+    }
+    function isViewRestricted(view) {
+      if (state.currentRole === 'admin' || state.currentRole === 'siswa' || !state.currentRole) return false;
+      const a = getAccessSettings();
+      return (view === 'rapor' && a.rapor) || (view === 'kisi-ai' && a.kisi) || (view === 'monitoring' && a.monitoring);
+    }
+    function applyAccessSettings() {
+      const btn = document.getElementById('psPublishBtnTop');
+      if (btn) btn.classList.toggle('hidden', state.currentRole !== 'admin' && getAccessSettings().publikasi);
+    }
+    function populateAccessSettingsForm() {
+      const a = getAccessSettings();
+      [['accPublikasi', a.publikasi], ['accRapor', a.rapor], ['accKisi', a.kisi], ['accMonitoring', a.monitoring]].forEach(([id, v]) => {
+        const el = document.getElementById(id); if (el) el.checked = !!v;
+      });
+    }
+    async function saveAccessSettings() {
+      const chk = id => !!document.getElementById(id)?.checked;
+      const a = { publikasi: chk('accPublikasi'), rapor: chk('accRapor'), kisi: chk('accKisi'), monitoring: chk('accMonitoring') };
+      state.accessSettings = a; persistState(); applyAccessSettings(); renderRoleSidebars();
+      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Tersimpan di perangkat ini saja. Hubungkan Spreadsheet & login Super Admin agar berlaku untuk Guru.', 'warning');
+      try {
+        await window.phelasApi('saveAccessSettings', { akses: a });
+        notifyToast('Pengaturan Akses tersimpan dan berlaku untuk semua akun.', 'success');
+      } catch (e) { notifyToast(e.message, 'error'); }
+    }
+    async function refreshAccessSettings() {
+      if (!window.phelasApi || !window.phelasSession?.token || !state.currentRole || state.currentRole === 'siswa') return;
+      try {
+        const r = await window.phelasApi('getAccessSettings');
+        state.accessSettings = r.akses || {}; persistState(); applyAccessSettings(); renderRoleSidebars();
+        if (isViewRestricted(state.currentView)) navigateTo('guru-bank-soal');
+        if (state.currentView === 'admin-pengaturan') populateAccessSettingsForm();
+      } catch (e) { /* abaikan: tetap pakai pengaturan terakhir */ }
+    }
     async function saveSchoolBranding() {
       if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Login dengan akun Super Admin dan hubungkan Spreadsheet terlebih dahulu.', 'warning');
       try {
@@ -4308,6 +4362,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       setCornerStyle(state.cornerStyle || 'rounded');
       setCuteTouch(state.cuteTouch);
       navigateTo(state.currentView || 'login');
+      setTimeout(refreshAccessSettings, 1200);
+      setInterval(() => { if (!document.hidden) refreshAccessSettings(); }, 60000);
     });
   </script>
 
@@ -4380,6 +4436,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         SES.token = j.token; sessionStorage.setItem('phelas_tok', j.token); META = null; state.srvJadwals = j.jadwals || [];
         const u = j.user, role = u.role === 'Super Admin' ? 'admin' : u.role === 'Guru' ? 'guru' : 'siswa';
         state.currentRole = role;
+        state.accessSettings = j.akses || {};
         state.currentUser = { name: u.nama, role: role === 'admin' ? 'SUPER_ADMIN' : role.toUpperCase(), code: u.kode, kelas: u.kelas || '', kelasDiampu:u.kelas || '', mapelDiampu:u.mapelDiampu || u.mengajar || u.Mengajar || '', mengajar:u.mengajar || u.mapelDiampu || '', wali:!!u.wali, ruang: u.ruang || '' };
         if (role === 'siswa') {
           if (!state.students.find(s => s.code === u.kode)) state.students.push({ id: 'S' + u.kode, code: u.kode, name: u.nama, kelas: u.kelas, ruang: u.ruang, nis: u.nis });
@@ -5417,6 +5474,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       box.innerHTML=psAvailableClasses().map(k=>`<label class="flex items-center gap-1 px-1.5 py-0.5 rounded cursor-pointer text-[10px] font-mono ${state.paketBuilder.kelasTarget.includes(k)?'bg-brand-primary text-brand-onPrimary':'bg-brand-surfaceCard border border-brand-border'}"><input type="checkbox" ${state.paketBuilder.kelasTarget.includes(k)?'checked':''} onchange="psTogglePublishKelas('${esc(k)}',this.checked)" class="hidden" />${esc(k)}</label>`).join('');
     }
     function psOpenPublishModal(){
+      if(state.currentRole!=='admin'&&getAccessSettings().publikasi)return notifyToast('Publikasi hanya dapat dilakukan oleh Super Admin.','warning');
       psEnsureState();
       if(!state.paketBuilder.items.length)return notifyToast('Tambahkan minimal satu butir.','warning');
       if(!psAvailableClasses().length){notifyToast('Belum ada kelas yang bisa dipilih. Minta Super Admin mengisi kolom Kelas pada Database Akun.','warning');return;}
