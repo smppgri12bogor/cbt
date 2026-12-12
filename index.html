@@ -100,6 +100,13 @@
     html {
       font-size: var(--base-font-size);
     }
+    .ps-rich-editor:empty:before{content:attr(data-placeholder);color:var(--phelas-muted);opacity:.75;pointer-events:none}
+    .ps-rich-editor{min-height:3.4rem;line-height:1.55;overflow-wrap:anywhere}
+    .ps-rich-editor:focus{outline:2px solid var(--phelas-primary);outline-offset:1px}
+    .ps-rich-editor table{border-collapse:collapse;width:100%}
+    .ps-rich-editor td,.ps-rich-editor th{border:1px solid #94a3b8;padding:6px;min-width:48px}
+    .ps-rich-editor blockquote{border-left:3px solid var(--phelas-primary);padding-left:10px;margin:6px 0}
+
 
     body {
       background-color: var(--phelas-surface);
@@ -180,36 +187,12 @@ body.print-mode-back .cbt-card-front {
     margin: 10mm 12mm;
   }
 
-  body {
-    visibility: hidden !important;
-    background: #ffffff !important;
-  }
-
-  #studentCardsDrawer,
-  #studentCardsDrawer * {
-    visibility: visible !important;
-  }
-
-  #studentCardsDrawer .no-print {
-    display: none !important;
-  }
-
-  #studentCardsDrawer {
-    position: absolute !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100% !important;
-    border: none !important;
-    box-shadow: none !important;
-    background: #ffffff !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  #studentCardsGrid {
-    display: block !important;
-    width: 100% !important;
-  }
+  body * { visibility: hidden !important; }
+  #view-admin-peserta, #view-admin-peserta * { visibility: visible !important; }
+  #view-admin-peserta { display:block !important; position:absolute !important; top:0 !important; left:0 !important; width:100% !important; max-width:none !important; padding:0 !important; margin:0 !important; background:#fff !important; color:#000 !important; }
+  #view-admin-peserta .no-print { display:none !important; }
+  #studentCardsGrid { display:block !important; width:100% !important; }
+  #studentCardsGrid * { visibility:visible !important; }
 
   .cbt-print-sheet {
     display: block !important;
@@ -733,12 +716,7 @@ body.print-mode-back .cbt-card-front {
         <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2.5">
             <input id="monSearchInput" type="search" oninput="renderMonitoringTable()" placeholder="Cari nama, kode, atau kelas..." class="flex-1 min-w-[200px] min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3.5 text-sm" />
-            <select id="monRoomSelect" onchange="renderMonitoringTable()" class="min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs">
-              <option value="">Semua Ruang</option>
-              <option value="Ruang 01">Ruang 01</option>
-              <option value="Ruang 02">Ruang 02</option>
-              <option value="Ruang 03">Ruang 03</option>
-            </select>
+            <select id="monRoomSelect" onchange="renderMonitoringTable()" class="min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs"><option value="">Semua Ruang</option></select>
             <select id="monStatusSelect" onchange="renderMonitoringTable()" class="min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs">
               <option value="">Semua Status</option>
               <option value="Mengerjakan">Mengerjakan</option>
@@ -1200,6 +1178,26 @@ body.print-mode-back .cbt-card-front {
           <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-brand-surfaceLow text-brand-muted"><tr><th class="p-3">Soal</th><th class="p-3">Mapel</th><th class="p-3">Bentuk</th><th class="p-3">Terakhir diubah</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="psDraftRows" class="divide-y divide-brand-border/50"><tr><td colspan="5" class="p-4 text-center text-brand-muted">Memuat draf…</td></tr></tbody></table></div>
         </div>
 
+<div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')"><div class="max-w-5xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Toolbar Lengkap Editor Soal</h3><button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="px-3 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>
+<div class="flex flex-wrap gap-1.5 mb-3">
+<button onclick="psRichCommand('undo')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Undo</button><button onclick="psRichCommand('redo')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Redo</button><button onclick="psRichCommand('bold')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs font-bold">Bold</button><button onclick="psRichCommand('italic')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs italic">Italic</button><button onclick="psRichCommand('underline')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs underline">Underline</button><button onclick="psRichCommand('strikeThrough')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs line-through">Strikethrough</button><button onclick="psRichCommand('subscript')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Subscript</button><button onclick="psRichCommand('superscript')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Superscript</button>
+<button onclick="psRichCommand('insertUnorderedList')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Bullet list</button><button onclick="psRichCommand('insertOrderedList')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Numbering</button><button onclick="psRichCommand('indent')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Indentation</button><button onclick="psRichCommand('formatBlock','blockquote')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Blockquote</button><button onclick="psRichCommand('insertHorizontalRule')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Horizontal line</button><button onclick="psRichCommand('removeFormat')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Clear formatting</button>
+<button onclick="psOpenTableModal()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Insert table</button><button onclick="psRichImage()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Insert image</button><button onclick="psRichLink()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Hyperlink</button><button onclick="psRichEquation()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Equation</button><button onclick="psRichSymbol()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Symbol</button><button onclick="psRichAudio()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Audio</button><button onclick="psRichVideo()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Video</button>
+</div><div class="flex flex-wrap gap-2 items-center border-t border-brand-border pt-3">
+<label class="text-xs">Font family <select onchange="psRichCommand('fontName',this.value)" class="rounded border bg-brand-surfaceLow p-1"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Amiri</option><option>Noto Sans Arabic</option><option>Scheherazade New</option></select></label>
+<label class="text-xs">Font size <select onchange="psRichCommand('fontSize',this.value)" class="rounded border bg-brand-surfaceLow p-1"><option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option></select></label><label class="text-xs">Text color <input type="color" onchange="psRichCommand('foreColor',this.value)"></label><label class="text-xs">Highlight <input type="color" value="#fff59d" onchange="psRichCommand('hiliteColor',this.value)"></label>
+<label class="text-xs">Alignment <select onchange="psRichCommand(this.value)" class="rounded border bg-brand-surfaceLow p-1"><option value="justifyLeft">Left</option><option value="justifyCenter">Center</option><option value="justifyRight">Right</option><option value="justifyFull">Justify</option></select></label><button onclick="psSetDirection('ltr')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">LTR</button><button onclick="psSetDirection('rtl')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">RTL</button><button onclick="psOpenArabicKeyboard()" class="px-2 py-1 rounded bg-brand-secondarySoft text-xs">Keyboard Arab + Harakat</button><label class="text-xs">Line height <select onchange="if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value" class="rounded border bg-brand-surfaceLow p-1"><option value="1.2">1.2</option><option value="1.5" selected>1.5</option><option value="1.8">1.8</option><option value="2">2.0</option></select></label></div>
+<div id="psArabicKeyboard" class="hidden mt-3 flex flex-wrap gap-1" dir="rtl"></div><div class="flex flex-wrap gap-1 mt-3 border-t border-brand-border pt-3 text-xs"><b>Operasi tabel (pilih sel):</b><button onclick="psTableAction('addRow')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Tambah baris</button><button onclick="psTableAction('delRow')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Hapus baris</button><button onclick="psTableAction('addCol')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Tambah kolom</button><button onclick="psTableAction('delCol')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Hapus kolom</button><button onclick="psTableAction('merge')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Merge cell</button><button onclick="psTableAction('split')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Split cell</button></div></div></div>
+<div id="psTableModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-md mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-3">Insert Table</h3><div class="grid grid-cols-2 gap-3 text-xs"><label>Jumlah baris<input id="psTableRows" type="number" min="1" max="30" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Jumlah kolom<input id="psTableCols" type="number" min="1" max="15" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Lebar tabel<select id="psTableWidth" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option>100%</option><option>75%</option><option>50%</option></select></label><label>Lebar kolom<input id="psTableColWidth" type="text" placeholder="mis. 120px atau 25%" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Alignment<select id="psTableAlign" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option value="left">Kiri</option><option value="center">Tengah</option><option value="right">Kanan</option></select></label></div><label class="flex gap-2 items-center mt-3 text-xs"><input id="psTableHeader" type="checkbox" checked> Header</label><label class="flex gap-2 items-center mt-2 text-xs"><input id="psTableBorder" type="checkbox" checked> Border</label><div class="flex justify-end gap-2 mt-4"><button onclick="document.getElementById('psTableModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertTable()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan</button></div></div></div>
+<div id="psEquationModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-xl mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-2">Equation Editor</h3><div class="space-y-2 mb-3 text-xs">
+<div><b>Matematika dasar:</b> <button onclick="psEquationTemplate('\\\\frac{a}{b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pecahan</button> <button onclick="psEquationTemplate('x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pangkat</button> <button onclick="psEquationTemplate('x_{i}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Indeks</button> <button onclick="psEquationTemplate('\\\\sqrt{x}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Akar</button> <button onclick="psEquationTemplate('p\\\\%')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persentase</button> <button onclick="psEquationTemplate('\\\\left|x\\\\right|')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Nilai mutlak</button></div>
+<div><b>Aljabar:</b> <button onclick="psEquationTemplate('ax+b=0')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persamaan</button> <button onclick="psEquationTemplate('x\\\\leq y')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pertidaksamaan</button> <button onclick="psEquationTemplate('f(x)=x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Fungsi</button> <button onclick="psEquationTemplate('\\\\begin{bmatrix}a&b\\\\\\\\c&d\\\\end{bmatrix}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Matriks</button> <button onclick="psEquationTemplate('\\\\det(A)')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Determinan</button></div>
+<div><b>Geometri:</b> <button onclick="psEquationTemplate('\\\\angle ABC')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Sudut</button> <button onclick="psEquationTemplate('\\\\triangle ABC')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Segitiga</button> <button onclick="psEquationTemplate('C=2\\\\pi r')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Lingkaran</button> <button onclick="psEquationTemplate('V=\\\\frac{1}{3}\\\\pi r^{2}t')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Bangun ruang</button> <button onclick="psEquationTemplate('\\\\vec{v}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Vektor</button></div>
+<div><b>Statistika:</b> <button onclick="psEquationTemplate('\\\\bar{x}=\\\\frac{\\\\sum x_i}{n}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Mean</button> <button onclick="psEquationTemplate('Me')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Median</button> <button onclick="psEquationTemplate('Mo')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Modus</button> <button onclick="psEquationTemplate('\\\\sigma^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Varians</button> <button onclick="psEquationTemplate('\\\\sigma')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Simpangan baku</button> <button onclick="psEquationTemplate('P(A)=\\\\frac{n(A)}{n(S)}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Peluang</button></div>
+<div><b>Kalkulus:</b> <button onclick="psEquationTemplate('\\\\lim_{x\\\\to a}f(x)')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Limit</button> <button onclick="psEquationTemplate("\\\\frac{dy}{dx}")" class="px-2 py-1 rounded bg-brand-surfaceHigh">Turunan</button> <button onclick="psEquationTemplate('\\\\int_a^b f(x)dx')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Integral</button> <button onclick="psEquationTemplate('\\\\sum_{i=1}^{n}x_i')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Sigma</button></div>
+<div><b>Fisika:</b> <button onclick="psEquationTemplate('m')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Besaran</button> <button onclick="psEquationTemplate('m\\\\cdot s^{-1}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Satuan</button> <button onclick="psEquationTemplate('s= v_0t+\\\\frac{1}{2}at^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Rumus gerak</button> <button onclick="psEquationTemplate('F=ma')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Gaya</button> <button onclick="psEquationTemplate('E=mc^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Energi</button> <button onclick="psEquationTemplate('V=IR')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Listrik</button></div>
+<div><b>Kimia:</b> <button onclick="psEquationTemplate('H_2O')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Rumus senyawa</button> <button onclick="psEquationTemplate('2H_2+O_2\\\\rightarrow 2H_2O')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Reaksi</button> <button onclick="psEquationTemplate('K_c=\\\\frac{[C]^c[D]^d}{[A]^a[B]^b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Kesetimbangan</button> <button onclick="psEquationTemplate('Na^{+}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Ion</button> <button onclick="psEquationTemplate('SO_4^{2-}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Subskrip</button></div>
+</div><label class="text-xs font-semibold">Formula LaTeX<textarea id="psEquationInput" oninput="psUpdateEquationPreview()" rows="3" class="mt-1 w-full rounded border bg-brand-surfaceLow p-2 font-mono text-sm"></textarea></label><div class="mt-3 p-3 rounded border bg-white text-black"><div class="text-xs text-slate-500 mb-1">Preview</div><div id="psEquationPreview" class="text-xl min-h-8"></div></div><div class="flex justify-end gap-2 mt-3"><button onclick="document.getElementById('psEquationModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertEquation()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan Formula</button></div></div></div>
 <div id="psDraftPreviewModal" class="hidden fixed inset-0 z-[85] bg-black/50 p-4 overflow-y-auto"><div class="max-w-2xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl"><div class="flex justify-between items-center gap-2"><h3 class="font-headline text-lg">Pratinjau Draf Soal</h3><button type="button" onclick="document.getElementById('psDraftPreviewModal').classList.add('hidden')" class="px-3 py-2 rounded-btn bg-brand-surfaceHigh">Tutup</button></div><div id="psDraftPreviewBody" class="mt-4 text-sm"></div></div></div>
 
 <div id="psBankModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')">
@@ -1293,7 +1291,7 @@ body.print-mode-back .cbt-card-front {
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div class="sm:col-span-3"><label class="block font-semibold mb-1">Butir Uraian</label><select id="essayQuestionSelect" onchange="selectEssayQuestion()" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"></select></div>
-              <div><label class="block font-semibold mb-1">Skor (0–10)</label><input id="essayScoreVal" type="number" min="0" max="10" value="9" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
+              <div><label class="block font-semibold mb-1">Skor (sesuai bobot butir)</label><input id="essayScoreVal" type="number" min="0" max="100" step="0.01" value="9" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
               <div class="sm:col-span-2"><label class="block font-semibold mb-1">Catatan Koreksi Guru</label><input id="essayCommentVal" type="text" value="Analisis logis dan runtut." class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
             </div>
             <div class="flex flex-wrap gap-2"><button type="button" onclick="requestEssayAiGrade()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Rekomendasi Skor AI</button><button type="button" onclick="saveEssayGrading()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Setujui / Simpan Skor &amp; Perbarui Nilai</button></div>
@@ -2643,19 +2641,13 @@ function toggleStudentCardsPreview(forceOpen = false) {
 }
 function printStudentCards(side = 'front') {
   toggleStudentCardsPreview(true);
-  document.body.classList.remove('print-mode-front', 'print-mode-back');
-  document.body.classList.add(side === 'back' ? 'print-mode-back' : 'print-mode-front');
-
-  const cleanup = () => {
-    document.body.classList.remove('print-mode-front', 'print-mode-back');
-    window.removeEventListener('afterprint', cleanup);
-  };
-  window.addEventListener('afterprint', cleanup);
-
-  setTimeout(() => {
-    window.print();
-    setTimeout(cleanup, 1000);
-  }, 150);
+  const section=document.getElementById('view-admin-peserta'), wasHidden=!!section?.classList.contains('hidden');
+  section?.classList.remove('hidden');
+  document.body.classList.remove('print-mode-front','print-mode-back');
+  document.body.classList.add(side==='back'?'print-mode-back':'print-mode-front');
+  const cleanup=()=>{document.body.classList.remove('print-mode-front','print-mode-back');if(wasHidden)section?.classList.add('hidden');window.removeEventListener('afterprint',cleanup);};
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(()=>{window.print();setTimeout(cleanup,1200);},250);
 }
 
     function scheduleSortKey(sc){return String(sc.date||'').slice(0,10)+' '+formatCleanTime(sc.startTime);}
@@ -2796,6 +2788,8 @@ function printStudentCards(side = 'front') {
     }
 
     function renderMonitoringTable() {
+      const roomSelect=document.getElementById('monRoomSelect');
+      if(roomSelect){const selected=roomSelect.value;const names=[...new Set((state.rooms||[]).map(r=>String(r.name||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));roomSelect.innerHTML='<option value="">Semua Ruang</option>'+names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(names.includes(selected))roomSelect.value=selected;}
       const isAdmin = state.currentRole === 'admin';
       document.getElementById('guruReadOnlyMonitorNotice').classList.toggle('hidden', isAdmin);
       document.getElementById('adminMonitorMassToolbar').classList.toggle('hidden', !isAdmin);
@@ -3976,9 +3970,9 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       document.getElementById('essaySelectedAnswer').textContent=r.jawaban||'Jawaban kosong';
       document.getElementById('essayScoreVal').value=r.skor!==''&&r.skor!==null?r.skor:'';
       document.getElementById('essayCommentVal').value=r.komentar||'';
-      document.getElementById('essayAiFeedback').textContent=r.skor!==''&&r.skor!==null?'Skor tersimpan: '+r.skor+'/10 · Nilai akhir dihitung ulang di server.':'Belum dinilai.';
+      document.getElementById('essayScoreVal').max=Math.min(Number(r.bobot)||100,Number(r.remainingScore??100));document.getElementById('essayScoreHint').textContent='Bobot soal: '+(r.bobot||0)+' · Sisa nilai total siswa: '+(r.remainingScore??100)+' · Maksimum skor butir mengikuti keduanya.';document.getElementById('essayAiFeedback').textContent=r.skor!==''&&r.skor!==null?'Skor tersimpan: '+r.skor+' poin. Nilai akhir dihitung ulang di server.':'Belum dinilai.';
     }
-    function selectEssayQuestion(){selectedEssayQuestionId=document.getElementById('essayQuestionSelect')?.value||'';const r=currentEssayQueueRow();if(!r)return;document.getElementById('essaySelectedAnswer').textContent=r.jawaban||'Jawaban kosong';document.getElementById('essayScoreVal').value=r.skor!==''&&r.skor!==null?r.skor:'';document.getElementById('essayCommentVal').value=r.komentar||'';document.getElementById('essayAiFeedback').textContent=r.skor!==''&&r.skor!==null?'Skor tersimpan: '+r.skor+'/10':'Belum dinilai.';}
+    function selectEssayQuestion(){selectedEssayQuestionId=document.getElementById('essayQuestionSelect')?.value||'';const r=currentEssayQueueRow();if(!r)return;document.getElementById('essaySelectedAnswer').textContent=r.jawaban||'Jawaban kosong';document.getElementById('essayScoreVal').value=r.skor!==''&&r.skor!==null?r.skor:'';document.getElementById('essayCommentVal').value=r.komentar||'';document.getElementById('essayScoreVal').max=Math.min(Number(r.bobot)||100,Number(r.remainingScore??100));document.getElementById('essayScoreHint').textContent='Bobot soal: '+(r.bobot||0)+' · Sisa nilai total siswa: '+(r.remainingScore??100)+' · Maksimum skor butir mengikuti keduanya.';document.getElementById('essayAiFeedback').textContent=r.skor!==''&&r.skor!==null?'Skor tersimpan: '+r.skor+' poin':'Belum dinilai.';}
     async function requestEssayAiGrade() {
       const r=currentEssayQueueRow();if(!r)return notifyToast('Pilih jawaban siswa dan butir uraian terlebih dahulu.','warning');
       if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan ke Spreadsheet terlebih dahulu.','warning');
@@ -3992,7 +3986,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     async function saveEssayGrading() {
       const r=currentEssayQueueRow();if(!r)return notifyToast('Pilih jawaban uraian terlebih dahulu.','warning');
       const score=Number(document.getElementById('essayScoreVal').value),comment=document.getElementById('essayCommentVal').value.trim();
-      if(!Number.isFinite(score)||score<0||score>10)return notifyToast('Skor harus berada pada rentang 0 sampai 10.','warning');
+      const maxScore=Math.min(Number(r.bobot)||100,Number(r.remainingScore??100));if(!Number.isFinite(score)||score<0||score>maxScore+0.0001)return notifyToast('Skor tidak boleh melebihi '+maxScore.toFixed(2)+' poin (bobot butir dan sisa nilai maksimal 100).','warning');
       if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan Spreadsheet dan login terlebih dahulu.','warning');
       try{const out=await window.phelasApi('saveEssayGrade',{kodeSiswa:r.kodeSiswa,idJadwal:r.idJadwal,idSoal:r.idSoal,skor:score,komentar:comment});
         notifyToast('Skor uraian tersimpan. Nilai akhir siswa diperbarui di Spreadsheet.','success');
@@ -4216,6 +4210,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const sizeCls = state.exam.fontScale === 2 ? 'text-lg' : state.exam.fontScale === 1 ? 'text-base' : 'text-sm';
       const isRtl = q.dir === 'RTL';
       const cur = state.exam.answers[q.id];
+      const safeRichHtml = value => {const doc=new DOMParser().parseFromString(String(value||''),'text/html');doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(n=>n.remove());doc.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==='src'||a.name==='href')&&!/^(https?:|data:image\/(png|jpeg|gif|webp);base64,)/i.test(a.value)))n.removeAttribute(a.name);}));return doc.body.innerHTML;};
 
       let bodyHtml = '';
       if (q.type === 'Menjodohkan') {
@@ -4253,10 +4248,11 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           <span class="px-2.5 py-0.5 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft text-xs font-semibold">${esc(q.type)}</span>
           <span class="text-xs font-mono text-brand-muted">${esc(q.category)} ${isRtl ? '· Bahasa Arab RTL' : ''}</span>
         </div>
-        <p dir="${isRtl ? 'rtl' : 'ltr'}" class="${isRtl ? 'font-arabic text-xl leading-loose text-right' : `${sizeCls} leading-relaxed font-medium`}">${esc(q.stem)}</p>
+        <div dir="${isRtl ? 'rtl' : 'ltr'}" class="${isRtl ? 'font-arabic text-xl leading-loose text-right' : `${sizeCls} leading-relaxed font-medium`}">${safeRichHtml(q.stem)}</div>
         ${(q.gambar||q.media) && /^https?:\/\//i.test(q.gambar||q.media) ? `<img src="${esc(q.gambar||q.media)}" alt="Gambar soal" class="max-w-full max-h-80 rounded-panel border border-brand-border object-contain" />` : ''}
         ${bodyHtml}
       `;
+      if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([document.getElementById('examQuestionViewport')]);
     }
 
     function toggleComplexOption(qId, opt) {
@@ -5073,7 +5069,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const g = (String(S().currentUser.kelas).match(/\d+/) || [''])[0], kelasSiswa=String(S().currentUser.kelas||'').trim(), js = S().srvJadwals || [], j = js.find(x => S().selJadwalId && String(x.ID_Jadwal) === String(S().selJadwalId)) || js.find(x => String(x.Kelas||'').trim()===kelasSiswa && x.Status === 'Berlangsung' && tm(x.Tingkat, g)) || js.find(x => String(x.Kelas||'').trim()===kelasSiswa && x.Status !== 'Selesai' && tm(x.Tingkat, g)) || js.find(x => !x.Kelas && x.Status === 'Berlangsung' && tm(x.Tingkat, g)) || js.find(x => !x.Kelas && x.Status !== 'Selesai' && tm(x.Tingkat, g));
       if (!j) return toast('Belum ada ujian berlangsung untuk kelas Anda.', 'warning');
       return api('getStudentExamPackage', { idJadwal: j.ID_Jadwal, examToken: ($('stuTokenInput').value || '').trim().toUpperCase() }).then(r => {
-        const qs = (r.soal || []).map(q => ({ id: q.id, type: q.bentuk, category: q.kategori, dir: AR.test(q.pertanyaan) ? 'RTL' : 'LTR', stem: (q.stimulus ? q.stimulus + '\n\n' : '') + q.pertanyaan, options: q.opsi || [], gambar: q.gambar || '', media:q.media||'' }));
+        const qs = (r.soal || []).map(q => ({ id: q.id, type: q.bentuk, category: q.kategori, dir: AR.test(q.pertanyaan) ? 'RTL' : 'LTR', stem: (q.stimulus ? q.stimulus + '<br><br>' : '') + q.pertanyaan, options: q.opsi || [], gambar: q.gambar || '', media:q.media||'' }));
         if (!qs.length) return toast('Paket soal belum disetujui/kosong. Hubungi pengawas.', 'warning');
         const st = S(), rs = r.resume || {}; st.questions = qs; st.activeJadwalId = j.ID_Jadwal;
         st.exam = { idx: 0, remainingSec: rs.sisaDetik > 0 ? rs.sisaDetik : num(r.jadwal.DurasiMenit) * 60, answers: rs.answers || {}, doubts: {}, fontScale: 0, violations: 0, submitted: false, finalScore: null };
@@ -5158,7 +5154,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       psEnsureState();const items=state.paketBuilder.items;
       const c=document.getElementById('psCountBadge'),w=document.getElementById('psBobotBadge'),empty=document.getElementById('psEmptyState');
       if(c)c.textContent=items.length+' butir';
-      if(w)w.textContent='Bobot: '+items.reduce((s,x)=>s+Number(x.Bobot||0),0).toFixed(2).replace(/\.00$/,'');
+      const total=items.reduce((s,x)=>s+Math.max(0,Number(x.Bobot)||0),0);
+      if(w){w.textContent='Bobot: '+total.toFixed(2).replace(/\.00$/,'')+'/100';w.className='px-1.5 py-0.5 rounded-full border text-[10px] leading-tight font-mono '+(Math.abs(total-100)<0.001?'bg-success-container border-success text-success-onContainer':'bg-warning-container border-warning text-warning-onContainer');}
       if(empty)empty.classList.toggle('hidden',items.length>0);
     }
     function psRenderKelasChips(){
@@ -5188,6 +5185,86 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       c.innerHTML=state.paketBuilder.items.map((it,i)=>psRenderOneItem(it,i)).join('');
       psUpdateBadges();if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([c]);
     }
+    function psEditorHtml(value){
+      const raw=String(value||'');
+      if(!/<\/?[a-z][^>]*>/i.test(raw))return esc(raw).replace(/\r?\n/g,'<br>');
+      const doc=new DOMParser().parseFromString(raw,'text/html');
+      doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(n=>n.remove());
+      doc.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{
+        if(/^on/i.test(a.name)||((a.name==='src'||a.name==='href')&&!/^(https?:|data:image\/(png|jpeg|gif|webp);base64,)/i.test(a.value)))n.removeAttribute(a.name);
+      }));
+      return doc.body.innerHTML;
+    }
+    let psActiveEditor={idx:-1,field:'Pertanyaan',el:null};
+    function psSetActiveEditor(idx,field,el){psActiveEditor={idx,field,el};}
+    function psRichCommand(cmd,value=null){
+      const el=psActiveEditor.el;if(!el)return notifyToast('Klik area teks soal terlebih dahulu.','warning');
+      el.focus();document.execCommand(cmd,false,value);el.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    function psInsertHtml(html){
+      const el=psActiveEditor.el;if(!el)return notifyToast('Pilih area teks soal terlebih dahulu.','warning');
+      el.focus();document.execCommand('insertHTML',false,html);el.dispatchEvent(new Event('input',{bubbles:true}));
+      if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([el]);
+    }
+    function psRichLink(){const url=prompt('Masukkan URL tautan:','https://');if(url)psRichCommand('createLink',url);}
+    function psRichImage(){const url=prompt('URL gambar:','https://');if(url)psInsertHtml('<img src="'+url.replace(/"/g,'&quot;')+'" alt="Gambar soal" style="max-width:100%">');}
+    function psRichAudio(){const url=prompt('URL audio (mp3/ogg/wav):','https://');if(url)psInsertHtml('<audio controls preload="metadata" src="'+url.replace(/"/g,'&quot;')+'"></audio>');}
+    function psRichVideo(){const url=prompt('URL video (mp4/webm):','https://');if(url)psInsertHtml('<video controls playsinline style="max-width:100%" src="'+url.replace(/"/g,'&quot;')+'"></video>');}
+    function psEquationTemplate(t){const i=document.getElementById('psEquationInput');i.value+=(i.value?' ':'')+t;psUpdateEquationPreview();}
+    function psRichEquation(){
+      const dlg=document.getElementById('psEquationModal');dlg.classList.remove('hidden');
+      const inp=document.getElementById('psEquationInput');inp.value='\\frac{a}{b}';psUpdateEquationPreview();
+    }
+    function psUpdateEquationPreview(){
+      const inp=document.getElementById('psEquationInput'),out=document.getElementById('psEquationPreview');
+      if(out){out.innerHTML='\\('+String(inp?.value||'').replace(/</g,'&lt;')+'\\)';if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([out]);}
+    }
+    function psEditEquation(node){const old=node?.getAttribute('data-latex')||'';const value=prompt('Edit formula LaTeX:',old);if(value===null)return;const safe=value.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');node.setAttribute('data-latex',safe);node.textContent='\\\\('+value+'\\\\)';psActiveEditor.el?.dispatchEvent(new Event('input',{bubbles:true}));if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([node]);}
+    function psInsertEquation(){
+      const latex=String(document.getElementById('psEquationInput')?.value||'').trim();if(!latex)return;
+      const encoded=latex.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+      psInsertHtml('<span class="ps-equation" data-latex="'+encoded+'" contenteditable="false" onclick="psEditEquation(this)">\\('+encoded+'\\)</span>');
+      document.getElementById('psEquationModal').classList.add('hidden');
+    }
+    function psRichSymbol(){const s=prompt('Ketik/pilih simbol: ± × ÷ ≤ ≥ ≠ ∞ ∑ √ π α β ° → ∈ ∩ ∪','±');if(s)psInsertHtml(s);}
+    function psOpenTableModal(){document.getElementById('psTableModal').classList.remove('hidden');}
+    function psInsertTable(){
+      const r=Math.max(1,Math.min(30,Number(document.getElementById('psTableRows').value)||3));
+      const c=Math.max(1,Math.min(15,Number(document.getElementById('psTableCols').value)||3));
+      const head=document.getElementById('psTableHeader').checked,border=document.getElementById('psTableBorder').checked;
+      const align=document.getElementById('psTableAlign').value,width=document.getElementById('psTableWidth').value||'100%',colWidth=document.getElementById('psTableColWidth').value||'';
+      let html='<table style="border-collapse:collapse;width:'+width+';text-align:'+align+'"><tbody>';
+      for(let i=0;i<r;i++){html+='<tr>';for(let j=0;j<c;j++){const tag=head&&i===0?'th':'td';html+='<'+tag+' style="'+(border?'border:1px solid #64748b;':'')+'padding:6px;min-width:40px;'+(colWidth?'width:'+colWidth+';':'')+'">'+(head&&i===0?'Header '+(j+1):'&nbsp;')+'</'+tag+'>';}html+='</tr>';}
+      psInsertHtml(html+'</tbody></table><p></p>');document.getElementById('psTableModal').classList.add('hidden');
+    }
+    function psTableCell(){const s=window.getSelection();return s?.anchorNode?.parentElement?.closest('td,th')||null;}
+    function psTableAction(action){
+      const cell=psTableCell(),row=cell?.parentElement,table=cell?.closest('table');if(!cell||!row||!table)return notifyToast('Letakkan kursor pada sel tabel terlebih dahulu.','warning');
+      const ri=row.rowIndex,ci=cell.cellIndex;
+      if(action==='addRow'){const nr=row.cloneNode(true);[...nr.cells].forEach(c=>c.innerHTML='&nbsp;');row.after(nr);}
+      if(action==='delRow'){if(table.rows.length>1)row.remove();}
+      if(action==='addCol'){[...table.rows].forEach(r=>{const nc=r.cells[Math.min(ci,r.cells.length-1)].cloneNode(true);nc.innerHTML='&nbsp;';r.insertBefore(nc,r.cells[ci+1]||null);});}
+      if(action==='delCol'){if(row.cells.length>1)[...table.rows].forEach(r=>r.cells[ci]?.remove());}
+      if(action==='merge'){if(cell.nextElementSibling){cell.colSpan+=cell.nextElementSibling.colSpan;cell.nextElementSibling.remove();}}
+      if(action==='split'){if(cell.colSpan>1){const span=cell.colSpan;cell.colSpan=1;for(let k=1;k<span;k++){const nc=cell.cloneNode(true);nc.colSpan=1;nc.innerHTML='&nbsp;';cell.after(nc);}}}
+      psActiveEditor.el?.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+    function psOpenArabicKeyboard(){
+      const chars=['ا','أ','إ','آ','ء','ؤ','ئ','ب','ت','ث','ج','ح','خ','د','ذ','ر','ز','س','ش','ص','ض','ط','ظ','ع','غ','ف','ق','ك','ل','م','ن','ه','و','ي','َ','ً','ُ','ٌ','ِ','ٍ','ّ','ْ','ٰ','ٓ','ۖ','ۗ','ۚ','ۛ','ۜ','۝'];
+      const box=document.getElementById('psArabicKeyboard');box.classList.toggle('hidden');
+      box.innerHTML='<div class="flex flex-wrap gap-1" dir="rtl">'+chars.map(ch=>'<button type="button" onclick="psInsertHtml(\''+ch+'\')" class="px-2 py-1 rounded bg-brand-secondarySoft text-brand-onSecondarySoft font-arabic">'+ch+'</button>').join('')+'</div>';
+    }
+    function psSetDirection(dir){if(!psActiveEditor.el)return;psActiveEditor.el.dir=dir;psActiveEditor.el.style.textAlign=dir==='rtl'?'right':'left';}
+    function psHandleRichPaste(idx,event,field){
+      const items=Array.from(event.clipboardData?.items||[]),imageItem=items.find(x=>x.type&&x.type.startsWith('image/'));
+      if(imageItem){event.preventDefault();const blob=imageItem.getAsFile();if(blob)psSetImageFromBlob(idx,blob);}
+    }
+    function psOpenRichToolbar(idx){
+      const card=document.querySelector('#psItemsContainer .ps-item-card[data-idx="'+idx+'"]');
+      const el=card?.querySelector('[data-ps-editor="question"]');if(!el)return;
+      el.focus();psSetActiveEditor(idx,'Pertanyaan',el);
+      document.getElementById('psRichToolbarModal').classList.remove('hidden');
+    }
    function psRenderOneItem(it, idx) {
   const bentukOpt = ['Pilihan Ganda', 'Pilihan Ganda Kompleks', 'Benar/Salah', 'Menjodohkan', 'Isian Singkat', 'Uraian']
     .map(b => `<option ${b === it.Bentuk ? 'selected' : ''}>${b}</option>`).join('');
@@ -5213,7 +5290,18 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
   }
 
   const imagePreview = it.GambarURL
-    ? `<div class="mt-2"><img src="${esc(it.GambarURL)}" alt="Ilustrasi soal ${idx + 1}" class="max-h-48 max-w-full rounded-panel border border-brand-border object-contain"><button type="button" onclick="psRemoveImage(${idx})" class="mt-1 text-[11px] text-danger underline">Hapus gambar</button></div>`
+    ? `<div class="mt-2 p-2 rounded-panel border border-brand-border bg-brand-surfaceLow" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
+        <div class="flex flex-wrap gap-1 mb-2">
+          <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
+          <button type="button" onclick="psRotateImage(${idx},-90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">↶ Putar</button>
+          <button type="button" onclick="psRotateImage(${idx},90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">Putar ↷</button>
+          <button type="button" onclick="psZoomImage(${idx},-10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">− Zoom</button>
+          <button type="button" onclick="psZoomImage(${idx},10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">+ Zoom</button>
+          <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px]">Hapus</button>
+        </div>
+        <div class="overflow-auto max-w-full"><img src="${esc(it.GambarURL)}" alt="Ilustrasi soal ${idx + 1}" onmouseup="psSaveImageSize(${idx},this)" style="width:${Number(it.GambarLebar)||360}px;max-width:none;transform:rotate(${Number(it.GambarRotasi)||0}deg) scale(${Math.max(.3,Math.min(2,Number(it.GambarZoom)||1))});transform-origin:center;resize:both;overflow:auto" class="rounded-panel border border-brand-border object-contain" /></div>
+        <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut gambar untuk mengubah ukuran.</p>
+      </div>`
     : '';
 
   return `<div class="ps-item-card rounded-panel bg-brand-surfaceCard border border-brand-border p-3 shadow-sm" data-idx="${idx}">
@@ -5227,13 +5315,16 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       </div>
       <div class="flex items-center gap-1">
         <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] cursor-pointer">+ Tambah Gambar<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
+        <button type="button" onclick="psOpenRichToolbar(${idx})" class="px-2 py-1 rounded bg-brand-secondarySoft text-brand-onSecondarySoft text-[11px] font-semibold">Toolbar Lengkap</button>
         <button type="button" onclick="psDuplicateItem(${idx})" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px]">⎘ Duplikat</button>
         <button type="button" onclick="psDeleteItem(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button>
       </div>
     </div>
     <div class="ps-item-body mt-3 flex flex-col gap-2" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
-      <textarea oninput="psEditField(${idx},'Stimulus',this.value)" onpaste="psHandlePaste(${idx},event,'question')" rows="2" placeholder="Stimulus" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm">${esc(it.Stimulus)}</textarea>
-      <textarea oninput="psEditField(${idx},'Pertanyaan',this.value)" onpaste="psHandlePaste(${idx},event,'question')" rows="3" placeholder="" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm font-medium">${esc(it.Pertanyaan)}</textarea>
+      <div class="text-[10px] font-semibold text-brand-muted">Stimulus / Wacana</div>
+      <div contenteditable="true" data-ps-editor="stimulus" onfocus="psSetActiveEditor(${idx},'Stimulus',this)" oninput="psEditField(${idx},'Stimulus',this.innerHTML)" onpaste="psHandleRichPaste(${idx},event,'Stimulus')" class="ps-rich-editor min-h-[54px] w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm" data-placeholder="Tulis stimulus atau wacana…">${psEditorHtml(it.Stimulus)}</div>
+      <div class="text-[10px] font-semibold text-brand-muted">Pertanyaan / Pokok Soal</div>
+      <div contenteditable="true" data-ps-editor="question" onfocus="psSetActiveEditor(${idx},'Pertanyaan',this)" oninput="psEditField(${idx},'Pertanyaan',this.innerHTML)" onpaste="psHandleRichPaste(${idx},event,'Pertanyaan')" class="ps-rich-editor min-h-[76px] w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm font-medium" data-placeholder="Tulis pertanyaan…">${psEditorHtml(it.Pertanyaan)}</div>
       ${imagePreview}
       ${extra}
     </div>
@@ -5314,7 +5405,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     async function psArchivePackage(id,action){try{if(!window.phelasApi||!window.phelasSession?.token){let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');const row=lib.find(x=>String(x.ID_Paket)===String(id));if(!row)throw new Error('Paket lokal tidak ditemukan.');row.Status='Diarsipkan';localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();notifyToast(action==='archive'?'Paket diarsipkan di perangkat.':'Paket dipulihkan di perangkat.','success');return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:action,packageId:id});await psLoadBankData();notifyToast(action==='archive'?'Paket diarsipkan.':'Paket dipulihkan.','success');}catch(e){notifyToast(e.message,'error');}}
     async function psRemovePackage(id){if(!confirm('Hapus paket ini beserta butir draf yang tidak digunakan paket lain?'))return;try{if(!window.phelasApi||!window.phelasSession?.token) {let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');lib=lib.filter(x=>String(x.ID_Paket)!==String(id));localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:'delete',packageId:id});await psLoadBankData();notifyToast('Paket berhasil dihapus.','success');}catch(e){notifyToast(e.message,'error');}}
     async function psPublishSavedPackage(id){if(await psOpenPackage(id))psOpenPublishModal();}
-    function psPreviewLocalDraft(i){const q=state.paketBuilder.items[i];if(!q)return;document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(document.getElementById('psMapel')?.value||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${esc(q.Pertanyaan||'')}</p>${q.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${esc(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${(q.Opsi||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}${(q.Pasangan||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(o.kiri+' → '+o.kanan)}</div>`).join('')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
+    function psPreviewLocalDraft(i){const q=state.paketBuilder.items[i];if(!q)return;document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(document.getElementById('psMapel')?.value||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${psEditorHtml(q.Pertanyaan||'')}</p>${q.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${psEditorHtml(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${(q.Opsi||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}${(q.Pasangan||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(o.kiri+' → '+o.kanan)}</div>`).join('')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
     function psContinueLocalDraft(i){psEnsureState();if(!state.paketBuilder.items[i])return;psFocusItem(i);}
     function psDeleteLocalDraft(i){if(!confirm('Hapus draf lokal ini?'))return;state.paketBuilder.items.splice(i,1);psRenderItems();psPersistLocal();psMarkDirty();psRenderDraftList();}
     function psPreviewDraft(id){const r=psBankRows.find(x=>String(x.ID_Soal)===String(id));if(!r)return;const opts=(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})();document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(r.Mapel||'')} · ${esc(r.Bentuk||'')} · ${esc(r.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${esc(r.Pertanyaan||'')}</p>${r.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${esc(r.Stimulus)}</div>`:''}${r.GambarURL?`<img src="${esc(r.GambarURL)}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${opts.map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}</div><div class="mt-3 text-xs text-brand-muted">Status: ${esc(r.Status||'Draf')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
@@ -5371,6 +5462,8 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     async function psSaveDraft(showToast=true){
       psEnsureState();const items=state.paketBuilder.items;
       if(!items.length){if(showToast)notifyToast('Belum ada butir.','warning');return false;}
+      const totalWeight=items.reduce((s,q)=>s+(Number(q.Bobot)||0),0);
+      if(!Number.isFinite(totalWeight)||Math.abs(totalWeight-100)>0.001){if(showToast)notifyToast('Total bobot seluruh soal harus tepat 100. Saat ini: '+totalWeight.toFixed(2)+'.','warning');return false;}
       const title=document.getElementById('psNama').value.trim(),mapel=document.getElementById('psMapel').value.trim();
       if(!title||!mapel){if(showToast)notifyToast('Nama paket dan mata pelajaran wajib diisi.','warning');return false;}
       psPersistLocal();const badge=document.getElementById('psAutoSaveBadge');if(badge)badge.textContent='⏳ menyimpan…';
@@ -5434,7 +5527,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         if(q.Bentuk==='Menjodohkan')extra=(q.Pasangan||[]).map((p,j)=>`<div class="grid grid-cols-2 gap-2 items-center text-sm"><div class="p-2 rounded bg-brand-surfaceLow">${esc(p.kiri||'')}</div><select class="min-h-[40px] rounded-btn border border-brand-border bg-brand-surfaceLow px-2"><option value="">Pilih pasangan</option>${(q.Pasangan||[]).map(x=>`<option>${esc(x.kanan||'')}</option>`).join('')}</select></div>`).join('');
         if(q.Bentuk==='Isian Singkat')extra='<input type="text" placeholder="Ketik jawaban Anda" class="w-full min-h-[42px] rounded-btn border border-brand-border bg-brand-surfaceLow px-3">';
         if(q.Bentuk==='Uraian')extra='<textarea rows="4" placeholder="Tulis jawaban Anda" class="w-full rounded-btn border border-brand-border bg-brand-surfaceLow p-3"></textarea>';
-        return `<article class="rounded-panel border border-brand-border p-3 flex flex-col gap-3"><div class="flex items-center justify-between text-[10px] text-brand-muted"><span>Soal ${i+1} · ${esc(q.Bentuk||'')}</span><span>${esc(q.Kategori||'')}</span></div>${q.Stimulus?`<div class="p-3 rounded bg-brand-surfaceLow text-sm whitespace-pre-wrap">${esc(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" alt="Ilustrasi soal" class="max-w-full max-h-60 object-contain rounded">`:''}<p class="text-sm font-medium whitespace-pre-wrap">${esc(q.Pertanyaan||'')}</p>${options}${extra}</article>`;
+        return `<article class="rounded-panel border border-brand-border p-3 flex flex-col gap-3"><div class="flex items-center justify-between text-[10px] text-brand-muted"><span>Soal ${i+1} · ${esc(q.Bentuk||'')}</span><span>${esc(q.Kategori||'')}</span></div>${q.Stimulus?`<div class="p-3 rounded bg-brand-surfaceLow text-sm whitespace-pre-wrap">${psEditorHtml(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" alt="Ilustrasi soal" class="max-w-full max-h-60 object-contain rounded">`:''}<p class="text-sm font-medium whitespace-pre-wrap">${psEditorHtml(q.Pertanyaan||'')}</p>${options}${extra}</article>`;
       }).join('');
       navigateTo('guru-preview');
     }
@@ -5453,7 +5546,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       const q=psBankRows.find(x=>String(x.ID_Soal)===String(id));const box=document.getElementById('psBankPreview');if(!q||!box)return;
       let opts=Array.isArray(q.Opsi)?q.Opsi:[];if(!opts.length){try{opts=JSON.parse(q.OpsiJSON||'[]')}catch(e){}}
       box.classList.remove('hidden');
-      box.innerHTML=`<div class="flex items-start justify-between gap-2 mb-2"><b class="text-xs">${esc(q.Mapel||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</b><button type="button" onclick="document.getElementById('psBankPreview').classList.add('hidden')" class="text-brand-muted text-xs">Tutup</button></div>${q.Stimulus?`<div class="mb-2 text-xs whitespace-pre-wrap">${esc(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" alt="Ilustrasi soal" class="max-h-44 max-w-full object-contain mb-2 rounded">`:''}<div class="text-sm font-medium whitespace-pre-wrap">${esc(q.Pertanyaan||'')}</div>${opts.length?`<ol class="mt-2 list-[upper-alpha] pl-5 text-xs space-y-1">${opts.map(o=>`<li>${esc(typeof o==='string'?o:JSON.stringify(o))}</li>`).join('')}</ol>`:''}`;
+      box.innerHTML=`<div class="flex items-start justify-between gap-2 mb-2"><b class="text-xs">${esc(q.Mapel||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</b><button type="button" onclick="document.getElementById('psBankPreview').classList.add('hidden')" class="text-brand-muted text-xs">Tutup</button></div>${q.Stimulus?`<div class="mb-2 text-xs whitespace-pre-wrap">${psEditorHtml(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(q.GambarURL)}" alt="Ilustrasi soal" class="max-h-44 max-w-full object-contain mb-2 rounded">`:''}<div class="text-sm font-medium whitespace-pre-wrap">${psEditorHtml(q.Pertanyaan||'')}</div>${opts.length?`<ol class="mt-2 list-[upper-alpha] pl-5 text-xs space-y-1">${opts.map(o=>`<li>${esc(typeof o==='string'?o:JSON.stringify(o))}</li>`).join('')}</ol>`:''}`;
     }
     function psToggleBankItem(id){psSelectedBank.includes(id)?psSelectedBank=psSelectedBank.filter(x=>x!==id):psSelectedBank.push(id);psRenderBankPicker();}
     function psAttachSelected(){
