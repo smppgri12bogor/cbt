@@ -538,26 +538,10 @@ body.print-mode-back .cbt-card-front {
       <section id="view-admin-master" class="spa-view hidden flex flex-col gap-5">
         <div>
           <h2 class="font-headline text-xl sm:text-2xl">Data Master Sekolah &amp; Asesmen</h2>
-          <p class="text-xs text-brand-muted">Kelola Kelas/Rombel, Mata Pelajaran &amp; KKM, Ruang Ujian &amp; Kapasitas, serta Sesi Ujian.</p>
+          <p class="text-xs text-brand-muted">Kelola Mata Pelajaran &amp; KKM, Ruang Ujian &amp; Kapasitas, serta Sesi Ujian.</p>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <!-- Kelas / Rombel -->
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
-            <h3 class="font-semibold text-base">Kelas / Rombel</h3>
-            <form onsubmit="event.preventDefault(); addMasterClass();" class="flex flex-col gap-2">
-              <div class="flex flex-wrap gap-2 items-start">
-                <div class="relative flex-1 min-w-[150px]">
-                  <button type="button" onclick="toggleMasterClassPicker(event)" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs flex items-center justify-between gap-1 text-left"><span id="mClassPickerLabel" class="truncate text-brand-muted">Pilih Kelas (dari kolom Wali pada Database Akun)…</span><span class="material-symbols-outlined text-[16px] text-brand-muted shrink-0">expand_more</span></button>
-                  <div id="mClassPickerMenu" class="hidden absolute left-0 mt-1 w-full max-h-52 overflow-y-auto rounded-panel bg-brand-surfaceCard border border-brand-border shadow-lg z-40 p-2 flex flex-col gap-1"></div>
-                </div>
-                <select id="mClassWali" class="flex-1 min-w-[150px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs"><option value="">Wali Kelas…</option></select>
-                <button type="submit" class="px-3.5 min-h-[38px] rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Tambah</button>
-              </div>
-            </form>
-  <div id="masterClassList" class="flex flex-col gap-1.5 text-xs"></div>
-</div>
-
           <!-- Mata Pelajaran & KKM -->
           <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3">
             <h3 class="font-semibold text-base">Mata Pelajaran &amp; KKM</h3>
@@ -861,7 +845,7 @@ body.print-mode-back .cbt-card-front {
         <div id="rekPanel-paket" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
           <div class="p-4 border-b border-brand-border/60 flex flex-wrap items-end gap-3 justify-between">
             <div class="min-w-[220px] flex-1"><h3 class="font-semibold text-base">Analisis Paket Soal</h3><p class="text-xs text-brand-muted mt-1">Analisis dihitung dari butir dalam paket dan jawaban siswa yang telah menyelesaikan ujian.</p></div>
-            <div class="flex flex-wrap gap-2 items-end"><label class="text-xs font-semibold">Jadwal / Paket<select id="packageAnalysisSchedule" onchange="runPackageAnalysis()" class="mt-1 min-w-[240px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Memuat jadwal...</option></select></label><button type="button" onclick="loadPackageAnalysis()" class="min-h-[38px] px-3 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Muat Analisis</button></div>
+            <div class="flex flex-wrap gap-2 items-end"><label class="text-xs font-semibold">Jadwal / Paket<select id="packageAnalysisSchedule" onchange="runPackageAnalysis()" class="mt-1 min-w-[240px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Memuat jadwal...</option></select></label><button type="button" onclick="loadPackageAnalysis()" class="min-h-[38px] px-3 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Muat Analisis</button><button type="button" onclick="exportPackageAnalysisExcel()" class="min-h-[38px] px-3 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Export Excel</button></div>
           </div>
           <div id="packageAnalysisMeta" class="p-4 text-xs text-brand-muted">Pilih jadwal ujian untuk melihat analisis paket.</div>
           <div id="packageAnalysisStats" class="grid grid-cols-2 md:grid-cols-4 gap-3 px-4 pb-4"></div>
@@ -1189,28 +1173,7 @@ body.print-mode-back .cbt-card-front {
   </div>
 </div>
     </section>
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-brand-border/60 flex flex-wrap gap-2">
-              <input id="bqSearch" type="search" oninput="renderBankQuestionsTable()" placeholder="Cari teks soal..." class="flex-1 min-w-[200px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" />
-              <select id="bqFilterType" onchange="renderBankQuestionsTable()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs">
-                <option value="">Semua 6 Bentuk AKM</option>
-                <option>Pilihan Ganda</option>
-                <option>Pilihan Ganda Kompleks</option>
-                <option>Benar/Salah</option>
-                <option>Menjodohkan</option>
-                <option>Isian Singkat</option>
-                <option>Uraian</option>
-              </select>
-            </div>
-            <div class="overflow-x-auto">
-              <table class="w-full text-left border-collapse text-sm">
-                <thead class="bg-brand-surfaceLow border-b border-brand-border/60 text-xs uppercase text-brand-muted">
-                  <tr><th class="px-4 py-3">ID</th><th class="px-4 py-3">Pertanyaan / Stimulus</th><th class="px-4 py-3">Bentuk AKM</th><th class="px-4 py-3">Kategori</th><th class="px-4 py-3">Status</th><th class="px-4 py-3 text-right">Aksi</th></tr>
-                </thead>
-                <tbody id="bankQuestionsBody" class="divide-y divide-brand-border/40"></tbody>
-              </table>
-            </div>
-          </div>
+
         </div>
 
         <!-- Draf Soal: lihat, pratinjau, edit, lanjutkan, dan hapus -->
@@ -2297,20 +2260,13 @@ function writeResponsesBatch_(sessionId, rows) {
     // =====================================================================
     function renderDataMasterLists() {
 
-document.getElementById('masterClassList').innerHTML = (state.classes || []).map(c => `
-    <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex flex-wrap justify-between items-center gap-2">
-      <span class="min-w-[48px]"><strong>${esc(c.name)}</strong></span>
-      <span class="flex-1 min-w-[140px] text-[11px] text-brand-muted">Wali: <b>${esc(c.waliNama||'Belum ditetapkan')}</b></span>
-      <button type="button" onclick="editMasterItem('classes','${c.id}')" class="text-brand-primary font-semibold">Edit</button>
-      <button type="button" onclick="deleteMasterItem('classes','${c.id}')" class="text-danger font-semibold">Hapus</button>
-    </div>
-  `).join('');
-      renderMasterClassPicker();
-      document.getElementById('masterSubjectList').innerHTML = state.subjects.map(s => `
-        <div class="p-2.5 rounded-btn bg-brand-surfaceLow flex justify-between items-center">
-          <span><strong>${esc(s.name)}</strong> · KKM ${s.kkm}</span>
-          <button type="button" onclick="editMasterItem('subjects','${s.id}')" class="text-brand-primary font-semibold">Edit</button>
-          <button type="button" onclick="deleteMasterItem('subjects','${s.id}')" class="text-danger font-semibold">Hapus</button>
+document.getElementById('masterSubjectList').innerHTML = state.subjects.map(s => `
+        <div class="p-2.5 rounded-btn bg-brand-surfaceLow grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1">
+          <span class="min-w-0 break-words"><strong>${esc(s.name)}</strong><span class="text-brand-muted"> · KKM ${s.kkm}</span></span>
+          <span class="row-span-1 flex items-center justify-end gap-3 whitespace-nowrap">
+            <button type="button" onclick="editMasterItem('subjects','${s.id}')" class="min-w-[42px] text-center text-brand-primary font-semibold hover:underline">Edit</button>
+            <button type="button" onclick="deleteMasterItem('subjects','${s.id}')" class="min-w-[42px] text-center text-danger font-semibold hover:underline">Hapus</button>
+          </span>
         </div>
       `).join('');
       document.getElementById('masterRoomList').innerHTML = state.rooms.map(r => `
@@ -2331,7 +2287,6 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
 
     // ----- Kelas/Rombel: Kelas & Wali Kelas diambil dari Database Akun -----
     let masterAkunData = { kelas: [], wali: [], loaded: false };
-    const masterPicked = new Set();
     const masterIsTrue = v => ['ya','true','1','wali','aktif','yes'].includes(String(v || '').trim().toLowerCase());
     const masterSplit = v => String(v || '').split(/[;,|]/).map(x => x.trim()).filter(x => x && x !== '-');
     async function loadMasterAkunOptions() {
@@ -2348,43 +2303,7 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
         if (!kelas.size) rows.filter(r => String(r.Peran||'').toLowerCase()==='siswa').forEach(r=>masterSplit(r.Kelas).forEach(k=>kelas.add(k)));
       } else { (state.students || []).forEach(st => { if (st.kelas) kelas.add(String(st.kelas).trim()); }); }
       masterAkunData = { kelas: Array.from(kelas).sort((a, b) => a.localeCompare(b, 'id', { numeric: true })), wali: wali.sort((a, b) => a.nama.localeCompare(b.nama, 'id')), loaded: true };
-      renderMasterClassPicker(); renderDataMasterLists();
-    }
-    function masterWaliOptionsHtml(selKode, selNama) {
-      const w=masterAkunData.wali.find(x=>x.kode===selKode);
-      return '<option value="">— Belum ada wali —</option>' + (w?`<option value="${esc(w.kode)}" selected>${esc(w.nama)}</option>`:'');
-    }
-    function renderMasterClassPicker() {
-      const menu = document.getElementById('mClassPickerMenu'), label = document.getElementById('mClassPickerLabel'), sel = document.getElementById('mClassWali');
-      if (menu) menu.innerHTML = masterAkunData.kelas.length ? masterAkunData.kelas.map(c => `<label class="flex items-center gap-2 px-2 py-1.5 rounded-btn hover:bg-brand-surfaceLow cursor-pointer text-xs"><input type="checkbox" data-mc="${esc(c)}" onchange="toggleMasterClassPick(this)" ${masterPicked.has(c) ? 'checked' : ''} class="rounded text-brand-primary"><span class="truncate">${esc(c)}</span></label>`).join('') : '<span class="text-[11px] text-brand-muted p-1">Belum ada kelas pada Database Akun</span>';
-      if (label) { const arr = Array.from(masterPicked); label.textContent = arr.length ? arr.join(', ') : 'Pilih Kelas (dari kolom Wali pada Database Akun)…'; label.className = 'truncate ' + (arr.length ? 'font-medium' : 'text-brand-muted'); }
-      if (sel) { const old = sel.value; sel.innerHTML = '<option value="">Wali Kelas…</option>' + masterAkunData.wali.map(w => `<option value="${esc(w.kode)}">${esc(w.nama)}</option>`).join(''); sel.value = masterAkunData.wali.some(w => w.kode === old) ? old : ''; }
-    }
-    function toggleMasterClassPicker(ev) { ev.stopPropagation(); document.getElementById('mClassPickerMenu')?.classList.toggle('hidden'); }
-    function toggleMasterClassPick(el) { const c = el.dataset.mc; if (el.checked) masterPicked.add(c); else masterPicked.delete(c); renderMasterClassPicker(); document.getElementById('mClassPickerMenu')?.classList.remove('hidden'); }
-    document.addEventListener('click', e => { const m = document.getElementById('mClassPickerMenu'); if (m && !m.classList.contains('hidden') && !m.parentElement.contains(e.target)) m.classList.add('hidden'); });
-    function addMasterClass() {
-      const names = Array.from(masterPicked);
-      if (!names.length) { notifyToast('Pilih minimal satu kelas dari Database Akun.', 'warning'); return; }
-      const waliKode = document.getElementById('mClassWali')?.value || '';
-      const w = masterAkunData.wali.find(x => x.kode === waliKode);
-      state.classes = state.classes || [];
-      let added = 0, updated = 0;
-      names.forEach(name => {
-        const ex = state.classes.find(c => c.name.toLowerCase() === name.toLowerCase());
-        if (ex) { if (waliKode) { ex.waliKode = waliKode; ex.waliNama = w ? w.nama : ''; updated++; } }
-        else { state.classes.push({ id: 'C' + Date.now() + Math.floor(Math.random() * 1000), name: name, waliKode: waliKode, waliNama: w ? w.nama : '' }); added++; }
-      });
-      masterPicked.clear();
-      persistState();
       renderDataMasterLists();
-      notifyToast(`Kelas: ${added} ditambahkan, ${updated} diperbarui${w ? ' · Wali ' + w.nama : ''}.`, 'success');
-    }
-    function setMasterClassWali(id, kode) {
-      const c = (state.classes || []).find(x => x.id === id); if (!c) return;
-      const w = masterAkunData.wali.find(x => x.kode === kode);
-      c.waliKode = kode || ''; c.waliNama = w ? w.nama : '';
-      persistState(); notifyToast(`Wali kelas ${c.name}: ${c.waliNama || 'dikosongkan'}.`, 'success');
     }
     function addMasterSubject() {
       const name = document.getElementById('mSubjName').value.trim();
@@ -2409,18 +2328,7 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
     }
     async function editMasterItem(key, id) {
       const item=(state[key]||[]).find(x=>x.id===id); if(!item)return; let previous='', renamed='';
-      if(key==='classes'){
-        const name=prompt('Nama kelas / rombel:',item.name||''); if(name===null)return;
-        const clean=name.trim(); if(!clean)return notifyToast('Nama kelas wajib diisi.','warning'); renamed=clean;
-        if((state.classes||[]).some(x=>x.id!==id&&String(x.name).toLowerCase()===clean.toLowerCase()))return notifyToast('Nama kelas tersebut sudah ada.','warning');
-        previous=item.name;
-        if(window.phelasApi&&window.phelasSession?.token){
-          const affected=masterAkunData.wali.filter(w=>(w.kelas||[]).some(k=>String(k).toLowerCase()===String(previous).toLowerCase()));
-          try{if(affected.length)await window.phelasApi('crudSave',{sheet:'Akun',rows:affected.map(w=>({Kode:w.kode,Wali:(w.kelas||[]).map(k=>String(k).toLowerCase()===String(previous).toLowerCase()?renamed:k).join(', ')}))});}
-          catch(e){return notifyToast('Gagal menyinkronkan perubahan kelas ke Database Akun: '+e.message,'error');}
-        }
-        item.name=clean;
-      } else if(key==='subjects'){
+      if(key==='subjects'){
         const name=prompt('Nama mata pelajaran:',item.name||''); if(name===null)return;
         const kkm=prompt('KKM (50–95):',String(item.kkm??75)); if(kkm===null)return;
         if(!name.trim()||!Number.isFinite(Number(kkm))||Number(kkm)<50||Number(kkm)>95)return notifyToast('Nama mapel atau KKM tidak valid.','warning');
@@ -2437,21 +2345,14 @@ document.getElementById('masterClassList').innerHTML = (state.classes || []).map
         item.name=name.trim();item.time=time.trim();
       }
       persistState();
-      if(key==='classes'&&window.phelasApi&&window.phelasSession?.token)await loadMasterAkunOptions();
-      else {if(key==='classes')masterAkunData.kelas=masterAkunData.kelas.map(k=>String(k).toLowerCase()===String(previous).toLowerCase()?renamed:k);renderDataMasterLists();}
+      renderDataMasterLists();
       notifyToast('Data master berhasil diperbarui.','success');
     }
     async function deleteMasterItem(key, id) {
       const item=(state[key]||[]).find(x=>x.id===id);if(!item)return;
-      if(key==='classes'&&window.phelasApi&&window.phelasSession?.token){
-        const affected=masterAkunData.wali.filter(w=>(w.kelas||[]).some(k=>String(k).toLowerCase()===String(item.name).toLowerCase()));
-        try{if(affected.length)await window.phelasApi('crudSave',{sheet:'Akun',rows:affected.map(w=>({Kode:w.kode,Wali:(w.kelas||[]).filter(k=>String(k).toLowerCase()!==String(item.name).toLowerCase()).join(', ')}))});}
-        catch(e){return notifyToast('Gagal menyinkronkan penghapusan kelas ke Database Akun: '+e.message,'error');}
-      }
       state[key] = state[key].filter(x => x.id !== id);
       persistState();
-      if(key==='classes'&&window.phelasApi&&window.phelasSession?.token)await loadMasterAkunOptions();
-      else {if(key==='classes')masterAkunData.kelas=masterAkunData.kelas.filter(k=>String(k).toLowerCase()!==String(item.name).toLowerCase());renderDataMasterLists();}
+      renderDataMasterLists();
       notifyToast('Data master dihapus.','success');
     }
 
@@ -3013,13 +2914,40 @@ function printStudentCards(side = 'front') {
       const sel=document.getElementById('packageAnalysisSchedule'),body=document.getElementById('packageAnalysisBody'),meta=document.getElementById('packageAnalysisMeta'),stats=document.getElementById('packageAnalysisStats');if(!sel||!sel.value)return;
       body.innerHTML='<tr><td colspan="8" class="p-4 text-center text-brand-muted">Menghitung analisis berdasarkan respons siswa...</td></tr>';
       try{
-        const r=await window.phelasApi('analyzeItems',{idJadwal:sel.value}),items=r.items||[];
+        const r=await window.phelasApi('analyzeItems',{idJadwal:sel.value}),items=r.items||[];window.packageAnalysisExportData={items:items,meta:{schedule:sel.options[sel.selectedIndex]?.text||'',idPaket:r.idPaket||'',respondentCount:r.respondentCount??(items[0]?.total||0)}};
         const opt=sel.options[sel.selectedIndex];if(meta)meta.textContent='Jadwal: '+opt.text+' · Paket: '+(r.idPaket||'—')+' · Responden selesai: '+(r.respondentCount??(items[0]?.total||0));
         const ds=items.map(x=>x.discrimination).filter(Number.isFinite),avgD=ds.length?ds.reduce((a,b)=>a+b,0)/ds.length:null;
         const easy=items.filter(x=>x.difficulty==='Mudah').length,mid=items.filter(x=>x.difficulty==='Sedang').length,hard=items.filter(x=>x.difficulty==='Sukar').length;
         stats.innerHTML=[['Jumlah Butir',items.length],['Rata-rata Daya Pembeda',avgD===null?'—':avgD.toFixed(2)],['Mudah / Sedang',easy+' / '+mid],['Sukar',hard]].map(([k,v])=>`<div class="p-3 rounded-panel bg-brand-surfaceLow border border-brand-border/60"><div class="text-[10px] text-brand-muted">${k}</div><div class="font-headline text-xl mt-1">${v}</div></div>`).join('');
         body.innerHTML=items.map((x,i)=>`<tr class="border-t border-brand-border/40 align-top"><td class="p-3"><b>${i+1}. ${esc(x.id)}</b><div class="text-[10px] text-brand-muted">${esc(x.bentuk||'')}</div></td><td class="p-3">${esc(x.mapel||'')}<div class="text-[10px] text-brand-muted">${esc(x.kategori||'')}</div></td><td class="p-3">${x.total||0}<div class="text-[10px] text-brand-muted">${x.answered||0} menjawab</div></td><td class="p-3">${x.correctPct==null?'—':x.correctPct+'%'}<div class="text-[10px] text-brand-muted">${x.correct||0} benar · ${x.wrong||0} salah</div></td><td class="p-3">${esc(x.difficulty||'—')}<div class="text-[10px] text-brand-muted">p=${x.difficultyIndex==null?'—':Number(x.difficultyIndex).toFixed(2)}</div></td><td class="p-3">${x.discrimination==null?'—':Number(x.discrimination).toFixed(2)}</td><td class="p-3">${(x.distractors||[]).map(d=>`${esc(d.option)}: ${d.count} (${d.pct}%)`).join('<br>')||'—'}</td><td class="p-3 font-semibold">${esc(x.status||'—')}</td></tr>`).join('')||'<tr><td colspan="8" class="p-4 text-center text-brand-muted">Tidak ada butir paket yang dapat dianalisis untuk jadwal ini.</td></tr>';
       }catch(e){body.innerHTML=`<tr><td colspan="8" class="p-4 text-center text-danger">${esc(e.message)}</td></tr>`;if(meta)meta.textContent='Analisis gagal dimuat.';}
+    }
+    function exportPackageAnalysisExcel(){
+      if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');
+      const data=window.packageAnalysisExportData;
+      if(!data||!Array.isArray(data.items)||!data.items.length)return notifyToast('Muat analisis paket terlebih dahulu sebelum ekspor.','warning');
+      const m=data.meta||{},items=data.items;
+      const summary=[
+        ['Jadwal',m.schedule||''],['ID Paket',m.idPaket||''],['Responden Selesai',m.respondentCount||0],
+        ['Jumlah Butir',items.length],
+        ['Rata-rata Daya Pembeda',(()=>{const a=items.map(x=>Number(x.discrimination)).filter(Number.isFinite);return a.length?(a.reduce((p,c)=>p+c,0)/a.length).toFixed(2):'—';})()],
+        ['Jumlah Mudah',items.filter(x=>x.difficulty==='Mudah').length],
+        ['Jumlah Sedang',items.filter(x=>x.difficulty==='Sedang').length],
+        ['Jumlah Sukar',items.filter(x=>x.difficulty==='Sukar').length]
+      ];
+      const detail=items.map((x,i)=>({
+        No:i+1,ID_Soal:x.id||'',Mapel:x.mapel||'',Kategori:x.kategori||'',Bentuk:x.bentuk||'',
+        Responden:x.total||0,Menjawab:x.answered||0,Benar:x.correct||0,Salah:x.wrong||0,
+        Persen_Benar:x.correctPct??'',Indeks_Kesukaran:x.difficultyIndex??'',Tingkat_Kesukaran:x.difficulty||'',
+        Daya_Pembeda:x.discrimination??'',
+        Pengecoh:(x.distractors||[]).map(d=>`${d.option}: ${d.count} (${d.pct}%)`).join('; '),
+        Rekomendasi:x.status||''
+      }));
+      const wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['RINGKASAN ANALISIS PAKET SOAL'],...summary]),'Ringkasan');
+      XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(detail),'Analisis Per Butir');
+      const safe=String(m.idPaket||'Paket_Soal').replace(/[^a-z0-9_-]+/gi,'_');
+      XLSX.writeFile(wb,`Analisis_Paket_Soal_${safe}.xlsx`);
     }
     function avgScore(m) {
       if(m.scores && m.scores.final!==null && m.scores.final!==undefined && m.scores.final!=='' && Number.isFinite(Number(m.scores.final))) return Number(Number(m.scores.final).toFixed(2));
@@ -3265,11 +3193,17 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       return 'https://drive.google.com/uc?export=view&id='+encodeURIComponent(x);
     }
     function renderRaporA4Sheet(m) {
-      const mapels = Array.isArray(m.nilaiRows) ? m.nilaiRows : [
+      const rawMapels = Array.isArray(m.nilaiRows) ? m.nilaiRows : [
         { no: 1, nama: 'Matematika', nilai: m.scores.mtk },
         { no: 2, nama: 'Bahasa Indonesia', nilai: m.scores.ind },
         { no: 3, nama: 'Bahasa Arab', nilai: m.scores.arb }
       ];
+      const masterMapelOrder = (state.subjects || []).map(s => String(s.name || '').trim().toLocaleLowerCase('id'));
+      const mapels = rawMapels.slice().sort((a,b) => {
+        const ai=masterMapelOrder.indexOf(String(a.mapel||a.nama||'').trim().toLocaleLowerCase('id'));
+        const bi=masterMapelOrder.indexOf(String(b.mapel||b.nama||'').trim().toLocaleLowerCase('id'));
+        return (ai<0?Number.MAX_SAFE_INTEGER:ai)-(bi<0?Number.MAX_SAFE_INTEGER:bi);
+      }).map((x,i)=>({...x,no:i+1,nama:x.nama||x.mapel||''}));
       const ek=raporParseEkskul(m.ekskul),ak=raporParseAkhlak(m.akhlak);
       const thS='style="border:1px solid #666;background:#f1f1f1;padding:3px 5px;font-size:10px;font-weight:700;text-align:left;white-space:nowrap;overflow:hidden"',tdS='style="border:1px solid #666;padding:3px 5px;font-size:11px;text-align:left;vertical-align:top"';
       const waliNm=m.waliNama||(state.currentRole==='guru'&&state.currentUser?.wali?state.currentUser.name:'');
@@ -3280,14 +3214,14 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           <div class="w-11" style="width:44px;flex-shrink:0"></div>
         </div>
         <div class="text-xs my-3 px-1" style="display:grid;grid-template-columns:104px minmax(0,1fr) 58px 28px;column-gap:8px;row-gap:6px;align-items:baseline;font-variant-numeric:tabular-nums">
-          <strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>NAMA MURID</span><span>:</span></strong><span style="min-width:0">${esc(m.name)}</span><strong>SAKIT :</strong><span>${Number(m.sick||0)}</span>
-          <strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>KELAS</span><span>:</span></strong><span>${esc(m.kelas)}</span><strong>IZIN :</strong><span>${Number(m.permit||0)}</span>
-          <strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>KODE</span><span>:</span></strong><span>${esc(m.code)}${m.nis?' / '+esc(m.nis):''}</span><strong>ALFA :</strong><span>${Number(m.absent||0)}</span>
+          <strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>NAMA MURID</span><span>:</span></strong><span style="min-width:0">${esc(m.name)}</span><strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>SAKIT</span><span>:</span></strong><span>${Number(m.sick||0)}</span>
+          <strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>KELAS</span><span>:</span></strong><span>${esc(m.kelas)}</span><strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>IZIN</span><span>:</span></strong><span>${Number(m.permit||0)}</span>
+          <strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>KODE</span><span>:</span></strong><span>${esc(m.code)}${m.nis?' / '+esc(m.nis):''}</span><strong style="display:flex;justify-content:space-between;white-space:nowrap"><span>ALFA</span><span>:</span></strong><span>${Number(m.absent||0)}</span>
         </div>
         <table class="w-full border-collapse border border-gray-300 text-xs tabular-nums">
           <thead class="bg-gray-100"><tr><th class="p-2 border border-gray-300">No</th><th class="p-2 border border-gray-300 text-left">Mata Pelajaran</th><th class="p-2 border border-gray-300">KKM</th><th class="p-2 border border-gray-300">Nilai</th><th class="p-2 border border-gray-300 text-left">Terbilang</th><th class="p-2 border border-gray-300 text-left">Ketercapaian</th></tr></thead>
           <tbody>
-            ${mapels.map(mp => `<tr><td class="p-2 border border-gray-300 text-center">${mp.no}</td><td class="p-2 border border-gray-300 font-medium">${mp.nama}</td><td class="p-2 border border-gray-300 text-center">75</td><td class="p-2 border border-gray-300 text-center font-bold">${mp.nilai}</td><td class="p-2 border border-gray-300 italic">${terbilangId(mp.nilai)}</td><td class="p-2 border border-gray-300 font-semibold">${mp.nilai > 75 ? 'Terlampaui' : mp.nilai === 75 ? 'Tercapai' : 'Tidak Tercapai'}</td></tr>`).join('') || '<tr><td colspan="6" class="p-3 text-center">Belum ada nilai asesmen.</td></tr>'}
+            ${mapels.map(mp => `<tr><td class="p-2 border border-gray-300 text-center">${mp.no}</td><td class="p-2 border border-gray-300 font-medium">${mp.nama}</td><td class="p-2 border border-gray-300 text-center">${(state.subjects||[]).find(s=>String(s.name||'').trim().toLowerCase()===String(mp.nama||'').trim().toLowerCase())?.kkm??75}</td><td class="p-2 border border-gray-300 text-center font-bold">${mp.nilai}</td><td class="p-2 border border-gray-300 italic">${terbilangId(mp.nilai)}</td><td class="p-2 border border-gray-300 font-semibold">${Number(mp.nilai) > Number((state.subjects||[]).find(s=>String(s.name||'').trim().toLowerCase()===String(mp.nama||'').trim().toLowerCase())?.kkm??75) ? 'Terlampaui' : Number(mp.nilai) === Number((state.subjects||[]).find(s=>String(s.name||'').trim().toLowerCase()===String(mp.nama||'').trim().toLowerCase())?.kkm??75) ? 'Tercapai' : 'Tidak Tercapai'}</td></tr>`).join('') || '<tr><td colspan="6" class="p-3 text-center">Belum ada nilai asesmen.</td></tr>'}
             <tr><td colspan="3" class="p-2 border border-gray-300 text-right font-bold">JUMLAH</td><td class="p-2 border border-gray-300 text-center font-bold">${mapels.reduce((a,x)=>a+(Number(x.nilai)||0),0).toFixed(2)}</td><td colspan="2" class="p-2 border border-gray-300"></td></tr>
             <tr><td colspan="3" class="p-2 border border-gray-300 text-right font-bold">RATA-RATA</td><td class="p-2 border border-gray-300 text-center font-bold">${avgScore(m).toFixed(2)}</td><td colspan="2" class="p-2 border border-gray-300"></td></tr>
           </tbody>
@@ -3891,11 +3825,13 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     window.addEventListener('offline',()=>{const e=document.getElementById('batchConnectionStatus');if(e)e.textContent='Offline · draf lokal aktif';batchStatus('Draf lokal aktif','warn');});
 
     function renderBankQuestionsTable() {
+      const target = document.getElementById('bankQuestionsBody');
+      if (!target) return;
       const q = (document.getElementById('bqSearch')?.value || '').toLowerCase();
       const ft = document.getElementById('bqFilterType')?.value || '';
       const source = state.currentRole==='guru' && Array.isArray(psBankRows) && psBankRows.length ? psBankRows.map(r=>({id:r.ID_Soal,type:r.Bentuk,category:r.Kategori,stem:r.Pertanyaan,status:r.Status,owner:r.ID_Pembuat,dir:/[\u0600-\u06FF]/.test(String(r.Pertanyaan||''))?'RTL':'LTR'})) : state.questions;
       const rows = source.filter(item => (state.currentRole!=='guru'||String(item.owner||item.ID_Pembuat||'')===String(state.currentUser?.code||'')) && (!q || String(item.stem||'').toLowerCase().includes(q)) && (!ft || item.type === ft));
-      document.getElementById('bankQuestionsBody').innerHTML = rows.map(item => `
+      target.innerHTML = rows.map(item => `
         <tr>
           <td class="px-4 py-3 font-mono text-xs font-bold">${esc(item.id)}</td>
           <td class="px-4 py-3 text-xs sm:text-sm ${item.dir === 'RTL' ? 'font-arabic text-right text-base' : ''}" dir="${item.dir === 'RTL' ? 'rtl' : 'ltr'}">${esc(item.stem||'')}</td>
@@ -4404,7 +4340,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     const VIEWS = {
       'admin-akun': [{ s: 'Akun', t: 'Database Akun', inlineEdit: true }],
       'admin-jadwal': [{ s: 'Jadwal_Ujian', t: 'Database Jadwal & Token' }],
-      'guru-bank-soal': [{ s: 'Koreksi_Uraian', t: 'Database Koreksi Uraian' }]
+      'guru-bank-soal': []
     };
 
     const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
@@ -4463,7 +4399,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     const baseLogout = window.logoutToLogin;
     window.logoutToLogin = function () { SES.token = ''; sessionStorage.removeItem('phelas_tok'); META = null; baseLogout(); };
     const baseNav = window.navigateTo;
-    window.navigateTo = function (v, s) { baseNav(v, s); (VIEWS[v] || []).forEach((c, i) => mountPanel(v, i, c)); const h=document.getElementById('crud-guru-bank-soal-0'); if(h)h.classList.toggle('hidden',v==='guru-bank-soal'&&state.activeGuruBankSubTab!=='koreksi'); };
+    window.navigateTo = function (v, s) { baseNav(v, s); (VIEWS[v] || []).forEach((c, i) => mountPanel(v, i, c)); };
     window.__baseNav = baseNav;
 
     // ---------- PANEL CRUD & INLINE BULK EDITING ----------
@@ -5473,7 +5409,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     function psAvailableClasses(){
       let classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[];
       if(state.currentRole==='guru'){classes=String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);}
-      else if(!classes.length)classes=[...new Set([...(state.classes||[]).map(x=>x.name),...(state.students||[]).map(x=>x.kelas)].filter(Boolean))];
+      else if(!classes.length)classes=[...new Set([...(masterAkunData.kelas||[]),...(state.students||[]).map(x=>x.kelas)].filter(Boolean))];
       return classes;
     }
     function psRenderPublishKelas(){
