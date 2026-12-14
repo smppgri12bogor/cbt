@@ -224,6 +224,26 @@ body.print-mode-back .cbt-card-front {
   }
 }
 
+/* Cetak B4: F4 landscape, empat kartu 130 x 90 mm per sisi/lembar */
+@page b4 { size:330mm 215mm; margin:5mm; }
+body.print-mode-b4 { page:b4; }
+#studentCardsB4PrintGrid { display:none; }
+body.print-mode-b4 #studentCardsGrid { display:none !important; }
+body.print-mode-b4 #studentCardsB4PrintGrid { display:block !important; }
+body.print-mode-b4 .cbt-participant-card { width:130mm !important; height:90mm !important; }
+body.print-mode-b4 .cbt-b4-sheet { width:100%; height:100%; break-after:page; page-break-after:always; }
+body.print-mode-b4 .cbt-b4-sheet:last-child { break-after:auto; page-break-after:auto; }
+body.print-mode-b4 .cbt-b4-grid { display:grid; grid-template-columns:130mm 130mm; grid-template-rows:90mm 90mm; justify-content:center; align-content:center; gap:5mm; }
+body.print-mode-b4 .cbt-b4-grid > .cbt-participant-card { margin:0 !important; }
+body.print-mode-b4 .cbt-card-back table { font-size:9px !important; }
+@media print {
+  body.print-mode-b4 #studentCardsB4PrintGrid { display:block !important; width:100% !important; }
+  body.print-mode-b4 .cbt-b4-sheet { display:block !important; }
+  body.print-mode-b4 .cbt-b4-grid { width:100%; height:205mm; }
+  body.print-mode-b4 .cbt-participant-card { width:130mm !important; height:90mm !important; }
+  body.print-mode-b4 .cbt-print-sheet { display:none !important; }
+}
+
   
 </style>
 </head>
@@ -585,9 +605,11 @@ body.print-mode-back .cbt-card-front {
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="printStudentCards('front')" class="px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Cetak Kartu</button>
               <button type="button" onclick="printStudentCards('back')" class="px-4 py-2 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Cetak Kartu Belakang</button>
+              <button type="button" onclick="printStudentCardsB4()" class="px-4 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-border text-xs font-semibold">Cetak B4</button>
             </div>
           </div>
           <div id="studentCardsGrid" class="flex flex-wrap gap-3"></div>
+          <div id="studentCardsB4PrintGrid"></div>
         </div>
       </section>
 
@@ -2550,7 +2572,8 @@ function buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, 
     </div>
   `;
 }
-function buildStudentBackCard(scheduleRows) {
+function buildStudentBackCard(scheduleRows, includeParaf = false) {
+  const rowsForCard = includeParaf ? String(scheduleRows || '').replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, row => /colspan=/.test(row) ? row.replace('colspan="4"','colspan="5"') : row.replace('</tr>','<td class="py-[1.5px] px-1 border-l border-slate-300"></td></tr>')) : scheduleRows;
   return `
     <div class="cbt-participant-card cbt-card-back rounded-lg border-2 border-slate-700 bg-white text-slate-900 shrink-0 p-1.5">
       <div class="w-full h-full border border-slate-400 rounded-xs overflow-hidden flex flex-col">
@@ -2561,10 +2584,11 @@ function buildStudentBackCard(scheduleRows) {
               <th class="py-[2px] px-1 text-left w-12 border-r border-slate-300">Hari</th>
               <th class="py-[2px] px-1 text-left border-r border-slate-300">Mata Pelajaran</th>
               <th class="py-[2px] px-1 text-center w-[68px]">Jam</th>
+              ${includeParaf ? '<th class="py-[2px] px-1 text-center w-[48px]">Paraf</th>' : ''}
             </tr>
           </thead>
           <tbody>
-            ${scheduleRows}
+            ${rowsForCard}
           </tbody>
         </table>
       </div>
@@ -2572,6 +2596,7 @@ function buildStudentBackCard(scheduleRows) {
   `;
 }
 
+let studentCardsPrintData = [];
 function toggleStudentCardsPreview(forceOpen = false) {
   const box = document.getElementById('studentCardsDrawer');
   const open = forceOpen ? true : (box ? box.classList.contains('hidden') : true);
@@ -2616,8 +2641,9 @@ function toggleStudentCardsPreview(forceOpen = false) {
 
     const frontCard = buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml);
     const backCard = buildStudentBackCard(scheduleRows);
+    const backCardB4 = buildStudentBackCard(scheduleRows, true);
 
-    return { front: frontCard, back: backCard };
+    return { front: frontCard, back: backCard, backB4: backCardB4 };
   });
 
   const sheetsHtml = [];
@@ -2637,7 +2663,31 @@ function toggleStudentCardsPreview(forceOpen = false) {
     sheetsHtml.push(`<div class="cbt-print-sheet">${rowsHtml.join('')}</div>`);
   }
 
+  studentCardsPrintData = cardsHtml;
   document.getElementById('studentCardsGrid').innerHTML = sheetsHtml.join('');
+  const b4Host = document.getElementById('studentCardsB4PrintGrid');
+  if (b4Host) b4Host.innerHTML = '';
+}
+function printStudentCardsB4() {
+  toggleStudentCardsPreview(true);
+  const host = document.getElementById('studentCardsB4PrintGrid');
+  if (!host) return notifyToast('Area cetak B4 tidak tersedia.', 'danger');
+  const sheets = [];
+  for (let i = 0; i < studentCardsPrintData.length; i += 4) {
+    const batch = studentCardsPrintData.slice(i, i + 4);
+    const front = batch.map(x => x.front.replace('cbt-participant-card', 'cbt-participant-card cbt-b4-card')).join('');
+    const back = batch.map(x => x.backB4.replace('cbt-participant-card', 'cbt-participant-card cbt-b4-card')).join('');
+    sheets.push(`<div class="cbt-b4-sheet"><div class="cbt-b4-grid">${front}</div></div>`);
+    sheets.push(`<div class="cbt-b4-sheet"><div class="cbt-b4-grid">${back}</div></div>`);
+  }
+  host.innerHTML = sheets.join('');
+  const section=document.getElementById('view-admin-peserta'), wasHidden=!!section?.classList.contains('hidden');
+  section?.classList.remove('hidden');
+  document.body.classList.remove('print-mode-front','print-mode-back');
+  document.body.classList.add('print-mode-b4');
+  const cleanup=()=>{document.body.classList.remove('print-mode-b4');if(wasHidden)section?.classList.add('hidden');window.removeEventListener('afterprint',cleanup);};
+  window.addEventListener('afterprint',cleanup);
+  setTimeout(()=>{window.print();setTimeout(cleanup,1200);},250);
 }
 function printStudentCards(side = 'front') {
   toggleStudentCardsPreview(true);
@@ -2656,6 +2706,21 @@ function printStudentCards(side = 'front') {
       const bln=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
       return Number(m[3])+' '+bln[Number(m[2])-1]+' '+m[1];
     }
+    function effectiveScheduleStatusClient(sc) {
+      if (!sc) return '—';
+      const raw = String(sc.status || '').trim();
+      if (raw === 'Selesai') return 'Selesai';
+      if (!sc.date || !sc.startTime || !sc.endTime) return raw || 'Terjadwal';
+      const now = new Date();
+      const date = String(sc.date).slice(0,10);
+      const hm = v => String(v || '').slice(0,5);
+      const start = new Date(date + 'T' + hm(sc.startTime) + ':00+07:00');
+      const end = new Date(date + 'T' + hm(sc.endTime) + ':00+07:00');
+      if (isNaN(start.getTime()) || isNaN(end.getTime())) return raw || 'Terjadwal';
+      if (now < start) return 'Terjadwal';
+      if (now <= end) return 'Berlangsung';
+      return 'Selesai';
+    }
     function renderSchedulesTable() {
       const body=document.getElementById('schedulesTableBody');if(!body)return;
       const sorted=(state.schedules||[]).slice().sort((a,b)=>scheduleSortKey(a).localeCompare(scheduleSortKey(b))||String(a.kelas||'').localeCompare(String(b.kelas||''),'id',{numeric:true}));
@@ -2670,7 +2735,7 @@ function printStudentCards(side = 'front') {
         const kelasHtml=it.map(x=>`<span class="inline-flex items-center gap-1 px-2 py-0.5 mr-1 mb-1 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft font-bold" title="${esc(x.mapel||'')}">${esc(x.kelas||'—')}<button type="button" onclick="deleteSchedule('${esc(x.id)}')" class="text-danger leading-none" title="Hapus jadwal kelas ini">×</button></span>`).join('');
         const tokens=uniq(it.map(x=>x.token||'')),token=first.token||'—';
         const allActive=it.every(x=>x.tokenActive),noneActive=it.every(x=>!x.tokenActive);
-        const sts=uniq(it.map(x=>String(x.status||'—'))).map(st=>{const c=st==='Berlangsung'?'bg-warning-container text-warning-onContainer':st==='Selesai'?'bg-brand-surfaceHigh text-brand-muted':'bg-info-container text-info-onContainer';return `<span class="inline-block px-2 py-0.5 mr-1 mb-1 rounded-full text-[10px] font-semibold ${c}">${esc(st)}</span>`;}).join('');
+        const sts=uniq(it.map(x=>String(effectiveScheduleStatusClient(x)||'—'))).map(st=>{const c=st==='Berlangsung'?'bg-warning-container text-warning-onContainer':st==='Selesai'?'bg-brand-surfaceHigh text-brand-muted':st==='Terjadwal'?'bg-info-container text-info-onContainer':'bg-brand-surfaceHigh text-brand-muted';return `<span class="inline-block px-2 py-0.5 mr-1 mb-1 rounded-full text-[10px] font-semibold ${c}">${esc(st)}</span>`;}).join('');
         const dur=uniq(it.map(x=>Number(x.durasi||0))).join(', ');
         return `<tr class="align-middle hover:bg-brand-surfaceLow/50"><td class="px-3 py-2.5 min-w-[150px]">${mapelHtml}</td><td class="px-3 py-2.5 text-xs min-w-[110px]">${kelasHtml}</td><td class="px-3 py-2.5 text-xs whitespace-nowrap"><b>${esc(day)}</b>, ${esc(formatScheduleDate(first.date))}<br><span class="font-mono text-brand-muted">${esc(formatCleanTime(first.startTime))} – ${esc(formatCleanTime(first.endTime))} WIB</span></td><td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap">${esc(dur)} mnt</td><td class="px-3 py-2.5"><div class="flex flex-wrap items-center gap-2 whitespace-nowrap"><span class="font-mono font-bold text-brand-primary tracking-wider">${esc(token)}</span><button type="button" onclick="regenGroupToken('${esc(ids)}')" class="text-[11px] underline text-info">Acak</button><button type="button" onclick="toggleGroupToken('${esc(ids)}')" class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${allActive?'bg-success-container text-success-onContainer':'bg-brand-surfaceHigh text-brand-muted'}">${allActive?'Aktif':noneActive?'Nonaktif':'Sebagian'}</button>${tokens.length>1?`<button type="button" onclick="unifyGroupToken('${esc(ids)}')" class="text-[10px] underline text-warning" title="Token tiap kelas berbeda — samakan menjadi satu token">Samakan</button>`:''}</div></td><td class="px-3 py-2.5 text-xs">${sts}</td><td class="px-3 py-2.5 text-xs whitespace-nowrap"><button type="button" onclick="editScheduleGroup('${esc(ids)}')" class="text-brand-primary font-semibold">Edit</button> · <button type="button" onclick="deleteScheduleGroup('${esc(ids)}')" class="text-danger font-semibold">Hapus</button></td></tr>`;
       }).join('')||'<tr><td colspan="7" class="p-5 text-center text-xs text-brand-muted">Belum ada jadwal. Publikasikan paket dari Builder Paket Soal untuk mengisi daftar ini.</td></tr>';
@@ -2840,7 +2905,7 @@ function printStudentCards(side = 'front') {
           <td class="px-4 py-3 font-mono text-xs tabular-nums">${fmtTime(x.remainingSec)}</td>
           <td class="px-4 py-3 font-mono text-xs tabular-nums ${x.violations >= 3 ? 'text-danger font-bold' : ''}">${x.violations}x</td>
           ${isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap text-xs">
-            <button type="button" onclick="execMonitorAction('${x.id}','reset')" class="text-brand-primary font-semibold hover:underline">Reset Login</button> ·
+            <button type="button" onclick="execMonitorAction('${x.id}','reset')" class="text-brand-primary font-semibold hover:underline">Reset Ujian</button> ·
             <button type="button" onclick="execMonitorAction('${x.id}','time')" class="text-info font-semibold hover:underline">+5m</button> ·
             <button type="button" onclick="execMonitorAction('${x.id}','lock')" class="text-warning font-semibold hover:underline">${x.status === 'Terkunci' ? 'Buka' : 'Kunci'}</button> ·
             <button type="button" onclick="execMonitorAction('${x.id}','finish')" class="text-danger font-semibold hover:underline">Paksa Selesai</button>
@@ -4959,7 +5024,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     wrap('execMonitorAction', (o, a) => {
       if (!adm()) return o.apply(null, a);
       const m = S().monitoring.find(x => x.id === a[0]); if (!m) return;
-      const mp = { reset: ['reset'], time: ['addTime', { seconds: 300 }], lock: [m.status === 'Terkunci' ? 'unlock' : 'lock'], finish: ['force'] }[a[1]]; if (!mp) return;
+      const mp = { reset: ['resetAttempt', { idJadwal: m._jid }], time: ['addTime', { seconds: 300 }], lock: [m.status === 'Terkunci' ? 'unlock' : 'lock'], finish: ['force'] }[a[1]]; if (!mp) return;
+      if (a[1] === 'reset' && !confirm('Reset seluruh pengerjaan ' + m.name + ' pada jadwal ini? Jawaban dan nilai untuk percobaan ini akan dihapus.')) return;
       return api('adminAction', Object.assign({ subAction: mp[0], targetKode: m.code }, mp[1] || {})).then(() => { toast('Aksi ' + a[1] + ' diterapkan pada ' + m.name + '.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger'));
     });
     wrap('massResumeWithJitter', (o, a) => adm() ? api('monitorBulk', { op: 'resume' }).then(() => { toast('Peserta terputus dilanjutkan.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger')) : o.apply(null, a));
@@ -5072,10 +5138,33 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         const qs = (r.soal || []).map(q => ({ id: q.id, type: q.bentuk, category: q.kategori, dir: AR.test(q.pertanyaan) ? 'RTL' : 'LTR', stem: (q.stimulus ? q.stimulus + '<br><br>' : '') + q.pertanyaan, options: q.opsi || [], gambar: q.gambar || '', media:q.media||'' }));
         if (!qs.length) return toast('Paket soal belum disetujui/kosong. Hubungi pengawas.', 'warning');
         const st = S(), rs = r.resume || {}; st.questions = qs; st.activeJadwalId = j.ID_Jadwal;
-        st.exam = { idx: 0, remainingSec: rs.sisaDetik > 0 ? rs.sisaDetik : num(r.jadwal.DurasiMenit) * 60, answers: rs.answers || {}, doubts: {}, fontScale: 0, violations: 0, submitted: false, finalScore: null };
-        window.persistState(); window.navigateTo('siswa-ujian'); startSync(); toast('Paket soal dimuat sekali ke perangkat. Selamat mengerjakan!', 'success');
+        st.exam = { idx: 0, remainingSec: rs.sisaDetik > 0 ? rs.sisaDetik : num(r.jadwal.DurasiMenit) * 60, answers: rs.answers || {}, doubts: {}, fontScale: 0, violations: 0, submitted: !!r.finished, finalScore: null };
+        window.persistState();
+        if (r.finished) { window.navigateTo('siswa-hasil'); toast('Ujian ini sudah selesai. Isi soal yang ditampilkan telah disegarkan.', 'info'); }
+        else { window.navigateTo('siswa-ujian'); startSync(); toast('Paket soal dimuat dan disinkronkan. Selamat mengerjakan!', 'success'); }
       }).catch(e => toast(e.message, 'danger'));
     });
+    let examQuestionRefreshHandle = null;
+    async function refreshCurrentExamQuestionContent() {
+      const st = S();
+      if (!stu() || !st.activeJadwalId || !['siswa-ujian','siswa-hasil'].includes(st.currentView)) return;
+      try {
+        const latest = await api('getStudentExamPackage', { idJadwal: st.activeJadwalId });
+        if (!latest || !Array.isArray(latest.soal)) return;
+        const next = latest.soal.map(q => ({ id:q.id, type:q.bentuk, category:q.kategori, dir:AR.test(q.pertanyaan)?'RTL':'LTR', stem:(q.stimulus?q.stimulus+'<br><br>':'')+q.pertanyaan, options:q.opsi||[], gambar:q.gambar||'', media:q.media||'' }));
+        const before = JSON.stringify(st.questions || []);
+        if (before !== JSON.stringify(next)) {
+          st.questions = next;
+          st.exam.idx = Math.min(Number(st.exam.idx)||0, Math.max(0,next.length-1));
+          window.persistState();
+          if (st.currentView === 'siswa-ujian' && !st.exam?.submitted) window.renderExamQuestion();
+          toast('Isi soal diperbarui mengikuti perubahan terbaru dari pengelola.', 'info');
+        }
+      } catch (e) { /* pembaruan berkala dicoba lagi pada siklus berikutnya */ }
+    }
+    if (examQuestionRefreshHandle) clearInterval(examQuestionRefreshHandle);
+    examQuestionRefreshHandle = setInterval(refreshCurrentExamQuestionContent, 20000);
+
     wrap('finalizeStudentSubmission', async (o, a) => {
       if (!stu()) return o.apply(null, a);
       stop(); await new Promise(r => setTimeout(r, 250 + Math.random() * 400));
@@ -5087,7 +5176,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         window.persistState(); window.navigateTo('siswa-hasil'); toast('Ujian berhasil dikirim.', 'success');
       } catch (e) { toast('Gagal mengirim: ' + e.message + '. Jawaban aman di perangkat, coba lagi.', 'danger'); startSync(); }
     });
-    wrap('renderStudentResultsView', async (o, a) => { if (stu()) { try { const r = await api('getResults'), st = S(), x = (r.rows || []).find(z => z.ID_Jadwal === st.activeJadwalId) || (r.rows || [])[0]; if (x) { st.releaseMode = x.released ? 'Dirilis' : 'Ditahan'; st.exam.finalScore = x.pending ? 'Menunggu koreksi' : x.Nilai; } } catch (e) { } } return o.apply(null, a); });
+    wrap('renderStudentResultsView', async (o, a) => { if (stu()) { try { const r = await api('getResults'), st = S(), x = (r.rows || []).find(z => z.ID_Jadwal === st.activeJadwalId) || (r.rows || [])[0]; if (x) { st.releaseMode = x.released ? 'Dirilis' : 'Ditahan'; st.exam.finalScore = x.pending ? 'Menunggu koreksi' : x.Nilai; st.activeJadwalId = x.ID_Jadwal; try { const fresh = await api('getStudentExamPackage', {idJadwal:x.ID_Jadwal}); if (Array.isArray(fresh.soal)) st.questions = fresh.soal.map(q => ({id:q.id,type:q.bentuk,category:q.kategori,dir:AR.test(q.pertanyaan)?'RTL':'LTR',stem:(q.stimulus?q.stimulus+'<br><br>':'')+q.pertanyaan,options:q.opsi||[],gambar:q.gambar||'',media:q.media||''})); } catch(e) {} window.persistState(); } } catch (e) { } } return o.apply(null, a); });
     wrap('simulateTabSwitchViolation', (o, a) => { const r = o.apply(null, a); if (stu()) api('reportViolation', {}).then(x => { if (x.locked) { toast('Kode terkunci karena pelanggaran. Hubungi pengawas.', 'danger'); stop(); window.logoutToLogin(); } }).catch(() => { }); return r; });
     wrap('sendStudentHelpRequest', (o, a) => { const r = o.apply(null, a); if (stu()) api('requestHelp', { jenis: a[0], alasan: 'Permintaan dari layar ujian', ruang: S().currentUser.ruang }).catch(() => { }); return r; });
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
