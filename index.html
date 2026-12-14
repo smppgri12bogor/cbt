@@ -176,8 +176,8 @@
 }
 /* Kartu B4 (130 x 90 mm): desain kartu A1 yang sama, diskalakan proporsional */
 .cbt-b4-wrap {
-  width: 130mm;
-  height: 90mm;
+  width: 90mm;
+  height: 130mm;
   overflow: hidden;
   position: relative;
   break-inside: avoid;
@@ -186,7 +186,7 @@
 .cbt-b4-inner {
   width: 92mm;
   height: 63.6923mm;
-  transform: scale(1.4130435);
+  transform: translateX(90mm) rotate(90deg) scale(1.4130435);
   transform-origin: 0 0;
 }
 .cbt-b4-inner .cbt-participant-card {
@@ -261,6 +261,23 @@ body.print-mode-back .cbt-card-front {
 }
 
   
+
+/* ===== Builder Paket Soal: header butir sticky + dock bawah di HP ===== */
+.ps-item-head { position: sticky; top: 2.25rem; z-index: 20; padding-top: .25rem; padding-bottom: .5rem; margin-top: -.25rem; }
+@media (max-width: 639px) {
+  /* Bottom Navigation Bar dihilangkan di mode HP */
+  #mobileBottomNav { display: none !important; }
+  /* Dock Builder (+PG, +PGK, ... Simpan & Arsipkan) menempel di dasar layar */
+  #psDock { position: fixed !important; left: 0; right: 0; bottom: 0 !important; border-radius: 0 !important; border-width: 1px 0 0 0 !important; padding-bottom: calc(.25rem + env(safe-area-inset-bottom, 0px)) !important; }
+  #psBuilderExact { padding-bottom: 6.5rem; }
+  /* Top bar dihilangkan di HP (guru/admin); hanya tombol menu kecil tersisa agar navigasi tetap bisa dibuka */
+  body.mobile-chrome-min #topBar { position: static !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible !important; }
+  body.mobile-chrome-min #topBar > div > div:last-child { display: none !important; }
+  body.mobile-chrome-min #topBar > div > div:first-child > *:not(.mobile-menu-fab) { display: none !important; }
+  body.mobile-chrome-min .mobile-menu-fab { position: fixed !important; top: 6px; left: 6px; z-index: 35; width: 34px !important; height: 34px !important; opacity: .92; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  body.mobile-chrome-min #appMain { padding-top: 2.75rem; }
+  body.mobile-chrome-min .ps-item-head { top: 0; }
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-secondarySoft selection:text-brand-onSecondarySoft">
@@ -275,7 +292,7 @@ body.print-mode-back .cbt-card-front {
         <span class="material-symbols-outlined text-[18px] text-brand-primary shrink-0">campaign</span>
         <span id="globalAnnouncementText" class="truncate font-medium"></span>
       </div>
-      <button type="button" onclick="document.getElementById('globalAnnouncementBar').classList.add('hidden')" class="text-xs font-semibold underline shrink-0">Tutup</button>
+      <button type="button" onclick="dismissAnnouncementBar()" class="text-xs font-semibold underline shrink-0">Tutup</button>
     </div>
   </div>
 
@@ -283,7 +300,7 @@ body.print-mode-back .cbt-card-front {
 <header id="topBar" class="hidden sticky top-0 z-30 bg-brand-surfaceCard/95 backdrop-blur border-b border-brand-border/70 px-2.5 h-9 no-print">
   <div class="max-w-[1600px] mx-auto h-full flex items-center justify-between gap-1.5">
     <div class="flex items-center gap-1 min-w-0">
-      <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka laci navigasi" class="lg:hidden h-6 w-6 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center">
+      <button type="button" onclick="toggleMobileSidebar()" aria-label="Buka laci navigasi" class="mobile-menu-fab lg:hidden h-6 w-6 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 flex items-center justify-center">
         <span class="material-symbols-outlined text-[15px]">menu</span>
       </button>
       <button type="button" onclick="toggleDesktopSidebarCollapse()" aria-label="Ciutkan atau bentangkan sidebar" class="hidden lg:flex h-6 w-6 shrink-0 rounded-btn bg-brand-surfaceLow border border-brand-border/70 items-center justify-center hover:bg-brand-surfaceHigh transition">
@@ -325,6 +342,10 @@ body.print-mode-back .cbt-card-front {
       <button type="button" onclick="toggleMobileSidebar(false)" class="p-2 rounded-btn bg-brand-surfaceLow"><span class="material-symbols-outlined text-[20px]">close</span></button>
     </div>
     <div id="mobileNavContainer" class="flex flex-col gap-3"></div>
+    <div class="sm:hidden mt-4 pt-3 border-t border-brand-border/60 flex flex-col gap-2">
+      <button type="button" onclick="toggleDarkMode()" class="w-full min-h-[40px] px-3 rounded-btn bg-brand-surfaceLow border border-brand-border text-xs font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">contrast</span>Mode Terang / Gelap</button>
+      <button type="button" onclick="toggleMobileSidebar(false);logoutToLogin()" class="w-full min-h-[40px] px-3 rounded-btn bg-brand-surfaceHigh hover:bg-danger-container hover:text-danger-onContainer text-xs font-semibold flex items-center gap-2"><span class="material-symbols-outlined text-[18px]">logout</span>Keluar</button>
+    </div>
   </aside>
 
   <!-- Workspace Body Container -->
@@ -1119,7 +1140,7 @@ body.print-mode-back .cbt-card-front {
       </div>
 
 <!-- Ultra-Compact Sticky Dock -->
-<div class="sticky bottom-2 z-30 rounded-btn bg-brand-surfaceCard/95 backdrop-blur-md border border-brand-border shadow-md px-2 py-1 space-y-1 transition-all">
+<div id="psDock" class="sticky bottom-2 z-30 rounded-btn bg-brand-surfaceCard/95 backdrop-blur-md border border-brand-border shadow-md px-2 py-1 space-y-1 transition-all">
   <!-- Baris Atas: Jenis Butir Soal (Kiri) + Badge & Simpan Sekarang (Kanan) -->
   <div class="flex flex-wrap items-center justify-between gap-1">
     <div class="flex flex-wrap items-center gap-1">
@@ -2114,6 +2135,7 @@ function writeResponsesBatch_(sessionId, rows) {
       const hideChrome = isLogin || isExam || isStudentWorkspace;
 
       document.getElementById('topBar').classList.toggle('hidden', isLogin);
+      document.body.classList.toggle('mobile-chrome-min', !hideChrome);
 
       // Hapus lg:flex saat di halaman login / ujian agar sidebar benar-benar tersembunyi di layar besar
       const desktopSb = document.getElementById('desktopSidebar');
@@ -2122,10 +2144,16 @@ function writeResponsesBatch_(sessionId, rows) {
         desktopSb.classList.toggle('lg:flex', !hideChrome);
       }
 
-      ['mobileSidebar', 'mobileSidebarBackdrop', 'mobileBottomNav', 'globalAnnouncementBar'].forEach(id => {
+      ['mobileSidebar', 'mobileSidebarBackdrop', 'mobileBottomNav'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle('hidden', hideChrome);
       });
+      // Banner pengumuman: tampil hanya bila ada teks aktif dan belum ditutup
+      const annBar = document.getElementById('globalAnnouncementBar');
+      if (annBar) {
+        const annTxt = (document.getElementById('globalAnnouncementText').textContent || '').trim();
+        annBar.classList.toggle('hidden', hideChrome || !annTxt || annBar.dataset.dismissed === annTxt);
+      }
 
       updateTopBarSession();
       renderRoleSidebars();
@@ -2172,6 +2200,7 @@ function writeResponsesBatch_(sessionId, rows) {
 
     function logoutToLogin() {
       if (examTimerHandle) clearInterval(examTimerHandle);
+      if (typeof clearAnnouncementBar === 'function') clearAnnouncementBar();
       navigateTo('login');
     }
 
@@ -2616,8 +2645,8 @@ let studentCardsData = [];
 const STUDENT_CARD_LAYOUT = {
   A1: { cw: 92, ch: 56, cols: 2, rows: 5, gx: 6, gy: 4, pw: 215, ph: 330, mt: 10, ml: 12,
         sub: 'Ukuran ID Card A1: 9,2 × 5,6 cm · Kertas F4 (2 kolom × 5 baris = 10 kartu/lembar)' },
-  B4: { cw: 130, ch: 90, cols: 2, rows: 2, gx: 8, gy: 6, pw: 330, ph: 215, mt: 10, ml: 10,
-        sub: 'Ukuran ID Card B4: 130 × 90 mm · Kertas F4 landscape (2 kolom × 2 baris = 4 kartu/lembar)' }
+  B4: { cw: 90, ch: 130, cols: 2, rows: 2, gx: 6, gy: 6, pw: 215, ph: 330, mt: 18, ml: 14,
+        sub: 'Ukuran ID Card B4: 130 × 90 mm (diputar 90° agar muat) · Kertas F4 portrait (2 kolom × 2 baris = 4 kartu/lembar)' }
 };
 
 function buildStudentCardsData(size) {
@@ -2996,6 +3025,7 @@ function printStudentCards(side = 'front', size = 'A1') {
       const txt = document.getElementById('monBroadcastInput').value.trim();
       if (!txt) return;
       document.getElementById('globalAnnouncementText').textContent = `[Pesan Ruang] ${txt}`;
+      document.getElementById('globalAnnouncementBar').dataset.dismissed = '';
       document.getElementById('globalAnnouncementBar').classList.remove('hidden');
       document.getElementById('monBroadcastInput').value = '';
       notifyToast('Pesan ruang dikirim ke layar peserta.', 'success');
@@ -3179,13 +3209,29 @@ function printStudentCards(side = 'front', size = 'A1') {
       const text = document.getElementById('annText').value.trim();
       state.announcements.unshift({ id: 'ANN' + Date.now(), scope, time: 'Baru saja', text });
       document.getElementById('globalAnnouncementText').textContent = `[${scope}] ${text}`;
+      document.getElementById('globalAnnouncementBar').dataset.dismissed = '';
       document.getElementById('globalAnnouncementBar').classList.remove('hidden');
       persistState(); renderAnnouncementsList();
       notifyToast('Pengumuman diterbitkan ke seluruh portal.', 'success');
     }
 
+    function clearAnnouncementBar() {
+      const bar = document.getElementById('globalAnnouncementBar'), tx = document.getElementById('globalAnnouncementText');
+      if (tx) tx.textContent = '';
+      if (bar) { bar.dataset.dismissed = ''; bar.classList.add('hidden'); }
+    }
+    function dismissAnnouncementBar() {
+      const bar = document.getElementById('globalAnnouncementBar');
+      bar.dataset.dismissed = (document.getElementById('globalAnnouncementText').textContent || '').trim();
+      bar.classList.add('hidden');
+    }
     function deleteAnnouncement(id) {
+      const gone = state.announcements.find(a => a.id === id);
       state.announcements = state.announcements.filter(a => a.id !== id);
+      // Pop-up/banner ikut hilang bila pengumuman yang sedang tampil dihapus
+      const shown = (document.getElementById('globalAnnouncementText').textContent || '').trim();
+      if (gone && shown === ('[' + gone.scope + '] ' + gone.text).trim()) clearAnnouncementBar();
+      else if (!state.announcements.length && /^\[(?!Pesan)/.test(shown)) clearAnnouncementBar();
       persistState(); renderAnnouncementsList();
     }
 
@@ -5136,7 +5182,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (r.finished) { toast('Ujian diselesaikan oleh pengawas.', 'warning'); window.finalizeStudentSubmission(); }
       if (r.locked) { toast('Kode Anda dikunci pengawas.', 'danger'); stop(); window.logoutToLogin(); }
       if (r.addSeconds) { S().exam.remainingSec += r.addSeconds; toast('Pengawas menambah waktu ' + Math.round(r.addSeconds / 60) + ' menit.', 'info'); }
-      if (r.announcement && $('globalAnnouncementText') && $('globalAnnouncementText').textContent !== '[Pesan] ' + r.announcement) { $('globalAnnouncementText').textContent = '[Pesan] ' + r.announcement; $('globalAnnouncementBar').classList.remove('hidden'); }
+      if (r.announcement && $('globalAnnouncementText') && $('globalAnnouncementText').textContent !== '[Pesan] ' + r.announcement) { $('globalAnnouncementText').textContent = '[Pesan] ' + r.announcement; $('globalAnnouncementBar').dataset.dismissed = ''; $('globalAnnouncementBar').classList.remove('hidden'); }
+      else if (!r.announcement && $('globalAnnouncementText') && /^\[Pesan\] /.test($('globalAnnouncementText').textContent)) { clearAnnouncementBar(); }
     }
     async function doSync() { try { signals(await retry('syncStudentAnswers', payload())); } catch (e) { } }
     function startSync() { stop(); setTimeout(doSync, Math.random() * 15000); const loop = () => { syncT = setTimeout(async () => { if (S().currentView !== 'siswa-ujian') return; await doSync(); loop(); }, 180000 + Math.random() * 120000); }; loop(); }
@@ -5463,7 +5510,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     : '';
 
   return `<div class="ps-item-card rounded-panel bg-brand-surfaceCard border border-brand-border p-3 shadow-sm" data-idx="${idx}">
-    <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div class="ps-item-head bg-brand-surfaceCard flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <span class="w-7 h-7 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-xs">${idx + 1}</span>
         <select onchange="psEditField(${idx},'Bentuk',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs font-semibold">${bentukOpt}</select>
