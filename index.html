@@ -184,14 +184,14 @@
   page-break-inside: avoid;
 }
 .cbt-b4-inner {
-  width: 92mm;
-  height: 63.6923mm;
-  transform: translateX(90mm) rotate(90deg) scale(1.4130435);
+  width: 63.6923mm;
+  height: 92mm;
+  transform: scale(1.4130435);
   transform-origin: 0 0;
 }
 .cbt-b4-inner .cbt-participant-card {
-  width: 92mm !important;
-  height: 63.6923mm !important;
+  width: 63.6923mm !important;
+  height: 92mm !important;
 }
 
 /* Bingkai foto proporsi 3x4 (diperbesar untuk kartu depan) */
@@ -263,7 +263,9 @@ body.print-mode-back .cbt-card-front {
   
 
 /* ===== Builder Paket Soal: header butir sticky + dock bawah di HP ===== */
-.ps-item-head { position: sticky; top: 2.25rem; z-index: 20; padding-top: .25rem; padding-bottom: .5rem; margin-top: -.25rem; }
+.ps-sticky-wrap { position: sticky; top: 2.25rem; z-index: 20; height: 0; }
+#psStickyBar { scrollbar-width: none; }
+#psStickyBar::-webkit-scrollbar { display: none; }
 @media (max-width: 639px) {
   /* Bottom Navigation Bar dihilangkan di mode HP */
   #mobileBottomNav { display: none !important; }
@@ -274,9 +276,9 @@ body.print-mode-back .cbt-card-front {
   body.mobile-chrome-min #topBar { position: static !important; height: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: visible !important; }
   body.mobile-chrome-min #topBar > div > div:last-child { display: none !important; }
   body.mobile-chrome-min #topBar > div > div:first-child > *:not(.mobile-menu-fab) { display: none !important; }
-  body.mobile-chrome-min .mobile-menu-fab { position: fixed !important; top: 6px; left: 6px; z-index: 35; width: 34px !important; height: 34px !important; opacity: .92; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
-  body.mobile-chrome-min #appMain { padding-top: 2.75rem; }
-  body.mobile-chrome-min .ps-item-head { top: 0; }
+  body.mobile-chrome-min .mobile-menu-fab { position: fixed !important; top: 50%; left: 0; transform: translateY(-50%); z-index: 35; width: 22px !important; height: 44px !important; border-radius: 0 10px 10px 0 !important; border-left-width: 0 !important; opacity: .85; box-shadow: 0 1px 4px rgba(0,0,0,.25); }
+  body.mobile-chrome-min .mobile-menu-fab .material-symbols-outlined { font-size: 16px !important; }
+  body.mobile-chrome-min .ps-sticky-wrap { top: 0; }
 }
 </style>
 </head>
@@ -1133,6 +1135,7 @@ body.print-mode-back .cbt-card-front {
       <div id="psImportReport" class="hidden rounded-panel bg-info-container text-info-onContainer p-3 text-xs"></div>
 
       <!-- Items -->
+      <div id="psStickyWrap" class="ps-sticky-wrap"><div id="psStickyBar" class="hidden absolute inset-x-0 top-0 overflow-x-auto whitespace-nowrap rounded-panel bg-brand-surfaceCard border border-brand-border shadow-md px-2 py-1.5"></div></div>
       <div id="psItemsContainer" class="flex flex-col gap-3"></div>
 
       <div id="psEmptyState" class="rounded-card bg-brand-surfaceCard border border-dashed border-brand-border p-10 text-center text-xs text-brand-muted">
@@ -2560,21 +2563,21 @@ function formatCleanTime(timeStr) {
   return clean;
 }
 
-function buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml) {
+function buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml, isB4) {
   return `
     <div class="cbt-participant-card cbt-card-front rounded-lg border-2 border-slate-700 bg-white text-slate-900 leading-tight shrink-0 px-3 py-2">
       <!-- Kop Kartu Depan: Logo + Nama Sekolah, Judul Ujian & Tahun Ajaran/Semester di Tengah -->
       <div class="flex items-center gap-2 pb-1.5 mb-1.5 border-b-2 border-double border-slate-400">
         ${logoHtml}
         <div class="min-w-0 flex-1 text-center pr-2">
-          <p class="font-extrabold text-[10.5px] uppercase tracking-wide text-slate-900 leading-tight truncate">${esc(schoolName)}</p>
-          <p class="font-bold text-[8.5px] uppercase tracking-wider text-slate-700 leading-tight truncate">${esc(examTitle)}</p>
-          <p class="font-semibold text-[7.5px] text-slate-600 leading-tight truncate">${esc(academicSub)}</p>
+          <p class="font-extrabold text-[10.5px] uppercase tracking-wide text-slate-900 leading-tight ${isB4 ? '' : 'truncate'}">${esc(schoolName)}</p>
+          <p class="font-bold text-[8.5px] uppercase tracking-wider text-slate-700 leading-tight ${isB4 ? '' : 'truncate'}">${esc(examTitle)}</p>
+          <p class="font-semibold text-[7.5px] text-slate-600 leading-tight ${isB4 ? '' : 'truncate'}">${esc(academicSub)}</p>
         </div>
       </div>
 
       <!-- Badan Kartu: Foto 3x4 + Kode, Nama, Kelas, Ruang -->
-      <div class="flex items-center gap-3 flex-1">
+      <div class="flex ${isB4 ? 'flex-col items-center justify-center gap-2' : 'items-center gap-3'} flex-1">
         ${photoHtml}
         <table class="w-full text-[10px] border-collapse">
           <tr>
@@ -2589,7 +2592,7 @@ function buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, 
           <tr>
             <td class="text-slate-500 py-0.5 font-medium">Nama</td>
             <td class="text-slate-400">:</td>
-            <td class="font-extrabold text-[10.5px] text-slate-900 truncate max-w-[165px]">${esc(s.name || '-')}</td>
+            <td class="font-extrabold text-[10.5px] text-slate-900 ${isB4 ? 'break-words' : 'truncate max-w-[165px]'}">${esc(s.name || '-')}</td>
           </tr>
           <tr>
             <td class="text-slate-500 py-0.5 font-medium">Kelas</td>
@@ -2623,11 +2626,11 @@ function buildStudentBackCard(scheduleRows, withParaf) {
         <table class="w-full h-full text-[7.2px] leading-none border-collapse">
           <thead>
             <tr class="bg-slate-100 text-slate-900 font-bold border-b border-slate-400">
-              <th class="py-[2px] px-1 text-center w-5 border-r border-slate-300">No</th>
-              <th class="py-[2px] px-1 text-left w-12 border-r border-slate-300">Hari</th>
+              <th class="py-[2px] px-1 text-center ${withParaf ? 'w-4' : 'w-5'} border-r border-slate-300">No</th>
+              <th class="py-[2px] px-1 text-left ${withParaf ? 'w-9' : 'w-12'} border-r border-slate-300">Hari</th>
               <th class="py-[2px] px-1 text-left border-r border-slate-300">Mata Pelajaran</th>
-              <th class="py-[2px] px-1 text-center w-[68px]${withParaf ? ' border-r border-slate-300' : ''}">Jam</th>
-              ${withParaf ? '<th class="py-[2px] px-1 text-center w-[56px]">Paraf</th>' : ''}
+              <th class="py-[2px] px-1 text-center ${withParaf ? 'w-[52px]' : 'w-[68px]'}${withParaf ? ' border-r border-slate-300' : ''}">Jam</th>
+              ${withParaf ? '<th class="py-[2px] px-1 text-center w-[34px]">Paraf</th>' : ''}
             </tr>
           </thead>
           <tbody>
@@ -2646,7 +2649,7 @@ const STUDENT_CARD_LAYOUT = {
   A1: { cw: 92, ch: 56, cols: 2, rows: 5, gx: 6, gy: 4, pw: 215, ph: 330, mt: 10, ml: 12,
         sub: 'Ukuran ID Card A1: 9,2 × 5,6 cm · Kertas F4 (2 kolom × 5 baris = 10 kartu/lembar)' },
   B4: { cw: 90, ch: 130, cols: 2, rows: 2, gx: 6, gy: 6, pw: 215, ph: 330, mt: 18, ml: 14,
-        sub: 'Ukuran ID Card B4: 130 × 90 mm (diputar 90° agar muat) · Kertas F4 portrait (2 kolom × 2 baris = 4 kartu/lembar)' }
+        sub: 'Ukuran ID Card B4: 130 × 90 mm (isi kartu portrait) · Kertas F4 portrait (2 kolom × 2 baris = 4 kartu/lembar)' }
 };
 
 function buildStudentCardsData(size) {
@@ -2691,7 +2694,7 @@ function buildStudentCardsData(size) {
       : `<tr><td colspan="${isB4 ? 5 : 4}" class="py-3 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
 
     return {
-      front: wrap(buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml)),
+      front: wrap(buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml, isB4)),
       back: wrap(buildStudentBackCard(scheduleRows, isB4))
     };
   });
@@ -5381,6 +5384,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       psEnsureState();const c=document.getElementById('psItemsContainer');if(!c)return;
       c.innerHTML=state.paketBuilder.items.map((it,i)=>psRenderOneItem(it,i)).join('');
       psUpdateBadges();if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([c]);
+      psUpdateStickyBar(true);
     }
     function psImageSrc(value){
       const raw=String(value||'').trim();
@@ -5510,7 +5514,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     : '';
 
   return `<div class="ps-item-card rounded-panel bg-brand-surfaceCard border border-brand-border p-3 shadow-sm" data-idx="${idx}">
-    <div class="ps-item-head bg-brand-surfaceCard flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <span class="w-7 h-7 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-xs">${idx + 1}</span>
         <select onchange="psEditField(${idx},'Bentuk',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs font-semibold">${bentukOpt}</select>
@@ -5645,6 +5649,47 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     function psNewDraftFromList(){psResetBuilder();switchGuruBankSubTab('bank');psAddBlank('Pilihan Ganda');}
     function psExportExcel(){if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');const rows=state.paketBuilder.items.map((q,i)=>({No:i+1,Kategori:q.Kategori,Bentuk:q.Bentuk,Level:q.Level,Stimulus:q.Stimulus,Pertanyaan:q.Pertanyaan,Opsi:(q.Bentuk==='Menjodohkan'?(q.Pasangan||[]):(q.Opsi||[])).map(x=>typeof x==='object'?JSON.stringify(x):x).join('|'),Kunci:q.Bentuk==='Menjodohkan'?(q.Pasangan||[]).map(x=>x.kiri+':'+x.kanan).join(','):q.Kunci,KunciIdeal:q.KunciIdeal,Rubrik:q.Rubrik,Bobot:q.Bobot,GambarURL:q.GambarURL.startsWith('data:')?'(gambar tersimpan di builder) ':q.GambarURL}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Paket_Soal');XLSX.writeFile(wb,'Builder_Paket_Soal_PHELAS.xlsx');}
     function psExportPdf(){const PDF=window.jspdf?.jsPDF;if(!PDF)return notifyToast('Library PDF belum tersedia.','error');const d=new PDF({unit:'mm',format:'a4'});let y=18;const write=(t,indent=0,bold=false)=>{d.setFont('helvetica',bold?'bold':'normal');const lines=d.splitTextToSize(String(t||''),180-indent);if(y+lines.length*5>280){d.addPage();y=18;}d.text(lines,15+indent,y);y+=lines.length*5+2;};d.setFontSize(14);write(document.getElementById('psNama').value||'Paket Soal',0,true);d.setFontSize(9);write('Mapel: '+document.getElementById('psMapel').value+' · Tingkat '+document.getElementById('psTingkat').value);state.paketBuilder.items.forEach((q,i)=>{y+=2;write((i+1)+'. ['+q.Bentuk+'] '+q.Pertanyaan,0,true);if(q.Stimulus)write('Stimulus: '+q.Stimulus,3);(q.Opsi||[]).forEach(o=>write(o,6));(q.Pasangan||[]).forEach(o=>write(o.kiri+' → '+o.kanan,6));});d.save('Paket_Soal_PHELAS.pdf');}
+
+    // ===== Bar sticky tunggal: mengikuti soal yang sedang terlihat di layar =====
+    function psBarEdit(idx,f,v){
+      psEditField(idx,f,v);
+      if(f==='Bentuk')return; // psEditField sudah merender ulang semua butir
+      const head=document.querySelector('#psItemsContainer .ps-item-card[data-idx="'+idx+'"] > div');if(!head)return;
+      if(f==='Kategori'){const s=head.querySelectorAll('select')[1];if(s)s.value=v;}
+      if(f==='Level'){const s=head.querySelectorAll('select')[2];if(s)s.value=v;}
+      if(f==='Bobot'){const i=head.querySelector('input[type=number]');if(i)i.value=v;}
+    }
+    function psStickyBarHtml(idx){
+      const it=state.paketBuilder.items[idx];if(!it)return '';
+      const opt=(arr,cur)=>arr.map(b=>`<option ${b===cur?'selected':''}>${b}</option>`).join('');
+      const sel='min-h-[28px] rounded bg-brand-surfaceLow border border-brand-border px-1.5 text-[11px]';
+      return `<div class="inline-flex items-center gap-1.5 min-w-full">
+        <span class="w-6 h-6 shrink-0 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-[11px]">${idx+1}</span>
+        <select onchange="psBarEdit(${idx},'Bentuk',this.value)" class="${sel} font-semibold">${opt(['Pilihan Ganda','Pilihan Ganda Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'],it.Bentuk)}</select>
+        <select onchange="psBarEdit(${idx},'Kategori',this.value)" class="${sel}">${opt(['Literasi','Numerasi'],it.Kategori)}</select>
+        <select onchange="psBarEdit(${idx},'Level',this.value)" class="${sel}">${opt(['L1','L2','L3'],it.Level)}</select>
+        <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psBarEdit(${idx},'Bobot',Number(this.value))" class="w-14 min-h-[28px] rounded bg-brand-surfaceLow border border-brand-border px-1.5 text-[11px]" title="Bobot" />
+        <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] cursor-pointer shrink-0">+ Tambah Gambar<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
+        <button type="button" onclick="psOpenRichToolbar(${idx})" class="px-2 py-1 rounded bg-brand-secondarySoft text-brand-onSecondarySoft text-[11px] font-semibold shrink-0">Toolbar Lengkap</button>
+        <button type="button" onclick="psDuplicateItem(${idx})" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] shrink-0">⎘ Duplikat</button>
+        <button type="button" onclick="psDeleteItem(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[11px] shrink-0">Hapus</button>
+      </div>`;
+    }
+    function psUpdateStickyBar(force){
+      const bar=document.getElementById('psStickyBar'),box=document.getElementById('psItemsContainer');if(!bar||!box)return;
+      const hide=()=>{if(!bar.classList.contains('hidden')){bar.classList.add('hidden');bar.dataset.idx='';}};
+      if(!box.offsetParent){hide();return;}
+      const cards=[].slice.call(box.querySelectorAll('.ps-item-card'));if(!cards.length){hide();return;}
+      const tb=document.getElementById('topBar'),top=Math.max(0,tb&&!tb.classList.contains('hidden')?tb.getBoundingClientRect().bottom:0),BAR=40;
+      let active=-1;cards.forEach((c,i)=>{if(c.getBoundingClientRect().top<=top+BAR)active=i;});
+      if(active<0){hide();return;}
+      const card=cards[active],head=card.firstElementChild;
+      if(card.getBoundingClientRect().bottom<=top+BAR||(head&&head.getBoundingClientRect().bottom>top+BAR)){hide();return;}
+      if(bar.classList.contains('hidden')||force||bar.dataset.idx!==String(active)){
+        bar.innerHTML=psStickyBarHtml(active);bar.dataset.idx=String(active);bar.classList.remove('hidden');
+      }
+    }
+    (function(){let t=0;const go=()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;psUpdateStickyBar();});};window.addEventListener('scroll',go,{passive:true});window.addEventListener('resize',go);})();
     function psEditField(i,f,v){const q=state.paketBuilder.items[i];q[f]=v;if(f==='Bentuk'){if(q.Bentuk==='Benar/Salah'&&!q.Pernyataan?.length)q.Pernyataan=[{teks:'',kunci:true},{teks:'',kunci:false}];if(q.Bentuk==='Menjodohkan'&&!q.Pasangan?.length)q.Pasangan=[{kiri:'',kanan:''},{kiri:'',kanan:''}];psRenderItems();}psUpdateBadges();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
     function psEditOpsi(i,j,v){state.paketBuilder.items[i].Opsi[j]=v;psMarkDirty();psPersistLocal();psScheduleAutoSave();}
     function psToggleAnswer(i,j){const q=state.paketBuilder.items[i],letter=String.fromCharCode(65+j),keys=String(q.Kunci||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);if(q.Bentuk==='Pilihan Ganda'){q.Kunci=keys.includes(letter)?'':letter;}else{q.Kunci=keys.includes(letter)?keys.filter(x=>x!==letter).join(','):[...keys,letter].sort().join(',');}psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
