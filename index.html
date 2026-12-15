@@ -2760,8 +2760,16 @@ async function loadStudentCardAccounts(force = false) {
 }
 
 function renderStudentCardsPreview() {
+  const grid = document.getElementById('studentCardsGrid');
+  if (!grid) return;
+  // Jangan tampilkan keadaan kosong sementara data peserta masih dimuat.
   if (!studentCardAccountsLoaded && window.phelasApi && window.phelasSession?.token) {
-    loadStudentCardAccounts().then(()=>renderStudentCardsPreview()).catch(e=>notifyToast('Gagal memuat foto peserta dari Database Akun: '+e.message,'error'));
+    grid.innerHTML = '<p class="text-xs text-brand-muted p-3">Memuat data peserta dan foto dari Spreadsheet…</p>';
+    loadStudentCardAccounts().then(()=>renderStudentCardsPreview()).catch(e=>{
+      grid.innerHTML = '<p class="text-xs text-danger p-3">Data kartu peserta gagal dimuat: '+esc(e.message)+'</p>';
+      notifyToast('Gagal memuat foto peserta dari Database Akun: '+e.message,'error');
+    });
+    return;
   }
   if (!state.cardText) state.cardText = {
     title:state.kartuJudul||'KARTU PESERTA UJIAN CBT',
@@ -2773,8 +2781,6 @@ function renderStudentCardsPreview() {
   [['cardTextTitle','title'],['cardTextSubtitle','subtitle'],['cardTextCommittee','committee'],['cardTextSigner','signer']].forEach(([id,key])=>{
     const el=document.getElementById(id); if(el&&document.activeElement!==el)el.value=ct[key]||'';
   });
-  const grid = document.getElementById('studentCardsGrid');
-  if (!grid) return;
   const L = STUDENT_CARD_LAYOUT[studentCardSize];
   const sub = document.getElementById('studentCardsSubtitle');
   if (sub) sub.textContent = L.sub;
@@ -3407,7 +3413,58 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       });
       renderWaliRaporTable();notifyToast(filled+' siswa terisi otomatis mengikuti isian di atasnya (Sakit/Izin/Alfa tidak diubah). Tinjau lalu klik Simpan Semua.','info');
     }
-    function raporPrintDoc(list){if(!list.length)return notifyToast('Tidak ada siswa untuk dicetak.','warning');if(!window.XLSX){}const win=window.open('','_blank');if(!win)return notifyToast('Izinkan pop-up untuk mencetak rapor.','warning');const original=document.getElementById('raporA4Container').innerHTML;const sheets=list.map(x=>{const vals=(x.nilai||[]).filter(n=>n.nilai!==null&&Number.isFinite(Number(n.nilai))),avg=vals.length?vals.reduce((a,b)=>a+Number(b.nilai),0)/vals.length:0;renderRaporA4Sheet({id:x.kode,code:x.kode,name:x.nama,kelas:x.kelas,nis:x.nis,sick:x.sakit,permit:x.izin,absent:x.alfa,ekskul:x.pengembanganDiri,akhlak:x.akhlak,catatan:x.catatanWali,waliNama:x.waliNama||'',scores:{mtk:0,ind:0,arb:0,final:avg},nilaiRows:vals.map((n,i)=>({no:i+1,nama:n.mapel,nilai:Number(n.nilai)}))});return '<section class="sheet">'+document.getElementById('raporA4Container').innerHTML+'</section>';}).join('');document.getElementById('raporA4Container').innerHTML=original;win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Cetak Rapor PHELAS</title><style>@page{size:A4;margin:10mm}body{font:10pt Arial,sans-serif;color:#111}.sheet{page-break-after:always;min-height:270mm}.sheet:last-child{page-break-after:auto}table{width:100%;border-collapse:collapse}td,th{border:1px solid #777;padding:4px}</style></head><body>'+sheets+'<script>window.onload=()=>setTimeout(()=>window.print(),500)<\/script></body></html>');win.document.close();}
+    function raporPrintDoc(list) {
+      if (!list.length) return notifyToast('Tidak ada siswa untuk dicetak.','warning');
+      const win = window.open('', '_blank');
+      if (!win) return notifyToast('Izinkan pop-up untuk mencetak rapor.','warning');
+
+      const container = document.getElementById('raporA4Container');
+      if (!container) { win.close(); return notifyToast('Area pratinjau rapor tidak ditemukan.','error'); }
+      const original = container.innerHTML;
+      const containerClass = container.className;
+      const sheets = list.map(x => {
+        const vals = (x.nilai || []).filter(n => n.nilai !== null && Number.isFinite(Number(n.nilai)));
+        const avg = vals.length ? vals.reduce((a,b) => a + Number(b.nilai), 0) / vals.length : 0;
+        renderRaporA4Sheet({
+          id:x.kode, code:x.kode, name:x.nama, kelas:x.kelas, nis:x.nis,
+          sick:x.sakit, permit:x.izin, absent:x.alfa, ekskul:x.pengembanganDiri,
+          akhlak:x.akhlak, catatan:x.catatanWali, waliNama:x.waliNama || '',
+          scores:{mtk:0,ind:0,arb:0,final:avg},
+          nilaiRows:vals.map((n,i)=>({no:i+1,nama:n.mapel,nilai:Number(n.nilai)}))
+        });
+        // Gunakan kelas dan isi container pratinjau yang sama agar bentuk/posisi tidak berubah.
+        return '<section class="' + containerClass + ' rapor-print-sheet">' + container.innerHTML + '</section>';
+      }).join('');
+      container.innerHTML = original;
+
+      const links = Array.from(document.querySelectorAll('link[rel="stylesheet"]'))
+        .map(el => '<link rel="stylesheet" href="' + esc(el.href) + '">').join('\n');
+      const styles = Array.from(document.querySelectorAll('style'))
+        .map(el => el.outerHTML).join('\n');
+      const rootClass = document.documentElement.className || '';
+      const printCss = `
+        @page { size: A4 portrait; margin: 10mm; }
+        html, body { margin:0 !important; padding:0 !important; background:#fff !important; color:#111 !important; }
+        body { font-family:'Instrument Sans',Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+        .rapor-print-sheet { width:190mm !important; min-height:277mm !important; height:auto !important; margin:0 auto 8mm auto !important; box-sizing:border-box !important; background:#fff !important; color:#1A1822 !important; box-shadow:none !important; break-after:page; page-break-after:always; }
+        .rapor-print-sheet:last-child { break-after:auto; page-break-after:auto; }
+        .rapor-print-sheet table { width:100%; border-collapse:collapse; }
+        .rapor-print-sheet img { max-width:100%; }
+        @media screen { body { background:#e5e7eb !important; padding:12px !important; } .rapor-print-sheet { margin:0 auto 14px auto !important; box-shadow:0 1px 6px rgba(0,0,0,.18) !important; } }
+        @media print { .rapor-print-sheet { margin:0 !important; box-shadow:none !important; } }
+      `;
+      const waitScript = `
+        window.addEventListener('load', function () {
+          var imgs = Array.prototype.slice.call(document.images);
+          var waitImgs = Promise.all(imgs.map(function(img){ return img.complete ? 1 : new Promise(function(resolve){ img.onload = img.onerror = resolve; }); }));
+          var waitFonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+          Promise.all([waitImgs, waitFonts]).then(function(){ setTimeout(function(){ window.focus(); window.print(); }, 500); });
+        });
+      `;
+      win.document.open();
+      win.document.write('<!doctype html><html lang="id" class="' + esc(rootClass) + '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cetak Rapor PHELAS</title>' + links + styles + '<style>' + printCss + '</style></head><body>' + sheets + '<script>' + waitScript + '<\/script></body></html>');
+      win.document.close();
+    }
     function printRaporAll(){raporPrintDoc(waliRaporStudents.slice());}
     function printRaporClass(){const cls=document.getElementById('raporSupportClassFilter')?.value||'';if(!cls)return notifyToast('Pilih kelas pada filter Data Pendukung & Pengaturan Rapor terlebih dahulu.','warning');raporPrintDoc(waliRaporStudents.filter(x=>String(x.kelas)===cls));}
     function printRaporStudent(){const code=document.getElementById('raporPreviewStuSelect')?.value;if(!code)return notifyToast('Pilih siswa pada pilihan pratinjau rapor.','warning');raporPrintDoc(waliRaporStudents.filter(x=>String(x.kode)===String(code)));}
