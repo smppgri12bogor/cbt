@@ -1357,23 +1357,15 @@ body.print-mode-back .cbt-card-front {
           </div>
         </div>
 
-        <!-- Subtab Koreksi Uraian -->
-        <div id="gPanel-koreksi" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div id="essayStudentsQueue" class="lg:col-span-4 flex flex-col gap-2"></div>
-          <div class="lg:col-span-8 rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
-            <h3 id="essaySelectedName" class="font-semibold text-base">Koreksi Jawaban Uraian</h3>
-            <div class="p-3.5 rounded-panel bg-brand-surfaceLow">
-              <p class="font-semibold text-brand-muted mb-1">Jawaban Siswa:</p>
-              <p id="essaySelectedAnswer" class="text-sm"></p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div class="sm:col-span-3"><label class="block font-semibold mb-1">Butir Uraian</label><select id="essayQuestionSelect" onchange="selectEssayQuestion()" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"></select></div>
-              <div><label class="block font-semibold mb-1">Skor (sesuai bobot butir)</label><input id="essayScoreVal" type="number" min="0" max="100" step="0.01" value="9" class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
-              <div class="sm:col-span-2"><label class="block font-semibold mb-1">Catatan Koreksi Guru</label><input id="essayCommentVal" type="text" value="Analisis logis dan runtut." class="w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3" /></div>
-            </div>
-            <div class="flex flex-wrap gap-2"><button type="button" onclick="requestEssayAiGrade()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Rekomendasi Skor AI</button><button type="button" onclick="saveEssayGrading()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Setujui / Simpan Skor &amp; Perbarui Nilai</button></div>
-            <p id="essayAiFeedback" class="text-xs text-brand-muted"></p>
+        <!-- Subtab Koreksi Uraian: satu halaman, koreksi massal per kelas -->
+        <div id="gPanel-koreksi" class="hidden flex flex-col gap-3">
+          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-wrap items-end justify-between gap-3">
+            <div class="min-w-[220px] flex-1"><h3 class="font-semibold text-base">Koreksi Jawaban Uraian</h3><p class="text-xs text-brand-muted mt-1">Pilih kelas, periksa jawaban siswa dari soal pertama hingga terakhir, lalu simpan seluruh nilai sekaligus.</p></div>
+            <div class="w-full sm:w-64"><label for="essayClassFilter" class="block text-xs font-semibold mb-1">Kelas yang diajar</label><select id="essayClassFilter" onchange="renderEssayClassPage()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3"><option value="">Memuat kelas…</option></select></div>
+            <button id="essaySaveAllBtn" type="button" onclick="saveAllEssayGradings()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Simpan Semua Nilai</button>
           </div>
+          <div id="essayStudentsQueue" class="flex flex-col gap-3"><div class="p-4 text-xs text-brand-muted">Memuat jawaban uraian…</div></div>
+          <p id="essayAiFeedback" class="text-xs text-brand-muted"></p>
         </div>
       </section>
 
@@ -4193,65 +4185,69 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     }
 
     function essayGroupKey(row){return String(row.kodeSiswa)+'|'+String(row.idJadwal);}
-    function currentEssayQueueRow(){
-      const group=essayQueueRows.filter(x=>essayGroupKey(x)===selectedEssayStudentId);
-      return group.find(x=>String(x.idSoal)===String(selectedEssayQuestionId))||group[0]||null;
+    function essayEscAttr(v){return esc(String(v??''));}
+    function renderEssayClassPage(){
+      const filter=document.getElementById('essayClassFilter'),box=document.getElementById('essayStudentsQueue');if(!filter||!box)return;
+      const cls=filter.value;
+      const rows=essayQueueRows.filter(r=>!cls||String(r.kelas)===cls);
+      if(!rows.length){box.innerHTML='<div class="p-4 rounded-card border border-dashed border-brand-border text-xs text-brand-muted">Belum ada jawaban uraian yang terkirim pada kelas ini.</div>';return;}
+      const groups=new Map();rows.forEach(r=>{const k=essayGroupKey(r);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(r);});
+      box.innerHTML=Array.from(groups.entries()).map(([key,list])=>{
+        list.sort((a,b)=>(Number(a.nomorSoal)||0)-(Number(b.nomorSoal)||0));const first=list[0];
+        return `<section class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm"><div class="flex flex-wrap justify-between gap-2 border-b border-brand-border/60 pb-3 mb-3"><div><h4 class="font-semibold text-sm">${essayEscAttr(first.namaSiswa)}</h4><p class="text-[11px] text-brand-muted">${essayEscAttr(first.kelas)} · ${essayEscAttr(first.mapel)} · ${essayEscAttr(first.idJadwal)}</p></div><span class="text-[11px] text-brand-muted">${list.filter(x=>x.skor!==''&&x.skor!==null&&x.skor!==undefined).length}/${list.length} soal sudah dinilai</span></div><div class="flex flex-col gap-3">${list.map((r,i)=>{
+          const max=Math.max(0,Math.min(Number(r.bobot)||0,Number(r.remainingScore??100)));
+          const score=r.skor===null||r.skor===undefined?'':r.skor;
+          return `<article class="rounded-panel bg-brand-surfaceLow border border-brand-border/60 p-3"><div class="flex flex-wrap items-center justify-between gap-2 mb-2"><b class="text-xs">Soal ${Number(r.nomorSoal)||i+1}</b><span class="text-[10px] text-brand-muted">Bobot ${Number(r.bobot)||0} · Maks. skor saat antrean dimuat ${max}</span></div><p class="text-xs font-semibold whitespace-pre-wrap mb-2">${essayEscAttr(r.pertanyaan||'')}</p><div class="rounded-btn bg-brand-surfaceCard p-3 mb-3"><p class="text-[10px] text-brand-muted font-semibold mb-1">JAWABAN SISWA</p><p class="text-xs whitespace-pre-wrap break-words">${essayEscAttr(r.jawaban||'Jawaban kosong')}</p></div><div class="grid grid-cols-1 sm:grid-cols-[130px_1fr] gap-2"><label class="text-[11px] font-semibold">Nilai (maks. ${max})<input data-essay-score="${essayEscAttr(key+'|'+r.idSoal)}" type="number" min="0" max="${max}" step="0.01" value="${essayEscAttr(score)}" class="mt-1 w-full min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" oninput="clampEssayBatchInput(this)" /></label><label class="text-[11px] font-semibold">Catatan koreksi (opsional)<input data-essay-comment="${essayEscAttr(key+'|'+r.idSoal)}" type="text" value="${essayEscAttr(r.komentar||'')}" placeholder="Catatan guru" class="mt-1 w-full min-h-[38px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2" /></label></div></article>`;
+        }).join('')}</div></section>`;
+      }).join('');
     }
-    async function renderEssayGradingQueue() {
+    async function renderEssayGradingQueue(){
       const box=document.getElementById('essayStudentsQueue');if(!box)return;
-      if(!window.phelasApi||!window.phelasSession?.token){box.innerHTML='<div class="p-4 rounded-panel border border-dashed border-brand-border text-xs text-brand-muted">Hubungkan Spreadsheet dan login sebagai Guru / Super Admin untuk memuat antrean koreksi yang sebenarnya.</div>';return;}
+      if(!window.phelasApi||!window.phelasSession?.token){box.innerHTML='<div class="p-4 rounded-panel border border-dashed border-brand-border text-xs text-brand-muted">Hubungkan Spreadsheet dan login sebagai Guru / Super Admin untuk memuat antrean koreksi.</div>';return;}
       box.innerHTML='<div class="p-4 text-xs text-brand-muted">Memuat jawaban uraian dari Spreadsheet…</div>';
       try{
         const res=await window.phelasApi('getEssayQueue',{});essayQueueRows=res.items||[];
-        const groups=new Map();essayQueueRows.forEach(r=>{const key=essayGroupKey(r);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
-        if(!groups.has(selectedEssayStudentId))selectedEssayStudentId=groups.keys().next().value||'';
-        if(!essayQueueRows.length){box.innerHTML='<div class="p-4 rounded-panel border border-dashed border-brand-border text-xs text-brand-muted">Belum ada jawaban uraian yang menunggu atau sudah perlu ditinjau.</div>';if(document.getElementById('essaySelectedName'))document.getElementById('essaySelectedName').textContent='Koreksi Jawaban Uraian';if(document.getElementById('essaySelectedAnswer'))document.getElementById('essaySelectedAnswer').textContent='Tidak ada jawaban uraian.';if(document.getElementById('essayQuestionSelect'))document.getElementById('essayQuestionSelect').innerHTML='<option value="">Tidak ada butir</option>';return;}
-        box.innerHTML=Array.from(groups.entries()).map(([key,rows])=>{const graded=rows.filter(x=>x.skor!==''&&x.skor!==null&&x.skor!==undefined).length;const first=rows[0];return `<button type="button" onclick="selectEssayGrading('${esc(key)}')" class="p-3 rounded-panel border text-left flex justify-between items-center ${key===selectedEssayStudentId?'border-brand-primary bg-brand-secondarySoft/60':'border-brand-border/60 bg-brand-surfaceCard'}"><div><p class="text-xs font-semibold">${esc(first.namaSiswa)}</p><p class="text-[11px] text-brand-muted">${esc(first.kelas)} · ${esc(first.mapel)} · ${rows.length} uraian</p></div><span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${graded===rows.length?'bg-success-container text-success-onContainer':'bg-warning-container text-warning-onContainer'}">${graded}/${rows.length} dinilai</span></button>`;}).join('');
-        selectEssayGrading(selectedEssayStudentId);
-      }catch(e){if(box)box.innerHTML='<div class="p-3 text-xs text-danger">Gagal memuat antrean: '+esc(e.message)+'</div>';}
+        const sel=document.getElementById('essayClassFilter');if(!sel)return;
+        const fromQueue=[...new Set(essayQueueRows.map(x=>String(x.kelas||'').trim()).filter(Boolean))];
+        const assigned=state.currentRole==='admin'?[]:String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+        let classes=assigned;
+        if(state.currentRole==='admin'){
+          let masterRows=[],accountRows=[];
+          try{const rr=await Promise.all([window.phelasApi('crudList',{sheet:'Master_Sekolah'}),window.phelasApi('crudList',{sheet:'Akun'})]);masterRows=rr[0].rows||[];accountRows=rr[1].rows||[];}catch(e){console.warn('Daftar kelas master belum dapat dimuat',e);}
+          const masterClasses=masterRows.filter(x=>String(x.Tipe||'').toLowerCase()==='kelas').map(x=>String(x.Nama||x.Kode||'').trim());
+          const accountClasses=accountRows.filter(x=>String(x.Peran||'').toLowerCase()==='siswa').flatMap(x=>String(x.Kelas||'').split(/[;,|]/).map(v=>v.trim()));
+          const waliClasses=accountRows.filter(x=>String(x.Peran||'').toLowerCase()==='guru').flatMap(x=>String(x.Wali||'').split(/[;,|]/).map(v=>v.trim()).filter(v=>v&&!['ya','true','1','wali','aktif','yes'].includes(v.toLowerCase())));
+          classes=[...new Set([...fromQueue,...masterClasses,...accountClasses,...waliClasses].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id',{numeric:true}));
+        }
+        const previous=sel.value;sel.innerHTML='<option value="">Pilih kelas</option>'+classes.map(c=>`<option value="${essayEscAttr(c)}">${essayEscAttr(c)}</option>`).join('');
+        if(classes.length){sel.value=classes.includes(previous)?previous:classes[0];}else sel.value='';
+        if(!essayQueueRows.length){box.innerHTML='<div class="p-4 rounded-card border border-dashed border-brand-border text-xs text-brand-muted">Belum ada jawaban uraian dari siswa yang telah menyelesaikan ujian.</div>';return;}
+        renderEssayClassPage();
+      }catch(e){box.innerHTML='<div class="p-3 text-xs text-danger">Gagal memuat antrean: '+esc(e.message)+'</div>';}
     }
-    function selectEssayGrading(groupKey) {
-      selectedEssayStudentId=groupKey;
-      const rows=essayQueueRows.filter(x=>essayGroupKey(x)===groupKey);
-      if(!rows.length)return;
-      if(!rows.some(x=>String(x.idSoal)===String(selectedEssayQuestionId)))selectedEssayQuestionId=String(rows[0].idSoal);
-      const select=document.getElementById('essayQuestionSelect');
-      select.innerHTML=rows.map(x=>`<option value="${esc(x.idSoal)}" ${String(x.idSoal)===String(selectedEssayQuestionId)?'selected':''}>${esc(x.idSoal)} · ${esc(String(x.pertanyaan||'').slice(0,75))}</option>`).join('');
-      const r=currentEssayQueueRow();if(!r)return;
-      if(document.getElementById('essaySelectedName'))document.getElementById('essaySelectedName').textContent=`Koreksi Uraian: ${r.namaSiswa} (${r.kelas}) · ${r.mapel}`;
-      if(document.getElementById('essaySelectedAnswer'))document.getElementById('essaySelectedAnswer').textContent=r.jawaban||'Jawaban kosong';
-      if(document.getElementById('essayScoreVal'))document.getElementById('essayScoreVal').value=r.skor!==''&&r.skor!==null?r.skor:'';
-      if(document.getElementById('essayCommentVal'))document.getElementById('essayCommentVal').value=r.komentar||'';
-      if(document.getElementById('essayScoreVal')){document.getElementById('essayScoreVal').max=Math.min(Number(r.bobot)||100,Number(r.remainingScore??100));document.getElementById('essayScoreVal').min=0;}if(document.getElementById('essayScoreHint'))document.getElementById('essayScoreHint').textContent='Bobot soal: '+(r.bobot||0)+' · Sisa nilai total siswa: '+(r.remainingScore??100)+' · Maksimum skor butir mengikuti keduanya.';if(document.getElementById('essayAiFeedback'))document.getElementById('essayAiFeedback').textContent=r.skor!==''&&r.skor!==null?'Skor tersimpan: '+r.skor+' poin. Nilai akhir dihitung ulang di server.':'Belum dinilai.';
-    }
-    function selectEssayQuestion(){selectedEssayQuestionId=document.getElementById('essayQuestionSelect')?.value||'';const r=currentEssayQueueRow();if(!r)return;if(document.getElementById('essaySelectedAnswer'))document.getElementById('essaySelectedAnswer').textContent=r.jawaban||'Jawaban kosong';if(document.getElementById('essayScoreVal'))document.getElementById('essayScoreVal').value=r.skor!==''&&r.skor!==null?r.skor:'';if(document.getElementById('essayCommentVal'))document.getElementById('essayCommentVal').value=r.komentar||'';if(document.getElementById('essayScoreVal')){document.getElementById('essayScoreVal').max=Math.min(Number(r.bobot)||100,Number(r.remainingScore??100));document.getElementById('essayScoreVal').min=0;}if(document.getElementById('essayScoreHint'))document.getElementById('essayScoreHint').textContent='Bobot soal: '+(r.bobot||0)+' · Sisa nilai total siswa: '+(r.remainingScore??100)+' · Maksimum skor butir mengikuti keduanya.';if(document.getElementById('essayAiFeedback'))document.getElementById('essayAiFeedback').textContent=r.skor!==''&&r.skor!==null?'Skor tersimpan: '+r.skor+' poin':'Belum dinilai.';}
-    function clampEssayScoreInput() {
-      const input=document.getElementById('essayScoreVal'); if(!input)return;
-      const max=Number(input.max)||0, val=Number(input.value);
-      if(input.value!==''&&Number.isFinite(val)&&val>max)input.value=max;
-      if(input.value!==''&&val<0)input.value=0;
-    }
-    document.addEventListener('input',ev=>{if(ev.target&&ev.target.id==='essayScoreVal')clampEssayScoreInput();});
-    async function requestEssayAiGrade() {
-      const r=currentEssayQueueRow();if(!r)return notifyToast('Pilih jawaban siswa dan butir uraian terlebih dahulu.','warning');
-      if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan ke Spreadsheet terlebih dahulu.','warning');
-      try{const out=await window.phelasApi('gradeEssayAI',{kodeSiswa:r.kodeSiswa,idJadwal:r.idJadwal,idSoal:r.idSoal});
-        if(document.getElementById('essayScoreVal'))document.getElementById('essayScoreVal').value=out.score;
-        if(document.getElementById('essaySelectedAnswer'))document.getElementById('essaySelectedAnswer').textContent=out.answer;
-        if(document.getElementById('essayCommentVal'))document.getElementById('essayCommentVal').value=(out.reason+' '+out.feedback).trim();
-        if(document.getElementById('essayAiFeedback'))document.getElementById('essayAiFeedback').textContent='Rekomendasi AI: '+out.score+'/10. '+out.reason+' '+out.feedback+' Periksa dan setujui/ubah skor secara manual sebelum disimpan.';
-      }catch(e){notifyToast(e.message,'error');}
-    }
-    async function saveEssayGrading() {
-      const r=currentEssayQueueRow();if(!r)return notifyToast('Pilih jawaban uraian terlebih dahulu.','warning');
-      const score=Number(document.getElementById('essayScoreVal').value),comment=document.getElementById('essayCommentVal').value.trim();
-      const maxScore=Math.min(Number(r.bobot)||100,Number(r.remainingScore??100));if(!Number.isFinite(score)||score<0||score>maxScore+0.0001)return notifyToast('Skor tidak boleh melebihi '+maxScore.toFixed(2)+' poin (bobot butir dan sisa nilai maksimal 100).','warning');
+    function clampEssayBatchInput(input){const max=Number(input.max)||0;let v=Number(input.value);if(input.value!==''&&Number.isFinite(v)&&v>max)input.value=max;if(input.value!==''&&v<0)input.value=0;}
+    async function saveAllEssayGradings(){
       if(!window.phelasApi||!window.phelasSession?.token)return notifyToast('Hubungkan Spreadsheet dan login terlebih dahulu.','warning');
-      try{const out=await window.phelasApi('saveEssayGrade',{kodeSiswa:r.kodeSiswa,idJadwal:r.idJadwal,idSoal:r.idSoal,skor:score,komentar:comment});
-        notifyToast('Skor uraian tersimpan. Nilai akhir siswa diperbarui di Spreadsheet.','success');
+      const cls=document.getElementById('essayClassFilter')?.value||'';if(!cls)return notifyToast('Pilih kelas terlebih dahulu.','warning');
+      const entries=[];let validationError='';const totals=new Map();
+      essayQueueRows.filter(r=>String(r.kelas)===cls).forEach(r=>{
+        const key=essayGroupKey(r)+'|'+r.idSoal,scoreEl=Array.from(document.querySelectorAll('[data-essay-score]')).find(el=>el.dataset.essayScore===key),commentEl=Array.from(document.querySelectorAll('[data-essay-comment]')).find(el=>el.dataset.essayComment===key);
+        if(!scoreEl||scoreEl.value==='')return;
+        const score=Number(scoreEl.value),max=Math.min(Number(r.bobot)||0,Number(r.remainingScore??100));
+        if(!Number.isFinite(score)||score<0||score>max+0.0001){validationError='Nilai '+r.namaSiswa+' · soal '+(r.nomorSoal||'')+' harus antara 0 dan '+max+'.';return;}
+        const group=essayGroupKey(r);if(!totals.has(group))totals.set(group,{auto:Number(r.autoScore)||0,essay:0,name:r.namaSiswa});totals.get(group).essay+=score;
+        entries.push({kodeSiswa:r.kodeSiswa,idJadwal:r.idJadwal,idSoal:r.idSoal,skor:score,komentar:commentEl?.value||''});
+      });
+      if(!validationError){for(const v of totals.values()){if(v.auto+v.essay>100.0001){validationError='Total nilai objektif dan uraian '+v.name+' melebihi 100.';break;}}}
+      if(validationError)return notifyToast(validationError,'warning');
+      if(!entries.length)return notifyToast('Belum ada nilai yang diisi.','warning');
+      const btn=document.getElementById('essaySaveAllBtn');if(btn){btn.disabled=true;btn.textContent='Menyimpan…';}
+      try{
+        const out=await window.phelasApi('saveEssayGradesBatch',{items:entries});
+        notifyToast((out.saved||entries.length)+' nilai uraian berhasil disimpan.','success');
         await renderEssayGradingQueue();
-        if(document.getElementById('essayAiFeedback'))document.getElementById('essayAiFeedback').textContent='Tersimpan · Nilai akhir terbaru: '+(out.nilaiAkhir??'menunggu')+'.';
-      }catch(e){notifyToast(e.message,'error');}
+      }catch(e){notifyToast(e.message||'Gagal menyimpan nilai uraian.','error');}
+      finally{if(btn){btn.disabled=false;btn.textContent='Simpan Semua Nilai';}}
     }
 
     function validateQuestionMix() {
