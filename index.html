@@ -2701,8 +2701,14 @@ function buildStudentCardsData(size) {
         `).join('')
       : `<tr><td colspan="${isB4 ? 5 : 4}" class="py-3 text-center text-slate-500">Belum ada jadwal ujian</td></tr>`;
 
+    const cardTextSafe = {
+      title: cardText?.title || 'KARTU PESERTA UJIAN CBT',
+      subtitle: cardText?.subtitle || 'Kartu Peserta Ujian Berbasis Komputer',
+      committee: cardText?.committee || 'Panitia Ujian',
+      signer: cardText?.signer || 'Nama Panitia'
+    };
     return {
-      front: wrap(buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml, isB4)),
+      front: wrap(buildStudentFrontCard(s, schoolName, examTitle, academicSub, logoHtml, photoHtml, isB4, cardTextSafe)),
       back: wrap(buildStudentBackCard(scheduleRows, isB4))
     };
   });
@@ -3444,7 +3450,9 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const rootClass = document.documentElement.className || '';
       const printCss = `
         @page { size: A4 portrait; margin: 10mm; }
-        html, body { margin:0 !important; padding:0 !important; background:#fff !important; color:#111 !important; }
+        html, body { margin:0 !important; padding:0 !important; background:#fff !important; color:#111 !important; visibility:visible !important; }
+        /* Override aturan cetak kartu peserta yang menyembunyikan seluruh body di halaman cetak lain. */
+        body * { visibility:visible !important; }
         body { font-family:'Instrument Sans',Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
         .rapor-print-sheet { width:190mm !important; min-height:277mm !important; height:auto !important; margin:0 auto 8mm auto !important; box-sizing:border-box !important; background:#fff !important; color:#1A1822 !important; box-shadow:none !important; break-after:page; page-break-after:always; }
         .rapor-print-sheet:last-child { break-after:auto; page-break-after:auto; }
