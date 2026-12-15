@@ -5872,12 +5872,14 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     async function psLoadBankData(){
       if(!window.phelasApi||!window.phelasSession?.token){psRenderPackageList();return;}
       try{
-        const [b,m,p,l]=await Promise.all([window.phelasApi('crudList',{sheet:'Bank_Soal'}),window.phelasApi('crudList',{sheet:'Master_Sekolah'}),window.phelasApi('crudList',{sheet:'Paket_Asesmen'}),window.phelasApi('crudList',{sheet:'Paket_Soal'})]);
+        const [b,m,p,l,a]=await Promise.all([window.phelasApi('crudList',{sheet:'Bank_Soal'}),window.phelasApi('crudList',{sheet:'Master_Sekolah'}),window.phelasApi('crudList',{sheet:'Paket_Asesmen'}),window.phelasApi('crudList',{sheet:'Paket_Soal'}),window.phelasApi('crudList',{sheet:'Akun'})]);
         psBankRows=(b.rows||[]).map(r=>({ID_Soal:r.ID_Soal,Mapel:r.Mapel,Bentuk:r.Bentuk,Kategori:r.Kategori,Stimulus:r.Stimulus,GambarURL:r.GambarURL,Pertanyaan:r.Pertanyaan,Opsi:(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),Kunci:r.Kunci,KunciIdeal:r.KunciIdeal,Rubrik:r.Rubrik,Bobot:r.Bobot,Status:r.Status,WaktuUbah:r.WaktuUbah,OpsiJSON:r.OpsiJSON,ID_Pembuat:r.ID_Pembuat,fromBank:true}));
-        const master=m.rows||[];psPackageLinks=l.rows||[];psPopulateSubjects(master);
-        const classes=master.filter(r=>String(r.Tipe).toLowerCase()==='kelas').map(r=>String(r.Nama||r.Kode||'').trim()).filter(Boolean);
+        const master=m.rows||[], akun=a.rows||[];psPackageLinks=l.rows||[];psPopulateSubjects(master);
+        const masterClasses=master.filter(r=>String(r.Tipe||'').toLowerCase()==='kelas').map(r=>String(r.Nama||r.Kode||'').trim()).filter(Boolean);
+        const accountClasses=akun.flatMap(r=>[...String(r.Kelas||'').split(/[;,|]/),...String(r.Wali||'').split(/[;,|]/)]).map(x=>x.trim()).filter(x=>x&&!['-','ya','true','1','wali','aktif','yes'].includes(x.toLowerCase()));
+        const allKnownClasses=[...new Set([...masterClasses,...accountClasses,...(state.students||[]).map(x=>String(x.kelas||'').trim()).filter(Boolean)])].sort((x,y)=>x.localeCompare(y,'id',{numeric:true}));
         const assigned=String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
-        batchClassNames=state.currentRole==='guru'?(assigned.length?assigned:[]):classes;
+        batchClassNames=state.currentRole==='guru'?(assigned.length?assigned:[]):allKnownClasses;
         let local=[];try{local=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]').filter(x=>x._local&&!((p.rows||[]).some(y=>String(y.ID_Paket)===String(x.ID_Paket))))}catch(e){}
         psPackages=[...(p.rows||[]),...local];try{localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(psPackages));}catch(e){}
         psRenderKelasChips();psRenderPackageList();renderBankQuestionsTable();
@@ -5926,9 +5928,12 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     if(!window.__psPublishEscapeBound){window.__psPublishEscapeBound=true;document.addEventListener('keydown',e=>{if(e.key==='Escape'){document.getElementById('psPublishModal')?.classList.add('hidden');document.getElementById('psBankModal')?.classList.add('hidden');document.getElementById('psBankPreview')?.classList.add('hidden');}});}
     function psAvailableClasses(){
       let classes=(Array.isArray(batchClassNames)&&batchClassNames.length)?batchClassNames:[];
-      if(state.currentRole==='guru'){classes=String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);}
-      else if(!classes.length)classes=[...new Set([...(masterAkunData.kelas||[]),...(state.students||[]).map(x=>x.kelas)].filter(Boolean))];
-      return classes;
+      if(state.currentRole==='guru'){
+        classes=String(state.currentUser?.kelas||state.currentUser?.kelasDiampu||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);
+      } else {
+        classes=[...new Set([...classes,...(masterAkunData.kelas||[]),...(state.students||[]).map(x=>String(x.kelas||'').trim()).filter(Boolean)])];
+      }
+      return [...new Set(classes.map(x=>String(x||'').trim()).filter(Boolean))].sort((x,y)=>x.localeCompare(y,'id',{numeric:true}));
     }
     function psRenderPublishKelas(){
       const box=document.getElementById('psPublishKelas');if(!box)return;
@@ -5938,7 +5943,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       if(state.currentRole!=='admin'&&getAccessSettings().publikasi)return notifyToast('Publikasi hanya dapat dilakukan oleh Super Admin.','warning');
       psEnsureState();
       if(!state.paketBuilder.items.length)return notifyToast('Tambahkan minimal satu butir.','warning');
-      if(!psAvailableClasses().length){notifyToast('Belum ada kelas yang bisa dipilih. Minta Super Admin mengisi kolom Kelas pada Database Akun.','warning');return;}
+      if(!psAvailableClasses().length&&state.currentRole!=='admin'){notifyToast('Belum ada kelas yang bisa dipilih. Minta Super Admin mengisi kelas pada Data Master Sekolah atau Database Akun.','warning');return;}
       psRenderPublishKelas();
       const today=new Date().toISOString().slice(0,10);
       const prev=(state.schedules||[]).find(x=>state.paketBuilder.idPaket&&String(x.idPaket||x.paket||'')===String(state.paketBuilder.idPaket));
