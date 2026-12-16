@@ -2312,6 +2312,9 @@ function writeResponsesBatch_(sessionId, rows) {
       pantunTerakhir = i;
       const el = document.getElementById('loginMascotText');
       if (el) el.textContent = PANTUN_SALAH[i];
+      // true jika pantun terlihat (kotak maskot tidak disembunyikan)
+      const box = document.getElementById('loginMascotBox');
+      return !!(el && box && !box.classList.contains('hidden'));
     }
 
     function resetPantunLogin() {
@@ -2326,7 +2329,7 @@ function writeResponsesBatch_(sessionId, rows) {
         locked: ['Kode sementara terkunci', 'Terlalu banyak percobaan gagal atau pelanggaran layar. Hubungi Super Admin.']
       };
       const [t, d] = map[type] || map.invalid;
-      if (type === 'invalid') tampilkanPantunSalah();
+      if (type === 'invalid' && tampilkanPantunSalah()) return;
       document.getElementById('loginErrorTitle').textContent = t;
       document.getElementById('loginErrorDesc').textContent = d;
       document.getElementById('loginErrorBox').classList.remove('hidden');
@@ -4898,7 +4901,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         toast('Selamat datang, ' + u.nama, 'success');
       } catch (e) {
         const r = e.resp || {};
-        if (r.errType === 'invalid') tampilkanPantunSalah();
+        if (r.errType === 'invalid' && tampilkanPantunSalah()) return;
         document.getElementById('loginErrorTitle').textContent = r.title || 'Tidak dapat masuk';
         document.getElementById('loginErrorDesc').textContent = r.message || e.message;
         document.getElementById('loginErrorBox').classList.remove('hidden');
