@@ -108,12 +108,6 @@
     .ps-rich-editor blockquote{border-left:3px solid var(--phelas-primary);padding-left:10px;margin:6px 0}
 
 
-    body.exam-protection-active #view-siswa-ujian,
-    body.exam-protection-active #view-siswa-ujian * {
-      -webkit-user-select: none !important;
-      user-select: none !important;
-      -webkit-touch-callout: none !important;
-    }
     body {
       background-color: var(--phelas-surface);
       color: var(--phelas-on-surface);
@@ -329,6 +323,10 @@ main,
     overflow-x: auto;
   }
 }
+</style>
+<style>
+  #view-siswa-ujian { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #view-siswa-ujian textarea, #view-siswa-ujian input { -webkit-user-select: text; user-select: text; }
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-secondarySoft selection:text-brand-onSecondarySoft">
@@ -4693,11 +4691,11 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       renderExamQuestion();
     }
 
-    function simulateTabSwitchViolation(reason) {
+    function simulateTabSwitchViolation() {
       state.exam.violations += 1;
       const box = document.getElementById('examViolationBanner');
       box.classList.remove('hidden');
-      document.getElementById('examViolationText').textContent = `Peringatan ${reason || 'Pelanggaran layar'} (${state.exam.violations}/3): Tetap berada di layar ujian!`;
+      document.getElementById('examViolationText').textContent = `Peringatan Pindah Tab (${state.exam.violations}/3): Tetap berada di layar ujian!`;
       persistState();
     }
 
@@ -4826,6 +4824,11 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     // Aksi baca (aman diulang otomatis bila koneksi/Spreadsheet sedang sibuk). Aksi tulis tidak diulang otomatis agar data tidak ganda.
     const READ_ACTION_RE = /^(crudMeta|crudList|get[A-Z]|list[A-Z]|load[A-Z]|fetch[A-Z])/;
     const netError = (msg) => { const e = new Error(msg); e.net = true; return e; };
+    function deviceId() {
+      let d = localStorage.getItem('phelas_device_id');
+      if (!d) { d = 'DEV-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 12); localStorage.setItem('phelas_device_id', d); }
+      return d;
+    }
     async function api(action, body) {
       if (!connected()) throw new Error('URL Web App belum diisi. Klik "Hubungkan" lalu tempel URL deployment (/exec).');
       const payload = JSON.stringify(Object.assign({ action: action }, body || {}, { token: SES.token }));
@@ -4850,6 +4853,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           try { j = JSON.parse(txt); }
           catch (pe) { throw netError('Server mengembalikan respons non-data (HTTP ' + r.status + '). Pastikan Web App di-deploy sebagai "Execute as: Me" dan akses "Anyone", lalu deploy versi baru.'); }
           if (j.code === 'UNAUTHORIZED') { SES.token = ''; sessionStorage.removeItem('phelas_tok'); }
+          if (j.code === 'DEVICE_RESET') { window.logoutToLogin(); window.notifyToast(j.message, 'danger'); }
           if (j.status !== 'ok') { const e = new Error(j.message || 'Permintaan gagal'); e.resp = j; e.busy = j.code === 'BUSY'; throw e; }
           return j;
         } catch (e) {
@@ -4873,36 +4877,6 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function setGasUrl() { const u = prompt('Tempel URL Web App Apps Script (diawali https://script.google.com/.../exec):', connected() ? GAS_URL : ''); if (u && /^https:/.test(u.trim())) { localStorage.setItem('phelas_gas_url', u.trim()); location.reload(); } }
     window.setGasUrl = setGasUrl;
 
-    // ID perangkat stabil pada browser ini (bukan fingerprint invasif).
-    // Penyimpanan dibuat bertingkat agar login tetap dapat memperoleh ID
-    // bila localStorage dibatasi oleh browser/perangkat.
-    let phelasDeviceIdMemory = '';
-    function getPhelasDeviceId() {
-      const key = 'phelas_student_device_id_v1';
-      const makeId = () => (window.crypto && typeof window.crypto.randomUUID === 'function')
-        ? window.crypto.randomUUID()
-        : ('DEV-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2) + '-' + Math.random().toString(36).slice(2));
-      try {
-        let id = window.localStorage.getItem(key);
-        if (id && /^[A-Za-z0-9_-]{8,160}$/.test(id)) return id;
-        id = makeId();
-        window.localStorage.setItem(key, id);
-        return id;
-      } catch (storageError) {
-        // Fallback untuk browser yang menolak akses localStorage.
-        try {
-          let id = window.sessionStorage.getItem(key);
-          if (id && /^[A-Za-z0-9_-]{8,160}$/.test(id)) return id;
-          id = makeId();
-          window.sessionStorage.setItem(key, id);
-          return id;
-        } catch (sessionError) {
-          if (!phelasDeviceIdMemory) phelasDeviceIdMemory = makeId();
-          return phelasDeviceIdMemory;
-        }
-      }
-    }
-
     // ---------- LOGIN SERVER ----------
     const demoLogin = window.submitSingleLogin;
     window.submitSingleLogin = async function () {
@@ -4911,9 +4885,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       document.getElementById('loginErrorBox').classList.add('hidden');
       sembunyikanPantun();
       try {
-        const deviceId = String(getPhelasDeviceId() || '').trim();
-        if (!deviceId) throw new Error('Browser tidak dapat membuat identitas perangkat. Aktifkan penyimpanan situs (localStorage), lalu muat ulang halaman.');
-        const j = await api('login', { code: code, deviceId: deviceId });
+        const j = await api('login', { code: code, deviceId: deviceId() });
         SES.token = j.token; sessionStorage.setItem('phelas_tok', j.token); META = null; state.srvJadwals = j.jadwals || [];
         const u = j.user, role = u.role === 'Super Admin' ? 'admin' : u.role === 'Guru' ? 'guru' : 'siswa';
         state.currentRole = role;
@@ -5545,7 +5517,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     document.addEventListener('focusout', () => { if (qRerenderPending) setTimeout(applyExamQuestionUpdate, 300); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && stu() && S().currentView === 'siswa-ujian') refreshExamQuestions(); });
     window.addEventListener('online', () => { if (stu() && S().currentView === 'siswa-ujian') refreshExamQuestions(); });
-    wrap('navigateTo', (nav, a) => { const r = nav.apply(null, a); document.body.classList.toggle('exam-protection-active', a[0] === 'siswa-ujian' && stu()); if (a[0] === 'siswa-ujian' && stu()) setTimeout(() => refreshExamQuestions(), 80); return r; });
+    wrap('navigateTo', (nav, a) => { const r = nav.apply(null, a); if (a[0] === 'siswa-ujian' && stu()) setTimeout(() => refreshExamQuestions(), 80); return r; });
     wrap('populateStudentConfirmation', (o, a) => {
       const r = o.apply(null, a);
       if (stu()) {
@@ -5610,58 +5582,62 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       } catch (e) { toast('Gagal mengirim: ' + e.message + '. Jawaban aman di perangkat, coba lagi.', 'danger'); startSync(); }
     });
     wrap('renderStudentResultsView', async (o, a) => { if (stu()) { try { const r = await api('getResults'), st = S(), x = (r.rows || []).find(z => z.ID_Jadwal === st.activeJadwalId) || (r.rows || [])[0]; if (x) { st.releaseMode = x.released ? 'Dirilis' : 'Ditahan'; st.exam.finalScore = x.pending ? 'Menunggu koreksi' : x.Nilai; } } catch (e) { } } return o.apply(null, a); });
-    let lastViolationAt = 0;
     wrap('simulateTabSwitchViolation', (o, a) => {
-      if (!stu() || S().currentView !== 'siswa-ujian') return;
-      const now = Date.now();
-      if (now - lastViolationAt < 1800) return;
-      lastViolationAt = now;
-      const reason = String(a[0] || 'Kehilangan fokus layar');
-      const r = o.apply(null, [reason]);
-      api('reportViolation', { reason: reason }).then(x => {
-        if (x.locked) {
-          toast('Akun dikunci karena batas pelanggaran tercapai. Hubungi pengawas.', 'danger');
-          stop(); window.logoutToLogin();
-        } else if (x.count) {
-          toast('Peringatan ' + x.count + '/3: ' + reason, 'warning');
-        }
-      }).catch(() => { });
+      const r = o.apply(null, a);
+      if (!stu()) return r;
+      const why = window.__vioReason || 'Pindah Tab';
+      const show = n => { $('examViolationText').textContent = 'Peringatan ' + why + ' (' + n + '/3): Tetap berada di layar ujian!'; };
+      show(S().exam.violations); toast('Pelanggaran terdeteksi: ' + why, 'warning');
+      api('reportViolation', {}).then(x => { if (x.count) show(Math.min(x.count, 3)); if (x.locked) { toast('Kode terkunci karena pelanggaran. Hubungi pengawas.', 'danger'); stop(); window.logoutToLogin(); } }).catch(() => { });
       return r;
     });
     wrap('sendStudentHelpRequest', (o, a) => { const r = o.apply(null, a); if (stu()) api('requestHelp', { jenis: a[0], alasan: 'Permintaan dari layar ujian', ruang: S().currentUser.ruang }).catch(() => { }); return r; });
     wrap('logoutToLogin', (o, a) => { stop(); return o.apply(null, a); });
-    const examIsActive = () => stu() && S().currentView === 'siswa-ujian' && !S().exam?.submitted;
-    const setExamProtection = () => document.body.classList.toggle('exam-protection-active', examIsActive());
-    const reportFocusLoss = reason => {
-      if (examIsActive()) window.simulateTabSwitchViolation(reason);
-    };
-    document.addEventListener('visibilitychange', () => {
-      setExamProtection();
-      if (document.hidden) reportFocusLoss('Pindah tab atau aplikasi / layar tidak terlihat');
-    });
-    window.addEventListener('blur', () => reportFocusLoss('Jendela ujian kehilangan fokus'));
-    window.addEventListener('focus', setExamProtection);
-    document.addEventListener('copy', e => { if (examIsActive()) { e.preventDefault(); reportFocusLoss('Percobaan menyalin teks soal'); } });
-    document.addEventListener('cut', e => { if (examIsActive()) { e.preventDefault(); reportFocusLoss('Percobaan memotong teks soal'); } });
-    document.addEventListener('paste', e => { if (examIsActive()) { e.preventDefault(); reportFocusLoss('Percobaan menempelkan teks'); } });
-    document.addEventListener('contextmenu', e => { if (examIsActive()) { e.preventDefault(); } });
-    document.addEventListener('selectstart', e => { if (examIsActive()) e.preventDefault(); });
-    document.addEventListener('keydown', e => {
-      if (!examIsActive()) return;
+    // ===== PENGAMAN UJIAN: fokus layar, layar penuh, split screen, salin/tempel =====
+    const inExam = () => stu() && S().currentView === 'siswa-ujian' && S().exam && !S().exam.submitted;
+    let lastHit = 0, readyAt = 0, baseArea = 0, typedAt = 0, splitT = null;
+    function violate(why) {
+      if (!inExam() || Date.now() < readyAt || Date.now() - lastHit < 4000) return; // 1 kejadian = 1 pelanggaran
+      lastHit = Date.now(); window.__vioReason = why; window.simulateTabSwitchViolation();
+    }
+    const goFull = () => { const el = document.documentElement; if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); };
+    const area = () => document.documentElement.clientWidth * document.documentElement.clientHeight;
+    const typing = () => !!(document.activeElement && document.activeElement.matches('textarea, input[type="text"], select'));
+    function checkSplit() {
+      if (!inExam() || typing() || Date.now() - typedAt < 1500) return; // abaikan keyboard HP
+      const now = area(); baseArea = Math.max(baseArea, now);
+      const small = matchMedia('(pointer: coarse)').matches && now < screen.width * screen.height * 0.55;
+      if (now < baseArea * 0.75 || small) violate('Split Screen / Jendela Mengambang');
+    }
+    document.addEventListener('visibilitychange', () => { if (document.hidden) violate('Pindah Tab / Aplikasi'); });
+    window.addEventListener('blur', () => setTimeout(() => { if (!document.hasFocus()) violate('Layar Kehilangan Fokus'); }, 400));
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) violate('Keluar Layar Penuh'); });
+    window.addEventListener('resize', () => { clearTimeout(splitT); splitT = setTimeout(checkSplit, 900); });
+    document.addEventListener('focusout', () => { typedAt = Date.now(); });
+    ['copy', 'cut', 'paste', 'contextmenu', 'selectstart', 'dragstart', 'drop'].forEach(type => document.addEventListener(type, e => {
+      if (!inExam()) return;
+      if (type === 'selectstart' && e.target.closest && e.target.closest('textarea, input')) return;
+      e.preventDefault();
+      if (['copy', 'cut', 'paste', 'contextmenu'].indexOf(type) >= 0) violate('Salin / Tempel / Klik Kanan');
+    }, true));
+    ['keydown', 'keyup'].forEach(type => document.addEventListener(type, e => {
+      if (!inExam()) return;
       const k = String(e.key || '').toLowerCase();
-      if (k === 'printscreen') {
-        e.preventDefault();
-        reportFocusLoss('Tombol screenshot terdeteksi (jika dikirim browser)');
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && ['c','x','v','a','u','s','p'].includes(k)) {
-        e.preventDefault();
-        if (k === 'c' || k === 'x') reportFocusLoss('Pintasan salin teks terdeteksi');
-      }
+      if (k === 'printscreen') return violate('Screenshot');
+      if (type === 'keydown' && (k === 'f12' || ((e.ctrlKey || e.metaKey) && 'cvxapsu'.indexOf(k) >= 0 && k.length === 1))) { e.preventDefault(); violate('Tombol Pintas Terlarang'); }
+    }, true));
+    // Layar penuh diminta saat siswa menekan "Mulai Ujian" (browser mewajibkan sentuhan)
+    document.addEventListener('click', e => {
+      if (!stu() || !e.target.closest) return;
+      const start = e.target.closest('[onclick="launchStudentExamScreen()"]');
+      if (start ? Array.from(document.querySelectorAll('.rule-check')).every(c => c.checked) : inExam()) goFull();
+    }, true);
+    wrap('navigateTo', (nav, a) => {
+      const r = nav.apply(null, a);
+      if (a[0] === 'siswa-ujian') { readyAt = Date.now() + 2500; baseArea = area(); setTimeout(checkSplit, 3000); }
+      else if (document.fullscreenElement) document.exitFullscreen().catch(() => { });
+      return r;
     });
-    const examProtectionObserver = new MutationObserver(setExamProtection);
-    examProtectionObserver.observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    setExamProtection();
   })();
   
     // ============================================================
