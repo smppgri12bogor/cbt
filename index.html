@@ -2317,6 +2317,19 @@ function writeResponsesBatch_(sessionId, rows) {
       return !!(el && box && !box.classList.contains('hidden'));
     }
 
+    // Maskot mengikuti opsi "sentuhan lucu"
+    function tampilkanMaskot() {
+      const box = document.getElementById('loginMascotBox');
+      if (box) box.classList.toggle('hidden', !state.cuteTouch);
+    }
+
+    // Dipakai saat kode terkunci, server sibuk, atau koneksi gagal
+    function sembunyikanMaskot() {
+      const box = document.getElementById('loginMascotBox');
+      if (box) box.classList.add('hidden');
+      resetPantunLogin();
+    }
+
     function resetPantunLogin() {
       const el = document.getElementById('loginMascotText');
       if (el) el.textContent = SAPAAN_LOGIN;
@@ -2329,7 +2342,8 @@ function writeResponsesBatch_(sessionId, rows) {
         locked: ['Kode sementara terkunci', 'Terlalu banyak percobaan gagal atau pelanggaran layar. Hubungi Super Admin.']
       };
       const [t, d] = map[type] || map.invalid;
-      if (type === 'invalid' && tampilkanPantunSalah()) return;
+      if (type !== 'invalid') sembunyikanMaskot();
+      else if (tampilkanPantunSalah()) return;
       document.getElementById('loginErrorTitle').textContent = t;
       document.getElementById('loginErrorDesc').textContent = d;
       document.getElementById('loginErrorBox').classList.remove('hidden');
@@ -2343,6 +2357,7 @@ function writeResponsesBatch_(sessionId, rows) {
     function submitSingleLogin() {
       const code = (document.getElementById('loginCodeInput').value || '').trim().toUpperCase();
       document.getElementById('loginErrorBox').classList.add('hidden');
+      tampilkanMaskot();
       if (code.length < 8) {
         simulateLoginError('invalid');
         return;
@@ -4883,6 +4898,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (!connected()) return demoLogin();
       const code = (document.getElementById('loginCodeInput').value || '').trim().toUpperCase();
       document.getElementById('loginErrorBox').classList.add('hidden');
+      tampilkanMaskot();
       try {
         const j = await api('login', { code: code });
         SES.token = j.token; sessionStorage.setItem('phelas_tok', j.token); META = null; state.srvJadwals = j.jadwals || [];
@@ -4901,7 +4917,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         toast('Selamat datang, ' + u.nama, 'success');
       } catch (e) {
         const r = e.resp || {};
-        if (r.errType === 'invalid' && tampilkanPantunSalah()) return;
+        if (r.errType !== 'invalid') sembunyikanMaskot();
+        else if (tampilkanPantunSalah()) return;
         document.getElementById('loginErrorTitle').textContent = r.title || 'Tidak dapat masuk';
         document.getElementById('loginErrorDesc').textContent = r.message || e.message;
         document.getElementById('loginErrorBox').classList.remove('hidden');
