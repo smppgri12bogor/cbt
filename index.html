@@ -289,6 +289,40 @@ body.print-mode-back .cbt-card-front {
   #mobileSidebar.-translate-x-full { transform: translateX(-100%) !important; visibility: hidden; }
   #mobileSidebarBackdrop { position: fixed !important; inset: 0; z-index: 40; }
 }
+
+    /* ===== Perbaikan Layout Utama: Muat 100% & Tengah Layar ===== */
+html, body {
+  width: 100%;
+  max-width: 100vw;
+  margin: 0;
+  padding: 0;
+  overflow-x: clip; /* Mencegah layar melebar ke samping tanpa merusak position: sticky */
+}
+
+/* Memastikan wrapper flex/grid di dalam body tidak mendorong layar melebar */
+body > div,
+main,
+#mainContent {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Memusatkan konten utama di tengah layar (di area kanan sidebar) */
+main,
+#mainContent {
+  width: 100%;
+  max-width: 1400px; /* Ubah angka ini jika ingin area konten lebih ramping/lebar */
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Agar pratinjau lembar F4/A4 (.cbt-sheet) tidak terpotong di layar kecil */
+@media screen {
+  .cbt-sheet-preview {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
 </style>
 </head>
 <body class="min-h-screen flex flex-col selection:bg-brand-secondarySoft selection:text-brand-onSecondarySoft">
