@@ -3465,17 +3465,17 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         .map(el => el.outerHTML).join('\n');
       const rootClass = document.documentElement.className || '';
       const printCss = `
-        @page { size: A4 portrait; margin: 10mm; }
+        @page { size: A4 portrait; margin: 0; }
         html, body { margin:0 !important; padding:0 !important; background:#fff !important; color:#111 !important; visibility:visible !important; }
         /* Override aturan cetak kartu peserta yang menyembunyikan seluruh body di halaman cetak lain. */
         body * { visibility:visible !important; }
         body { font-family:'Instrument Sans',Arial,sans-serif; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-        .rapor-print-sheet { width:190mm !important; min-height:277mm !important; height:auto !important; margin:0 auto 8mm auto !important; box-sizing:border-box !important; background:#fff !important; color:#1A1822 !important; box-shadow:none !important; break-after:page; page-break-after:always; }
+        .rapor-print-sheet { width:210mm !important; min-height:297mm !important; height:297mm !important; margin:0 !important; padding:0 10mm 8mm !important; box-sizing:border-box !important; border:0 !important; border-radius:0 !important; background:#fff !important; color:#1A1822 !important; box-shadow:none !important; break-after:page; page-break-after:always; }
         .rapor-print-sheet:last-child { break-after:auto; page-break-after:auto; }
         .rapor-print-sheet table { width:100%; border-collapse:collapse; }
         .rapor-print-sheet img { max-width:100%; }
-        @media screen { body { background:#e5e7eb !important; padding:12px !important; } .rapor-print-sheet { margin:0 auto 14px auto !important; box-shadow:0 1px 6px rgba(0,0,0,.18) !important; } }
-        @media print { .rapor-print-sheet { margin:0 !important; box-shadow:none !important; } }
+        @media screen { body { background:#e5e7eb !important; padding:12px !important; } .rapor-print-sheet { margin:0 auto 14px auto !important; width:210mm !important; min-height:297mm !important; height:297mm !important; padding:0 10mm 8mm !important; border:0 !important; box-shadow:0 1px 6px rgba(0,0,0,.18) !important; } }
+        @media print { .rapor-print-sheet { margin:0 !important; border:0 !important; box-shadow:none !important; } }
       `;
       const waitScript = `
         window.addEventListener('load', function () {
