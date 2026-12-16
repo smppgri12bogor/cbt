@@ -1208,24 +1208,31 @@ main,
   <!-- Baris Atas: Jenis Butir Soal (Kiri) + Badge & Simpan Sekarang (Kanan) -->
   <div class="flex flex-wrap items-center justify-between gap-1">
     <div class="flex flex-wrap items-center gap-1">
-      <button
+        <button
         type="button"
-        onclick="psAddBlank('Pilihan Ganda')"
-        title="Satu jawaban benar, jangan sampai salah klik ya!"
+        onclick="psAddBlank('Uraian')"
+        title="Mode curhat panjang lebar ala esai"
         class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        🎯 +PG
+        📜 +Uraian
       </button>
-
-      <button
+          <button
         type="button"
-        onclick="psAddBlank('Pilihan Ganda Kompleks')"
-        title="Pilihan ganda yang agak overthinking (bisa lebih dari satu jawaban)"
+        onclick="psAddBlank('Isian Singkat')"
+        title="Singkat, padat, dan anti bertele-tele"
         class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        🧩 +PGK
+        ✍️ +Isian
       </button>
-
+    
+      <button
+        type="button"
+        onclick="psAddBlank('Menjodohkan')"
+        title="Bantu mereka menemukan pasangan yang tepat (bukan jodoh di kehidupan nyata)"
+        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
+      >
+        💘 +Jodoh
+      </button>
       <button
         type="button"
         onclick="psAddBlank('Benar/Salah')"
@@ -1237,30 +1244,21 @@ main,
 
       <button
         type="button"
-        onclick="psAddBlank('Menjodohkan')"
-        title="Bantu mereka menemukan pasangan yang tepat (bukan jodoh di kehidupan nyata)"
+        onclick="psAddBlank('Pilihan Ganda Kompleks')"
+        title="Pilihan ganda yang agak overthinking (bisa lebih dari satu jawaban)"
         class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        💘 +Jodoh
+        🧩 +PGK
       </button>
-
-      <button
+       <button
         type="button"
-        onclick="psAddBlank('Isian Singkat')"
-        title="Singkat, padat, dan anti bertele-tele"
+        onclick="psAddBlank('Pilihan Ganda')"
+        title="Satu jawaban benar, jangan sampai salah klik ya!"
         class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
       >
-        ✍️ +Isian
+        🎯 +PG
       </button>
-
-      <button
-        type="button"
-        onclick="psAddBlank('Uraian')"
-        title="Mode curhat panjang lebar ala esai"
-        class="px-1.5 py-0.5 rounded bg-brand-surfaceLow hover:bg-brand-surfaceCard active:scale-95 border border-brand-border text-[10px] leading-tight font-medium transition-all cursor-pointer"
-      >
-        📜 +Uraian
-      </button>
+      
     </div>
 
     <div class="flex items-center gap-1 shrink-0">
