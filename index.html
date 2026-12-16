@@ -1280,7 +1280,7 @@ main,
         title="Simpan paket dan semua butir soal ke Arsip"
         class="px-2 py-0.5 rounded bg-brand-primary hover:opacity-95 active:scale-95 text-brand-onPrimary text-[10px] leading-tight font-semibold shadow-sm transition-all cursor-pointer shrink-0"
       >
-        💾 Simpan & Arsipkan
+        💾 SIMPAN
       </button>
     </div>
   </div>
@@ -2028,9 +2028,9 @@ function writeResponsesBatch_(sessionId, rows) {
           {
             group: 'Data Asesmen (Guru)',
             items: [
-              { view: 'guru-bank-soal', subTab: 'bank', label: '1. Builder Paket Soal', icon: 'edit_note', color: 'text-brand-primary' },
-              { view: 'guru-bank-soal', subTab: 'draf', label: '2. Arsip', icon: 'inventory_2', color: 'text-brand-secondary' },
-              { view: 'guru-bank-soal', subTab: 'koreksi', label: '3. Koreksi Jawaban Uraian', icon: 'rate_review', color: 'text-warning' }
+              { view: 'guru-bank-soal', subTab: 'bank', label: 'Builder Paket Soal', icon: 'edit_note', color: 'text-brand-primary' },
+              { view: 'guru-bank-soal', subTab: 'draf', label: 'Arsip', icon: 'inventory_2', color: 'text-brand-secondary' },
+              { view: 'guru-bank-soal', subTab: 'koreksi', label: 'Koreksi Jawaban Uraian', icon: 'rate_review', color: 'text-warning' }
             ]
           },
           {
@@ -2042,10 +2042,10 @@ function writeResponsesBatch_(sessionId, rows) {
           {
             group: 'Laporan & Pemantauan',
             items: [
-              { view: 'rekap', subTab: 'butir', label: '6. Analisis Butir Soal', icon: 'analytics', color: 'text-info' },
-              { view: 'rekap', subTab: 'leger', label: '7. Hasil Kelas Diampu', icon: 'leaderboard', color: 'text-success' },
-              { view: 'monitoring', label: '8. Monitoring (Hanya Lihat)', icon: 'visibility', color: 'text-danger', badge: 'LIVE' },
-              { view: 'rapor', label: '9. Data & Cetak Rapor A4', icon: 'print', color: 'text-brand-secondary' }
+              
+              { view: 'rekap', subTab: 'leger', label: 'Hasil Kelas Diampu', icon: 'leaderboard', color: 'text-success' },
+              { view: 'monitoring', label: 'Monitoring', icon: 'visibility', color: 'text-danger', badge: 'LIVE' },
+              { view: 'rapor', label: 'Data & Cetak Rapor A4', icon: 'print', color: 'text-brand-secondary' }
             ]
           }
         ];
@@ -2056,46 +2056,46 @@ function writeResponsesBatch_(sessionId, rows) {
         {
           group: 'Dashboard',
           items: [
-            { view: 'admin-dashboard', label: '1. Dashboard Utama', icon: 'dashboard', color: 'text-brand-primary' }
+            { view: 'admin-dashboard', label: 'Dashboard Utama', icon: 'dashboard', color: 'text-brand-primary' }
           ]
         },
         {
           group: 'Data Master',
           items: [
-            { view: 'admin-akun', label: '2. Akun & Hak Akses', icon: 'admin_panel_settings', color: 'text-info' },
-            { view: 'admin-master', label: '4. Data Master Sekolah', icon: 'school', color: 'text-brand-secondary' },
+            { view: 'admin-akun', label: 'Akun & Hak Akses', icon: 'admin_panel_settings', color: 'text-info' },
+            { view: 'admin-master', label: 'Data Master Sekolah', icon: 'school', color: 'text-brand-secondary' },
           ]
         },
         {
           group: 'Administrasi Ujian',
           items: [
-            { view: 'admin-jadwal', label: '6. Penjadwalan & Token', icon: 'event', color: 'text-warning' },
-            { view: 'admin-peserta', label: '5. Manajemen Peserta', icon: 'groups', color: 'text-success' },
-            { view: 'admin-plotting', label: '7. Plotting Ruang & Sesi', icon: 'meeting_room', color: 'text-info' },
-            { view: 'monitoring', label: '8. Monitoring Siswa', icon: 'monitoring', color: 'text-danger', badge: 'LIVE' },
-            { view: 'admin-berita', label: '10. Berita Acara', icon: 'assignment', color: 'text-brand-secondary' },
-            { view: 'admin-pengumuman', label: '11. Pengumuman', icon: 'campaign', color: 'text-warning' }
+            { view: 'admin-jadwal', label: 'Penjadwalan & Token', icon: 'event', color: 'text-warning' },
+            { view: 'admin-peserta', label: 'Kartu Peserta', icon: 'groups', color: 'text-success' },
+            { view: 'admin-plotting', label: 'Plotting Ruang & Sesi', icon: 'meeting_room', color: 'text-info' },
+            { view: 'monitoring', label: 'Monitoring Siswa', icon: 'monitoring', color: 'text-danger', badge: 'LIVE' },
+            { view: 'admin-berita', label: 'Berita Acara', icon: 'assignment', color: 'text-brand-secondary' },
+            { view: 'admin-pengumuman', label: 'Pengumuman', icon: 'campaign', color: 'text-warning' }
           ]
         },
         {
           group: 'Data Asesmen & AI',
           items: [
             { view: 'guru-bank-soal', subTab: 'bank', label: 'Bank Soal & Koreksi', icon: 'quiz', color: 'text-brand-primary' },
-            { view: 'kisi-ai', label: '14. Kisi-Kisi, Kuota & AI', icon: 'auto_awesome', color: 'text-brand-primary' }
+            { view: 'kisi-ai', label: 'Kisi-Kisi, Kuota & AI', icon: 'auto_awesome', color: 'text-brand-primary' }
           ]
         },
         {
           group: 'Laporan',
           items: [
-            { view: 'rekap', subTab: 'leger', label: '9. Rekap, Leger & Analisis', icon: 'leaderboard', color: 'text-success' },
-            { view: 'rapor', label: '13. Cetak Rapor A4', icon: 'print', color: 'text-info' }
+            { view: 'rekap', subTab: 'leger', label: 'Rekap, Leger & Analisis', icon: 'leaderboard', color: 'text-success' },
+            { view: 'rapor', label: 'Cetak Rapor A4', icon: 'print', color: 'text-info' }
           ]
         },
         {
           group: 'Konfigurasi & Tools',
           items: [
-            { view: 'admin-pengaturan', label: '3. Sekolah, Keamanan & Tema', icon: 'palette', color: 'text-brand-primary' },
-            { view: 'admin-backup', label: '12. Backup, Restore & Audit', icon: 'backup', color: 'text-warning' },
+            { view: 'admin-pengaturan', label: 'Sekolah, Keamanan & Tema', icon: 'palette', color: 'text-brand-primary' },
+            { view: 'admin-backup', label: 'Backup, Restore & Audit', icon: 'backup', color: 'text-warning' },
           ]
         }
       ];
