@@ -418,7 +418,7 @@ main,
             <div id="loginMascotBox" class="flex items-center gap-3.5 p-4 rounded-panel bg-brand-surfaceLow border border-brand-border/60">
               <div class="w-12 h-12 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft flex items-center justify-center text-2xl shrink-0">🦉</div>
               <div>
-                <p class="text-sm font-semibold">Halo! Semangat, kamu pasti bisa mengerjakan dengan tenang!</p>
+                <p id="loginMascotText" class="text-sm font-semibold whitespace-pre-line">Halo! Semangat, kamu pasti bisa mengerjakan dengan tenang!</p>
                
               </div>
             </div>
@@ -2264,6 +2264,61 @@ function writeResponsesBatch_(sessionId, rows) {
     // =====================================================================
     // SINGLE-CODE LOGIN & JITTER QUEUE SIMULATION
     // =====================================================================
+    // Pantun acak saat kode masuk salah
+    const PANTUN_SALAH = [
+      "Beli duku di pasar baru,\nKodenya salah, coba cek dulu!",
+      "Ikan lele makan ketupat,\nKodenya meleset, belum tepat!",
+      "Pergi ke sawah mencari belut,\nJangan buru-buru nanti kodenya kusut.",
+      "Jalan-jalan ke kota Tua,\nKode segitu aja masa lupa?",
+      "Minum es teh pakai selasih,\nKodenya salah nih, coba lagi ya, makasih!",
+      "Makan kerupuk di pinggir kali,\nKodenya keliru, ulangi sekali lagi!",
+      "Beli pulpen ke warung Bu Siti,\nKodenya salah, baca yang teliti!",
+      "Minum es teh di siang hari,\nJangan panik, coba cek kodenya lagi.",
+      "Makan bakso pakai seledri,\nKode ujian salah, fokus konsentrasi!",
+      "Pergi belajar ke rumah teman,\nKodenya keliru, ketik pelan-pelan.",
+      "Beli buku di toko sebelah,\nEits, kode ujiannya masih salah!",
+      "Ke kantin beli gorengan hangat,\nKodenya salah, jangan panik dulu sobat!",
+      "Beli penghapus di koperasi,\nKodenya meleset, coba ulangi lagi!",
+      "Naik sepeda ke taman kota,\nKode ujian salah, coba periksa!",
+      "Makan mangga rasanya manis,\nKodenya keliru, jangan nangis!",
+      "Pergi ke sekolah bawa penggaris,\nKode belum pas, cek lagi baris per baris!",
+      "Minum susu di pagi hari,\nKodenya salah, fokus dan konsentrasi!",
+      "Beli sepatu warnanya biru,\nEits, kodenya masih keliru!",
+      "Jalan-jalan ke kota Medan,\nKode ujian salah, ketik pelan-pelan.",
+      "Ikan tongkol dimakan kucing,\nKodenya salah, jangan pusing!",
+      "Beli rautan di pasar minggu,\nKode belum cocok, coba cek dulu!",
+      "Makan ketupat pakai opor ayam,\nKodenya salah, jangan buru-buru tekan!",
+      "Beli cilok di depan gerbang,\nKodenya keliru, jangan bimbang!",
+      "Pagi-pagi sarapan bubur,\nKodenya salah, jangan kabur!",
+      "Pergi ke perpustakaan baca koran,\nKode ujian salah, cek pelan-pelan!",
+      "Beli pensil mereknya Faber-Castell,\nKodenya meleset, belum nempel!",
+      "Minum es jeruk di bawah pohon,\nKodenya salah, coba lagi dong!",
+      "Ke warung beli keripik singkong,\nKodenya salah, jangan melongo dong!",
+      "Naik angkot turun di pertigaan,\nKode belum pas, ulangi perlahan!",
+      "Beli roti isi selai nanas,\nKodenya salah, kepala jangan panas!",
+      "Ikan sepat ikan gabus,\nKodenya salah, belum tembus!",
+      "Makan soto pakai sambal terasi,\nKode ujian salah, cek sekali lagi!",
+      "Beli penggaris di toko alat tulis,\nKodenya keliru, cek yang teliti plis!",
+      "Jalan-jalan ke kebun binatang,\nKode ujian salah, tetap tenang!",
+      "Pagi cerah burung berkicau,\nKodenya salah, hati jangan kacau!",
+      "Beli bakwan lima ribuan,\nKodenya salah, jangan gugup duluan!",
+    ];
+    const SAPAAN_LOGIN = 'Halo! Semangat, kamu pasti bisa mengerjakan dengan tenang!';
+    let pantunTerakhir = -1;
+
+    function tampilkanPantunSalah() {
+      let i;
+      do { i = Math.floor(Math.random() * PANTUN_SALAH.length); } while (i === pantunTerakhir);
+      pantunTerakhir = i;
+      const el = document.getElementById('loginMascotText');
+      if (el) el.textContent = PANTUN_SALAH[i];
+    }
+
+    function resetPantunLogin() {
+      const el = document.getElementById('loginMascotText');
+      if (el) el.textContent = SAPAAN_LOGIN;
+    }
+
     function simulateLoginError(type) {
       const map = {
         invalid: ['Kode masuk tidak valid', 'Kode tidak ditemukan. Pastikan kode 8 karakter (Siswa) atau ≥10 karakter (Admin/Guru) benar.'],
@@ -2271,6 +2326,7 @@ function writeResponsesBatch_(sessionId, rows) {
         locked: ['Kode sementara terkunci', 'Terlalu banyak percobaan gagal atau pelanggaran layar. Hubungi Super Admin.']
       };
       const [t, d] = map[type] || map.invalid;
+      if (type === 'invalid') tampilkanPantunSalah();
       document.getElementById('loginErrorTitle').textContent = t;
       document.getElementById('loginErrorDesc').textContent = d;
       document.getElementById('loginErrorBox').classList.remove('hidden');
@@ -2320,6 +2376,7 @@ function writeResponsesBatch_(sessionId, rows) {
           document.getElementById('stuWelcomeSub').textContent = `Kelas ${stu.kelas} · ${stu.ruang} · Kode: ${stu.code}`;
           navigateTo('siswa-beranda');
         }
+        resetPantunLogin();
         notifyToast(`Selamat datang, ${state.currentUser.name}`, 'success');
       }, delay);
     }
@@ -4837,9 +4894,11 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           if (s2) s2.textContent = 'Kelas ' + u.kelas + ' · ' + u.ruang + ' · Kode: ' + u.kode;
         }
         navigateTo(role === 'admin' ? 'admin-dashboard' : role === 'guru' ? 'guru-bank-soal' : 'siswa-beranda');
+        resetPantunLogin();
         toast('Selamat datang, ' + u.nama, 'success');
       } catch (e) {
         const r = e.resp || {};
+        if (r.errType === 'invalid') tampilkanPantunSalah();
         document.getElementById('loginErrorTitle').textContent = r.title || 'Tidak dapat masuk';
         document.getElementById('loginErrorDesc').textContent = r.message || e.message;
         document.getElementById('loginErrorBox').classList.remove('hidden');
