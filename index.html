@@ -577,6 +577,7 @@ main,
               <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accRapor" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Cetak Rapor A4&quot; di sidebar kecuali Super Admin</span></label>
               <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accKisi" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Kisi-Kisi, Kuota &amp; AI&quot; di sidebar kecuali Super Admin</span></label>
               <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accMonitoring" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Monitoring&quot; di sidebar kecuali Super Admin</span></label>
+              <label class="flex items-center gap-3 p-2.5 rounded-btn bg-brand-surfaceLow cursor-pointer"><input id="accHasilKelas" type="checkbox" class="rounded text-brand-primary" /><span>Sembunyikan menu &quot;Hasil Kelas Diampu&quot; di sidebar kecuali Super Admin</span></label>
               <button type="button" onclick="saveAccessSettings()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold w-fit">Simpan Pengaturan Akses</button>
             </div>
           </div>
@@ -901,7 +902,7 @@ main,
 
         <div id="waliExamProgressPanel" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 class="font-semibold text-sm">Pemantauan Siswa Belum Mengikuti / Menyelesaikan Ujian</h3><p class="text-xs text-brand-muted">Khusus Wali Kelas: tampilkan siswa dan mata pelajaran yang belum dikerjakan atau belum selesai.</p></div>
+            <div><h3 class="font-semibold text-sm">Pemantauan Siswa Belum Mengikuti / Menyelesaikan Ujian</h3><p class="text-xs text-brand-muted">Untuk seluruh Guru dan Super Admin: tampilkan siswa dan mata pelajaran yang belum dikerjakan atau belum selesai sesuai cakupan kelas.</p></div>
             <button type="button" onclick="loadWaliExamProgress()" class="min-h-[36px] px-3 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Muat Ulang</button>
           </div>
           <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
@@ -1319,12 +1320,10 @@ main,
         <div id="gPanel-draf" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div><h3 class="font-semibold text-base">Penyimpanan & Arsip Soal Saya</h3><p class="text-xs text-brand-muted">Hanya paket dan butir yang dibuat oleh akun guru yang sedang login. Paket dan butir soal pribadi dapat diedit atau dihapus. Data guru lain tidak ditampilkan.</p></div>
-            <div class="flex gap-2"><button type="button" onclick="psLoadBankData().then(psRenderDraftList)" class="px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Muat Ulang</button><button type="button" onclick="psNewDraftFromList()" class="px-3 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">+ Paket Baru</button></div>
+            <div class="flex gap-2"><button type="button" onclick="psNewDraftFromList()" class="px-3 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">+ Paket Baru</button></div>
           </div>
-          <div class="flex flex-wrap gap-2"><input id="psDraftSearch" type="search" oninput="psRenderDraftList()" placeholder="Cari paket / soal berdasarkan judul, mapel, atau kelas..." class="flex-1 min-w-[200px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm"><span id="psDraftCount" class="self-center text-xs text-brand-muted">0 paket</span></div>
+          <div class="flex flex-wrap gap-2"><input id="psDraftSearch" type="search" oninput="psRenderPackageList()" placeholder="Cari paket berdasarkan judul, mapel, atau kelas..." class="flex-1 min-w-[200px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm"><span id="psDraftCount" class="self-center text-xs text-brand-muted">0 paket</span></div>
           <div><h4 class="text-xs font-bold mb-2">Paket Soal Milik Saya</h4><div id="psPackageRows" class="grid grid-cols-1 xl:grid-cols-2 gap-2"><p class="text-xs text-brand-muted">Memuat penyimpanan soal…</p></div></div>
-          <div class="pt-3 border-t border-brand-border/60"><h4 class="text-xs font-bold mb-2">Butir Soal dalam Arsip</h4></div>
-          <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-brand-surfaceLow text-brand-muted"><tr><th class="p-3">Soal</th><th class="p-3">Mapel</th><th class="p-3">Bentuk</th><th class="p-3">Terakhir diubah</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="psDraftRows" class="divide-y divide-brand-border/50"><tr><td colspan="5" class="p-4 text-center text-brand-muted">Memuat draf…</td></tr></tbody></table></div>
         </div>
 
 <div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')"><div class="max-w-5xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Toolbar Lengkap Editor Soal</h3><button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="px-3 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>
@@ -2126,7 +2125,7 @@ function writeResponsesBatch_(sessionId, rows) {
     }
 
     function renderRoleSidebars() {
-      const groups = getSidebarMenusForRole(state.currentRole).map(g=>({...g,items:g.items.filter(it=>(it.view!=='rapor'||state.currentRole!=='guru'||!!state.currentUser?.wali)&&!isViewRestricted(it.view))})).filter(g=>g.items.length);
+      const groups = getSidebarMenusForRole(state.currentRole).map(g=>({...g,items:g.items.filter(it=>(it.view!=='rapor'||state.currentRole!=='guru'||!!state.currentUser?.wali)&&!(it.label==='Hasil Kelas Diampu'&&state.currentRole!=='admin'&&getAccessSettings().hasilKelas)&&!isViewRestricted(it.view))})).filter(g=>g.items.length);
       const html = groups.map(g => `
         <div class="flex flex-col gap-1">
           <p class="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-brand-muted">${esc(g.group)}</p>
@@ -3432,7 +3431,7 @@ async function printStudentCards(side = 'front', size = 'A1') {
     async function loadWaliExamProgress(){
       const panel=document.getElementById('waliExamProgressPanel'),body=document.getElementById('waliExamProgressBody');
       if(!panel||!body)return;
-      const u=state.currentUser||{},show=state.currentRole==='admin'||!!u.wali;
+      const show=state.currentRole==='admin'||state.currentRole==='guru';
       panel.classList.toggle('hidden',!show);
       if(!show)return;
       body.innerHTML='<tr><td colspan="3" class="p-3 text-center text-brand-muted">Memuat data siswa dan jadwal...</td></tr>';
@@ -3440,8 +3439,8 @@ async function printStudentCards(side = 'front', size = 'A1') {
       try{
         const r=await window.phelasApi('getWaliExamProgress',{});
         const rows=r.rows||[];
-        if(!Number(r.scheduleCount||0)){body.innerHTML='<tr><td colspan="3" class="p-3 text-center text-brand-muted">Belum ada jadwal asesmen yang dipublikasikan untuk kelas wali.</td></tr>';return;}
-        body.innerHTML=rows.map(st=>`<tr class="border-t border-brand-border/50 align-top"><td class="p-2.5"><div class="font-semibold">${esc(st.nama)}</div><div class="text-[10px] text-brand-muted">${esc(st.kode)}</div></td><td class="p-2.5">${esc(st.kelas)}</td><td class="p-2.5"><div class="flex flex-wrap gap-1">${(st.belum||[]).map(x=>`<span class="px-2 py-1 rounded bg-warning-container text-warning-onContainer">${esc(x.mapel)} · ${esc(x.status)}${x.tanggal?' · '+esc(x.tanggal):''}</span>`).join('')}</div></td></tr>`).join('')||'<tr><td colspan="3" class="p-3 text-center text-success">Semua siswa pada kelas wali telah menyelesaikan seluruh jadwal yang terdaftar.</td></tr>';
+        if(!Number(r.scheduleCount||0)){body.innerHTML='<tr><td colspan="3" class="p-3 text-center text-brand-muted">Belum ada jadwal asesmen yang dipublikasikan untuk cakupan kelas Anda.</td></tr>';return;}
+        body.innerHTML=rows.map(st=>`<tr class="border-t border-brand-border/50 align-top"><td class="p-2.5"><div class="font-semibold">${esc(st.nama)}</div><div class="text-[10px] text-brand-muted">${esc(st.kode)}</div></td><td class="p-2.5">${esc(st.kelas)}</td><td class="p-2.5"><div class="flex flex-wrap gap-1">${(st.belum||[]).map(x=>`<span class="px-2 py-1 rounded bg-warning-container text-warning-onContainer">${esc(x.mapel)} · ${esc(x.status)}${x.tanggal?' · '+esc(x.tanggal):''}</span>`).join('')}</div></td></tr>`).join('')||'<tr><td colspan="3" class="p-3 text-center text-success">Semua siswa pada cakupan kelas Anda telah menyelesaikan seluruh jadwal yang terdaftar.</td></tr>';
       }catch(e){body.innerHTML=`<tr><td colspan="3" class="p-3 text-center text-danger">${esc(e.message||'Gagal memuat progres ujian.')}</td></tr>`;}
     }
 
@@ -3786,7 +3785,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         if(button)button.className = t === tab ? 'min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold' : 'min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold';
       });
       const crudHost=document.getElementById('crud-guru-bank-soal-0');if(crudHost)crudHost.classList.toggle('hidden',tab!=='koreksi');
-      if(tab==='draf'){psLoadBankData().then(psRenderDraftList);}
+      if(tab==='draf'){psLoadBankData().then(psRenderPackageList);}
     }
 
 
@@ -3831,7 +3830,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     // ===== PENGATURAN AKSES (pembatasan fitur selain Super Admin) =====
     function getAccessSettings() {
       const a = state.accessSettings || {};
-      return { publikasi: !!a.publikasi, rapor: !!a.rapor, kisi: !!a.kisi, monitoring: !!a.monitoring };
+      return { publikasi: !!a.publikasi, rapor: !!a.rapor, kisi: !!a.kisi, monitoring: !!a.monitoring, hasilKelas: !!a.hasilKelas };
     }
     function isViewRestricted(view) {
       if (state.currentRole === 'admin' || state.currentRole === 'siswa' || !state.currentRole) return false;
@@ -3844,13 +3843,13 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     }
     function populateAccessSettingsForm() {
       const a = getAccessSettings();
-      [['accPublikasi', a.publikasi], ['accRapor', a.rapor], ['accKisi', a.kisi], ['accMonitoring', a.monitoring]].forEach(([id, v]) => {
+      [['accPublikasi', a.publikasi], ['accRapor', a.rapor], ['accKisi', a.kisi], ['accMonitoring', a.monitoring], ['accHasilKelas', a.hasilKelas]].forEach(([id, v]) => {
         const el = document.getElementById(id); if (el) el.checked = !!v;
       });
     }
     async function saveAccessSettings() {
       const chk = id => !!document.getElementById(id)?.checked;
-      const a = { publikasi: chk('accPublikasi'), rapor: chk('accRapor'), kisi: chk('accKisi'), monitoring: chk('accMonitoring') };
+      const a = { publikasi: chk('accPublikasi'), rapor: chk('accRapor'), kisi: chk('accKisi'), monitoring: chk('accMonitoring'), hasilKelas: chk('accHasilKelas') };
       state.accessSettings = a; persistState(); applyAccessSettings(); renderRoleSidebars();
       if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Tersimpan di perangkat ini saja. Hubungkan Spreadsheet & login Super Admin agar berlaku untuk Guru.', 'warning');
       try {
