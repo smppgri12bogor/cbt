@@ -470,7 +470,7 @@ main,
             <div class="flex flex-col gap-1.5">
               <div class="flex items-center gap-2"><span class="px-3 py-0.5 rounded-full bg-white/15 text-[11px] font-mono w-fit">Dashboard Utama · Super Admin</span><button type="button" onclick="loadAdminDashboard()" class="px-3 py-1 rounded-full bg-white/15 text-[11px] font-semibold">Muat Ulang</button></div>
               <h2 class="font-headline text-xl sm:text-2xl">Halo, Super Admin! Semangat mengelola asesmen ya</h2>
-              <p class="text-sm opacity-90" id="dashDataNote">Ringkasan dihitung langsung dari data yang terhubung.</p>
+              <p class="text-sm opacity-90" id="dashDataNote">Ringkasan dihitung langsung dari data Spreadsheet yang terhubung.</p>
             </div>
             <div class="w-16 h-16 rounded-card bg-white/15 flex items-center justify-center text-3xl shrink-0 hidden sm:flex mascot-el">🦉</div>
           </div>
@@ -480,7 +480,7 @@ main,
               <span class="text-xs font-semibold uppercase text-brand-muted">Status Sistem &amp; Koneksi Spreadsheet</span>
               <div class="mt-2">
                 <p class="font-headline text-lg text-success" id="dashSystemStatus">Menunggu koneksi</p>
-                <p class="font-mono text-xs text-brand-muted mt-0.5">Status koneksi</p>
+                <p class="font-mono text-xs text-brand-muted mt-0.5">Status koneksi Spreadsheet</p>
               </div>
             </div>
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 flex flex-col justify-between shadow-sm">
@@ -537,14 +537,14 @@ main,
           <!-- Identitas Sekolah & Keamanan Login -->
           <div class="lg:col-span-6 flex flex-col gap-4">
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
-              <h3 class="font-semibold text-base">Identitas</h3>
+              <h3 class="font-semibold text-base">Identitas &amp; Profil Sekolah</h3>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div><label class="block font-semibold mb-1">Nama Sekolah</label><input id="setSchoolName" type="text" value="SMP Phelas Nusantara" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Tahun Ajaran</label><input id="setSchoolYear" type="text" value="2026/2027 · Ganjil" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Kepala Sekolah</label><input id="setPrincipal" type="text" placeholder="Nama kepala sekolah" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Logo</label><input id="setLogo" type="text" placeholder="URL atau ID Drive logo" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Kop Surat</label><input id="setLetterhead" type="text" placeholder="Teks atau URL kop surat" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Tanda Tangan</label><input id="setSignature" type="text" placeholder="URL atau ID Drive tanda tangan" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Tahun Ajaran &amp; Semester</label><input id="setSchoolYear" type="text" value="2026/2027 · Ganjil" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Kepala Sekolah · Spreadsheet C2</label><input id="setPrincipal" type="text" placeholder="Nama kepala sekolah" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Logo · Spreadsheet D2</label><input id="setLogo" type="text" placeholder="URL atau ID Drive logo" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Kop Surat · Spreadsheet E2</label><input id="setLetterhead" type="text" placeholder="Teks atau URL kop surat" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+                <div><label class="block font-semibold mb-1">Tanda Tangan · Spreadsheet F2</label><input id="setSignature" type="text" placeholder="URL atau ID Drive tanda tangan" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
               </div>
             </div>
 
@@ -5728,6 +5728,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     }
     function psRenderItems(){
       psEnsureState();const c=document.getElementById('psItemsContainer');if(!c)return;
+      state.paketBuilder.items.forEach(q=>{const s=String(q.Stimulus||'');if(!s.replace(/<(?!img|audio|video|table)[^>]*>|&nbsp;|\s/gi,''))return;q.Pertanyaan=psEditorHtml(s)+'<br><br>'+psEditorHtml(q.Pertanyaan);q.Stimulus='';});
       c.innerHTML=state.paketBuilder.items.map((it,i)=>psRenderOneItem(it,i)).join('');
       psUpdateBadges();if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([c]);
       psUpdateStickyBar(true);
@@ -5810,9 +5811,87 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       box.innerHTML='<div class="flex flex-wrap gap-1" dir="rtl">'+chars.map(ch=>'<button type="button" onclick="psInsertHtml(\''+ch+'\')" class="px-2 py-1 rounded bg-brand-secondarySoft text-brand-onSecondarySoft font-arabic">'+ch+'</button>').join('')+'</div>';
     }
     function psSetDirection(dir){if(!psActiveEditor.el)return;psActiveEditor.el.dir=dir;psActiveEditor.el.style.textAlign=dir==='rtl'?'right':'left';}
+    // ===== SMART PASTE: nomor & huruf opsi dibuang, banyak soal dipecah otomatis =====
+    function psParseSmart(raw){
+      const lines=[];
+      String(raw||'').replace(/\r\n?/g,'\n').replace(/[\u200B\uFEFF]/g,'').replace(/\u00A0/g,' ').split('\n').forEach(src=>{
+        let s=src.trim();
+        s=s.replace(/\s+(?=A[.)]\s+.+\sB[.)]\s)/,'\n');
+        s.split('\n').forEach(part=>{
+          const first=part.match(/^([A-Ea-e])[.)]/); if(!first){lines.push(part);return;}
+          let last=first[1].toUpperCase().charCodeAt(0),start=0,m; const re=/\s+([A-Ea-e])[.)](?=\s)/g;
+          while((m=re.exec(part))){const c=m[1].toUpperCase().charCodeAt(0);if(c-last===1||c-last===2){lines.push(part.slice(start,m.index).trim());start=m.index;last=c;}}
+          lines.push(part.slice(start).trim());
+        });
+      });
+      const out=[];let q,blank=false;
+      const fresh=()=>{q={num:null,stem:[],ops:{},last:'',inner:null,key:''};};
+      const has=()=>q.stem.some(Boolean)||Object.keys(q.ops).length;
+      const push=()=>{if(has())out.push(q);fresh();};
+      fresh();
+      lines.forEach(line=>{
+        if(!line){blank=true;if(q.stem.length&&!q.last)q.stem.push('');return;}
+        const done=Object.keys(q.ops).length>=2;
+        let m=line.match(/^(?:kunci(?:\s*jawaban)?|jawaban|jawab)\s*[:=]\s*([A-E](?:\s*(?:,|dan|&)\s*[A-E])*)\s*$/i);
+        if(m){q.key=m[1].toUpperCase().match(/\b[A-E]\b/g).join(',');blank=false;return;}
+        m=line.match(/^([A-Ea-e])[.)]\s*(.*)$/);
+        if(m){const L=m[1].toUpperCase();if(L in q.ops)push();q.ops[L]=m[2].trim();q.last=L;blank=false;return;}
+        if(q.last&&!q.ops[q.last]){q.ops[q.last]=line;blank=false;return;}
+        const n=line.match(/^(\d{1,3})\s*([.)])(?!\d)\s*(.*)$/);
+        if(n){
+          const num=+n[1],inner=q.inner&&num===q.inner.n+1&&n[2]===q.inner.d;
+          if(done||(!inner&&q.num!==null&&num===q.num+1&&has()))push();
+          if(!has()&&q.num===null){q.num=num;if(n[3])q.stem.push(n[3]);}
+          else{q.inner={n:num,d:n[2]};q.stem.push(line);}
+        }else if(done){
+          if(!blank&&/^[a-z0-9(,]/.test(line))q.ops[q.last]+=' '+line;
+          else{push();q.stem.push(line);}
+        }else if(q.last){q.ops[q.last]+=' '+line;}
+        else q.stem.push(line);
+        blank=false;
+      });
+      push();
+      return out.map(x=>({num:x.num,key:x.key,stem:x.stem.join('\n').replace(/\n{3,}/g,'\n\n').trim(),opsi:Object.keys(x.ops).sort().map((L,i)=>String.fromCharCode(65+i)+'. '+x.ops[L])}));
+    }
+    // Daftar bernomor/berhuruf dari web sering tidak membawa nomor pada teks polos; ambil dari HTML
+    function psHtmlToText(html){
+      const d=new DOMParser().parseFromString(html||'','text/html');
+      d.querySelectorAll('script,style').forEach(n=>n.remove());
+      d.querySelectorAll('ol').forEach(ol=>{
+        const t=ol.getAttribute('type')||(/alpha|latin/i.test(ol.getAttribute('style')||'')?'A':'1'),start=+ol.getAttribute('start')||1;
+        Array.from(ol.children).filter(x=>x.tagName==='LI').forEach((li,i)=>li.prepend((/a/i.test(t)?String.fromCharCode(64+start+i):start+i)+'. '));
+      });
+      d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
+      d.querySelectorAll('p,div,li,tr,h1,h2,h3,h4').forEach(n=>{n.prepend('\n');n.append('\n');});
+      return d.body.textContent.replace(/\n[ \t]*\n+/g,'\n');
+    }
+    function psSmartPaste(idx,event){
+      const cb=event.clipboardData;if(!cb)return;
+      let list=psParseSmart(cb.getData('text/plain'));
+      const count=l=>l.reduce((n,x)=>n+x.opsi.length,0);
+      const alt=psParseSmart(psHtmlToText(cb.getData('text/html')));
+      if(count(alt)>count(list))list=alt;
+      const items=state.paketBuilder.items,cur=items[idx],el=event.currentTarget||event.target;
+      const empty=!String(el.textContent||'').trim()&&!(cur.Opsi||[]).some(o=>typeof o==='string'&&o.replace(/^[A-E][.)]\s*/i,'').trim());
+      if(!list.length||(list.length===1&&list[0].opsi.length<2&&!(empty&&list[0].num!==null)))return; // tempel biasa
+      event.preventDefault();
+      const made=list.map((p,i)=>{
+        const base=(i===0&&empty)?cur:{ID_Soal:psId(),Bentuk:'Pilihan Ganda',Kategori:cur.Kategori,Stimulus:'',GambarURL:'',Bobot:cur.Bobot,Opsi:[],Pernyataan:[],Pasangan:[],Kunci:'',KunciIdeal:'',Rubrik:'',Pembahasan:''};
+        base.Pertanyaan=esc(p.stem).replace(/\n/g,'<br>');
+        if(p.opsi.length>=2){
+          base.Bentuk=/dua (pernyataan|jawaban|pilihan)|pilih(lah)? dua|lebih dari satu/i.test(p.stem)||p.key.includes(',')?'Pilihan Ganda Kompleks':'Pilihan Ganda';
+          base.Opsi=p.opsi;base.Kunci=p.key;
+        }else if(list.length>1){base.Bentuk='Uraian';base.Opsi=[];}
+        return base;
+      });
+      if(empty)items.splice(idx,1,...made);else items.splice(idx+1,0,...made);
+      psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();
+      notifyToast(made.length+' butir soal terisi otomatis.','success');
+    }
     function psHandleRichPaste(idx,event,field){
       const items=Array.from(event.clipboardData?.items||[]),imageItem=items.find(x=>x.type&&x.type.startsWith('image/'));
       if(imageItem){event.preventDefault();const blob=imageItem.getAsFile();if(blob)psSetImageFromBlob(idx,blob);}
+      else if(field==='Pertanyaan')psSmartPaste(idx,event);
     }
     function psOpenRichToolbar(idx){
       const card=document.querySelector('#psItemsContainer .ps-item-card[data-idx="'+idx+'"]');
@@ -5873,8 +5952,6 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       </div>
     </div>
     <div class="ps-item-body mt-3 flex flex-col gap-2" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
-      <div class="text-[10px] font-semibold text-brand-muted">Stimulus / Wacana</div>
-      <div contenteditable="true" data-ps-editor="stimulus" onfocus="psSetActiveEditor(${idx},'Stimulus',this)" oninput="psEditField(${idx},'Stimulus',this.innerHTML)" onpaste="psHandleRichPaste(${idx},event,'Stimulus')" class="ps-rich-editor min-h-[54px] w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm" data-placeholder="Tulis stimulus atau wacana…">${psEditorHtml(it.Stimulus)}</div>
       <div class="text-[10px] font-semibold text-brand-muted">Pertanyaan / Pokok Soal</div>
       <div contenteditable="true" data-ps-editor="question" onfocus="psSetActiveEditor(${idx},'Pertanyaan',this)" oninput="psEditField(${idx},'Pertanyaan',this.innerHTML)" onpaste="psHandleRichPaste(${idx},event,'Pertanyaan')" class="ps-rich-editor min-h-[76px] w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm font-medium" data-placeholder="Tulis pertanyaan…">${psEditorHtml(it.Pertanyaan)}</div>
       ${imagePreview}
