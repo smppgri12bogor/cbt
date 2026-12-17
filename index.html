@@ -1301,27 +1301,111 @@ main,
           <div class="overflow-x-auto"><table class="w-full text-left text-xs"><thead class="bg-brand-surfaceLow text-brand-muted"><tr><th class="p-3">Soal</th><th class="p-3">Mapel</th><th class="p-3">Bentuk</th><th class="p-3">Terakhir diubah</th><th class="p-3 text-right">Aksi</th></tr></thead><tbody id="psDraftRows" class="divide-y divide-brand-border/50"><tr><td colspan="5" class="p-4 text-center text-brand-muted">Memuat draf…</td></tr></tbody></table></div>
         </div>
 
-<div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')"><div class="max-w-5xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Toolbar Lengkap Editor Soal</h3><button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="px-3 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>
-<div class="flex flex-wrap gap-1.5 mb-3">
-<button onclick="psRichCommand('undo')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Undo</button><button onclick="psRichCommand('redo')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Redo</button><button onclick="psRichCommand('bold')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs font-bold">Bold</button><button onclick="psRichCommand('italic')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs italic">Italic</button><button onclick="psRichCommand('underline')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs underline">Underline</button><button onclick="psRichCommand('strikeThrough')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs line-through">Strikethrough</button><button onclick="psRichCommand('subscript')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Subscript</button><button onclick="psRichCommand('superscript')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Superscript</button>
-<button onclick="psRichCommand('insertUnorderedList')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Bullet list</button><button onclick="psRichCommand('insertOrderedList')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Numbering</button><button onclick="psRichCommand('indent')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Indentation</button><button onclick="psRichCommand('formatBlock','blockquote')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Blockquote</button><button onclick="psRichCommand('insertHorizontalRule')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Horizontal line</button><button onclick="psRichCommand('removeFormat')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Clear formatting</button>
-<button onclick="psOpenTableModal()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Insert table</button><button onclick="psRichImage()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Insert image</button><button onclick="psRichLink()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Hyperlink</button><button onclick="psRichEquation()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Equation</button><button onclick="psRichSymbol()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Symbol</button><button onclick="psRichAudio()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Audio</button><button onclick="psRichVideo()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Video</button>
-</div><div class="flex flex-wrap gap-2 items-center border-t border-brand-border pt-3">
-<label class="text-xs">Font family <select onchange="psRichCommand('fontName',this.value)" class="rounded border bg-brand-surfaceLow p-1"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Amiri</option><option>Noto Sans Arabic</option><option>Scheherazade New</option></select></label>
-<label class="text-xs">Font size <select onchange="psRichCommand('fontSize',this.value)" class="rounded border bg-brand-surfaceLow p-1"><option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option></select></label><label class="text-xs">Text color <input type="color" onchange="psRichCommand('foreColor',this.value)"></label><label class="text-xs">Highlight <input type="color" value="#fff59d" onchange="psRichCommand('hiliteColor',this.value)"></label>
-<label class="text-xs">Alignment <select onchange="psRichCommand(this.value)" class="rounded border bg-brand-surfaceLow p-1"><option value="justifyLeft">Left</option><option value="justifyCenter">Center</option><option value="justifyRight">Right</option><option value="justifyFull">Justify</option></select></label><button onclick="psSetDirection('ltr')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">LTR</button><button onclick="psSetDirection('rtl')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">RTL</button><button onclick="psOpenArabicKeyboard()" class="px-2 py-1 rounded bg-brand-secondarySoft text-xs">Keyboard Arab + Harakat</button><label class="text-xs">Line height <select onchange="if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value" class="rounded border bg-brand-surfaceLow p-1"><option value="1.2">1.2</option><option value="1.5" selected>1.5</option><option value="1.8">1.8</option><option value="2">2.0</option></select></label></div>
-<div id="psArabicKeyboard" class="hidden mt-3 flex flex-wrap gap-1" dir="rtl"></div><div class="flex flex-wrap gap-1 mt-3 border-t border-brand-border pt-3 text-xs"><b>Operasi tabel (pilih sel):</b><button onclick="psTableAction('addRow')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Tambah baris</button><button onclick="psTableAction('delRow')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Hapus baris</button><button onclick="psTableAction('addCol')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Tambah kolom</button><button onclick="psTableAction('delCol')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Hapus kolom</button><button onclick="psTableAction('merge')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Merge cell</button><button onclick="psTableAction('split')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Split cell</button></div></div></div>
-<div id="psTableModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-md mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-3">Insert Table</h3><div class="grid grid-cols-2 gap-3 text-xs"><label>Jumlah baris<input id="psTableRows" type="number" min="1" max="30" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Jumlah kolom<input id="psTableCols" type="number" min="1" max="15" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Lebar tabel<select id="psTableWidth" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option>100%</option><option>75%</option><option>50%</option></select></label><label>Lebar kolom<input id="psTableColWidth" type="text" placeholder="mis. 120px atau 25%" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Alignment<select id="psTableAlign" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option value="left">Kiri</option><option value="center">Tengah</option><option value="right">Kanan</option></select></label></div><label class="flex gap-2 items-center mt-3 text-xs"><input id="psTableHeader" type="checkbox" checked> Header</label><label class="flex gap-2 items-center mt-2 text-xs"><input id="psTableBorder" type="checkbox" checked> Border</label><div class="flex justify-end gap-2 mt-4"><button onclick="document.getElementById('psTableModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertTable()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan</button></div></div></div>
-<div id="psEquationModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-xl mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-2">Equation Editor</h3><div class="space-y-2 mb-3 text-xs">
-<div><b>Matematika dasar:</b> <button onclick="psEquationTemplate('\\\\frac{a}{b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pecahan</button> <button onclick="psEquationTemplate('x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pangkat</button> <button onclick="psEquationTemplate('x_{i}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Indeks</button> <button onclick="psEquationTemplate('\\\\sqrt{x}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Akar</button> <button onclick="psEquationTemplate('p\\\\%')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persentase</button> <button onclick="psEquationTemplate('\\\\left|x\\\\right|')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Nilai mutlak</button></div>
-<div><b>Aljabar:</b> <button onclick="psEquationTemplate('ax+b=0')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persamaan</button> <button onclick="psEquationTemplate('x\\\\leq y')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pertidaksamaan</button> <button onclick="psEquationTemplate('f(x)=x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Fungsi</button> <button onclick="psEquationTemplate('\\\\begin{bmatrix}a&b\\\\\\\\c&d\\\\end{bmatrix}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Matriks</button> <button onclick="psEquationTemplate('\\\\det(A)')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Determinan</button></div>
-<div><b>Geometri:</b> <button onclick="psEquationTemplate('\\\\angle ABC')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Sudut</button> <button onclick="psEquationTemplate('\\\\triangle ABC')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Segitiga</button> <button onclick="psEquationTemplate('C=2\\\\pi r')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Lingkaran</button> <button onclick="psEquationTemplate('V=\\\\frac{1}{3}\\\\pi r^{2}t')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Bangun ruang</button> <button onclick="psEquationTemplate('\\\\vec{v}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Vektor</button></div>
-<div><b>Statistika:</b> <button onclick="psEquationTemplate('\\\\bar{x}=\\\\frac{\\\\sum x_i}{n}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Mean</button> <button onclick="psEquationTemplate('Me')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Median</button> <button onclick="psEquationTemplate('Mo')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Modus</button> <button onclick="psEquationTemplate('\\\\sigma^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Varians</button> <button onclick="psEquationTemplate('\\\\sigma')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Simpangan baku</button> <button onclick="psEquationTemplate('P(A)=\\\\frac{n(A)}{n(S)}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Peluang</button></div>
-<div><b>Kalkulus:</b> <button onclick="psEquationTemplate('\\\\lim_{x\\\\to a}f(x)')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Limit</button> <button onclick="psEquationTemplate("\\\\frac{dy}{dx}")" class="px-2 py-1 rounded bg-brand-surfaceHigh">Turunan</button> <button onclick="psEquationTemplate('\\\\int_a^b f(x)dx')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Integral</button> <button onclick="psEquationTemplate('\\\\sum_{i=1}^{n}x_i')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Sigma</button></div>
-<div><b>Fisika:</b> <button onclick="psEquationTemplate('m')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Besaran</button> <button onclick="psEquationTemplate('m\\\\cdot s^{-1}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Satuan</button> <button onclick="psEquationTemplate('s= v_0t+\\\\frac{1}{2}at^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Rumus gerak</button> <button onclick="psEquationTemplate('F=ma')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Gaya</button> <button onclick="psEquationTemplate('E=mc^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Energi</button> <button onclick="psEquationTemplate('V=IR')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Listrik</button></div>
-<div><b>Kimia:</b> <button onclick="psEquationTemplate('H_2O')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Rumus senyawa</button> <button onclick="psEquationTemplate('2H_2+O_2\\\\rightarrow 2H_2O')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Reaksi</button> <button onclick="psEquationTemplate('K_c=\\\\frac{[C]^c[D]^d}{[A]^a[B]^b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Kesetimbangan</button> <button onclick="psEquationTemplate('Na^{+}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Ion</button> <button onclick="psEquationTemplate('SO_4^{2-}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Subskrip</button></div>
-</div><label class="text-xs font-semibold">Formula LaTeX<textarea id="psEquationInput" oninput="psUpdateEquationPreview()" rows="3" class="mt-1 w-full rounded border bg-brand-surfaceLow p-2 font-mono text-sm"></textarea></label><div class="mt-3 p-3 rounded border bg-white text-black"><div class="text-xs text-slate-500 mb-1">Preview</div><div id="psEquationPreview" class="text-xl min-h-8"></div></div><div class="flex justify-end gap-2 mt-3"><button onclick="document.getElementById('psEquationModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertEquation()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan Formula</button></div></div></div>
-<div id="psDraftPreviewModal" class="hidden fixed inset-0 z-[85] bg-black/50 p-4 overflow-y-auto"><div class="max-w-2xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl"><div class="flex justify-between items-center gap-2"><h3 class="font-headline text-lg">Pratinjau Draf Soal</h3><button type="button" onclick="document.getElementById('psDraftPreviewModal').classList.add('hidden')" class="px-3 py-2 rounded-btn bg-brand-surfaceHigh">Tutup</button></div><div id="psDraftPreviewBody" class="mt-4 text-sm"></div></div></div>
+<!-- MODAL TOOLBAR LENGKAP EDITOR SOAL -->
+<div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 backdrop-blur-xs p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')">
+  <div class="max-w-4xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl">
+    
+    <!-- Header -->
+    <div class="flex justify-between items-center pb-3 mb-3 border-b border-brand-border">
+      <div class="flex items-center gap-2">
+        <svg class="w-4 h-4 text-brand-primary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+        <h3 class="font-semibold text-sm">Toolbar Editor Soal</h3>
+      </div>
+      <button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="p-1.5 rounded-lg hover:bg-brand-surfaceHigh text-xs flex items-center gap-1 transition" title="Tutup">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Baris 1: Aksi Utama & Format Teks -->
+    <div class="flex flex-wrap items-center gap-1 mb-2.5">
+      <!-- Undo / Redo -->
+      <div class="flex items-center gap-1 pr-2 border-r border-brand-border">
+        <button onclick="psRichCommand('undo')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Undo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
+        </button>
+        <button onclick="psRichCommand('redo')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Redo">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 10H11a8 8 0 00-8 8v2m18-10l-6 6m6-6l-6-6"/></svg>
+        </button>
+      </div>
+
+      <!-- Format Teks -->
+      <div class="flex items-center gap-1 pr-2 border-r border-brand-border">
+        <button onclick="psRichCommand('bold')" class="p-1.5 rounded hover:bg-brand-surfaceHigh font-bold text-xs w-7 h-7 flex items-center justify-center transition" title="Bold">B</button>
+        <button onclick="psRichCommand('italic')" class="p-1.5 rounded hover:bg-brand-surfaceHigh italic font-serif text-xs w-7 h-7 flex items-center justify-center transition" title="Italic">I</button>
+        <button onclick="psRichCommand('underline')" class="p-1.5 rounded hover:bg-brand-surfaceHigh underline text-xs w-7 h-7 flex items-center justify-center transition" title="Underline">U</button>
+        <button onclick="psRichCommand('strikeThrough')" class="p-1.5 rounded hover:bg-brand-surfaceHigh line-through text-xs w-7 h-7 flex items-center justify-center transition" title="Strikethrough">S</button>
+        <button onclick="psRichCommand('subscript')" class="p-1.5 rounded hover:bg-brand-surfaceHigh text-xs w-7 h-7 flex items-center justify-center transition" title="Subscript">X<sub>2</sub></button>
+        <button onclick="psRichCommand('superscript')" class="p-1.5 rounded hover:bg-brand-surfaceHigh text-xs w-7 h-7 flex items-center justify-center transition" title="Superscript">X<sup>2</sup></button>
+        <button onclick="psRichCommand('removeFormat')" class="p-1.5 rounded hover:bg-brand-surfaceHigh text-xs flex items-center justify-center transition" title="Hapus Format">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"/></svg>
+        </button>
+      </div>
+
+      <!-- List & Paragraf -->
+      <div class="flex items-center gap-1 pr-2 border-r border-brand-border">
+        <button onclick="psRichCommand('insertUnorderedList')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Bullet List">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </button>
+        <button onclick="psRichCommand('insertOrderedList')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Numbering">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6h11M10 12h11M10 18h11M4 6h1v4m-1 0h2m-2 8h2l-2 2h2M4 14h2v2H4"/></svg>
+        </button>
+        <button onclick="psRichCommand('indent')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Indentasi">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h18M9 12h12M9 18h12M3 10l4 4-4 4"/></svg>
+        </button>
+        <button onclick="psRichCommand('formatBlock','blockquote')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Kutipan (Blockquote)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        </button>
+        <button onclick="psRichCommand('insertHorizontalRule')" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Garis Pemisah">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/></svg>
+        </button>
+      </div>
+
+      <!-- Sisipkan Media & Rumus -->
+      <div class="flex items-center gap-1">
+        <button onclick="psOpenTableModal()" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition flex items-center gap-1 text-xs" title="Sisipkan Tabel">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        </button>
+        <button onclick="psRichImage()" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Sisipkan Gambar">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </button>
+        <button onclick="psRichLink()" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Tautan (Link)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+        </button>
+        <button onclick="psRichEquation()" class="px-2 py-1 rounded bg-brand-surfaceHigh hover:opacity-80 transition flex items-center gap-1 text-xs font-medium" title="Editor Rumus Matematika">
+          <span>∑</span> Rumus
+        </button>
+        <button onclick="psRichSymbol()" class="px-2 py-1 rounded bg-brand-surfaceHigh hover:opacity-80 transition flex items-center gap-1 text-xs font-medium" title="Sisipkan Simbol">
+          <span>Ω</span> Simbol
+        </button>
+        <button onclick="psRichAudio()" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Sisipkan Audio">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+        </button>
+        <button onclick="psRichVideo()" class="p-1.5 rounded hover:bg-brand-surfaceHigh transition" title="Sisipkan Video">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Baris 2: Font, Warna, Perataan & Bahasa Arab -->
+    <div class="flex flex-wrap items-center gap-2 border-t border-brand-border pt-2.5 text-xs">
+      <select onchange="psRichCommand('fontName',this.value)" class="rounded border border-brand-border bg-brand-surfaceLow px-2 py-1" title="Jenis Font">
+        <option>Arial</option>
+        <option>Georgia</option>
+        <option>Times New Roman</option>
+        <option>Courier New</option>
+        <option>Amiri</option>
+        <option>Noto Sans Arabic</option>
+        <option>Scheherazade New</option>
+      </select>
+
+      <select onchange="psRichCommand('fontSize',this.value)" class="rounded border border-brand-border bg-brand-surfaceLow px-2 py-1" title="Ukuran Font">
+        <option value="2">10 pt</option>
+        <option value="3" selected>12 pt</option>
+        <option value="4">14 pt</option>
+        <option value="5">18 pt</option>
+        <option value="6">24 pt</option>
+      </select>
+
 
 <div id="psBankModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')">
   <div class="max-w-3xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl">
