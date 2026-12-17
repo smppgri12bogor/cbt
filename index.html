@@ -900,17 +900,6 @@ main,
           <div class="flex flex-wrap gap-2"><button type="button" onclick="exportLegerCsv()" class="min-h-[40px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Ekspor Leger CSV</button><button type="button" onclick="exportAssessmentWorkbook()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Ekspor Laporan Excel</button></div>
         </div>
 
-        <div id="waliExamProgressPanel" class="hidden rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 class="font-semibold text-sm">Pemantauan Siswa Belum Mengikuti / Menyelesaikan Ujian</h3><p class="text-xs text-brand-muted">Untuk seluruh Guru dan Super Admin: tampilkan siswa dan mata pelajaran yang belum dikerjakan atau belum selesai sesuai cakupan kelas.</p></div>
-            <button type="button" onclick="loadWaliExamProgress()" class="min-h-[36px] px-3 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Muat Ulang</button>
-          </div>
-          <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
-            <thead class="bg-brand-surfaceLow text-brand-muted uppercase"><tr><th class="p-2.5">Nama Siswa</th><th class="p-2.5">Kelas</th><th class="p-2.5">Mapel Belum Selesai</th></tr></thead>
-            <tbody id="waliExamProgressBody"><tr><td colspan="3" class="p-3 text-center text-brand-muted">Memuat data...</td></tr></tbody>
-          </table></div>
-        </div>
-
         <div class="flex flex-wrap gap-2 border-b border-brand-border/60 pb-3">
           <button type="button" id="rekTab-leger" onclick="switchRekapSubTab('leger')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold">Leger Nilai per Kelas</button>
           <button type="button" id="rekTab-rank" onclick="switchRekapSubTab('rank')" class="min-h-[40px] px-4 py-1.5 rounded-full bg-brand-surfaceHigh text-brand-muted text-xs font-semibold">Peringkat 10 Besar Angkatan</button>
@@ -987,6 +976,30 @@ main,
       <!-- =================================================================== -->
       <!-- ADMIN MENU 10: BERITA ACARA UJIAN                                   -->
       <!-- =================================================================== -->
+      <!-- =================================================================== -->
+      <!-- MENU: BELUM UJIAN (siswa belum mengikuti / menyelesaikan ujian)     -->
+      <!-- =================================================================== -->
+      <section id="view-belum-ujian" class="spa-view hidden flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-headline text-xl sm:text-2xl">Belum Ujian</h2>
+            <p class="text-xs text-brand-muted">Daftar siswa dan mata pelajaran yang belum dikerjakan atau belum selesai sesuai cakupan kelas.</p>
+          </div>
+          <button type="button" onclick="exportBelumUjianExcel()" class="min-h-[40px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">Ekspor Excel</button>
+        </div>
+        <div id="waliExamProgressPanel" class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div><h3 class="font-semibold text-sm">Pemantauan Siswa Belum Mengikuti / Menyelesaikan Ujian</h3><p class="text-xs text-brand-muted">Untuk seluruh Guru dan Super Admin: tampilkan siswa dan mata pelajaran yang belum dikerjakan atau belum selesai sesuai cakupan kelas.</p></div>
+            <button type="button" onclick="loadWaliExamProgress()" class="min-h-[36px] px-3 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Muat Ulang</button>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-brand-surfaceLow text-brand-muted uppercase"><tr><th class="p-2.5">Nama Siswa</th><th class="p-2.5">Kelas</th><th class="p-2.5">Mapel Belum Selesai</th></tr></thead>
+            <tbody id="waliExamProgressBody"><tr><td colspan="3" class="p-3 text-center text-brand-muted">Memuat data...</td></tr></tbody>
+          </table></div>
+        </div>
+
+      </section>
+
       <section id="view-admin-berita" class="spa-view hidden flex flex-col gap-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><h2 class="font-headline text-xl sm:text-2xl">Berita Acara Pelaksanaan Ujian</h2><p class="text-xs text-brand-muted">Form berita acara pelaksanaan asesmen berbasis format administrasi ANBK: identitas, kehadiran, pengawas, kejadian, dan pengesahan.</p></div>
@@ -1105,6 +1118,15 @@ main,
               <p class="text-[10px] text-brand-muted">Gambar KOP SURAT digunakan pada bagian paling atas seluruh hasil cetak rapor.</p>
               <label class="flex flex-col gap-1">Footer rapor (teks di tengah bagian paling bawah)<input id="raporFooterText" type="text" maxlength="180" placeholder="Isi teks footer rapor (opsional)" onchange="updateRaporHeaderSettings('footerText',this.value)" class="min-h-[34px] rounded border border-brand-border bg-brand-surfaceCard px-2"></label>
               <p class="text-[10px] text-brand-muted">Footer ditampilkan di bagian paling bawah dengan garis di kiri dan kanan teks.</p>
+              <div class="border-t border-brand-border pt-2 flex flex-col gap-1.5">
+                <p class="font-semibold">Tempat &amp; Tanggal Rapor</p>
+                <div class="grid grid-cols-2 gap-2">
+                  <label class="flex flex-col gap-1">Tempat<input id="raporTempat" type="text" maxlength="80" placeholder="mis. Bogor" oninput="updateRaporTempatTanggalLocal()" class="min-h-[34px] rounded border border-brand-border bg-brand-surfaceCard px-2"></label>
+                  <label class="flex flex-col gap-1">Tanggal<input id="raporTanggal" type="date" oninput="updateRaporTempatTanggalLocal()" class="min-h-[34px] rounded border border-brand-border bg-brand-surfaceCard px-2"></label>
+                </div>
+                <button type="button" onclick="saveRaporTempatTanggal()" class="w-fit px-3 py-2 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Simpan Tempat &amp; Tanggal</button>
+                <p class="text-[10px] text-brand-muted">Tampil di atas tulisan Kepala Sekolah pada pratinjau dan hasil cetak rapor. Jika tanggal kosong, dipakai tanggal hari ini.</p>
+              </div>
             </div>
             <div class="flex flex-wrap gap-2">
               <button type="button" onclick="downloadWaliRaporTemplate()" class="px-3 py-2 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Template</button>
@@ -2067,6 +2089,7 @@ function writeResponsesBatch_(sessionId, rows) {
             items: [
               
               { view: 'rekap', subTab: 'leger', label: 'Hasil Kelas Diampu', icon: 'leaderboard', color: 'text-success' },
+              { view: 'belum-ujian', label: 'BELUM UJIAN', icon: 'pending_actions', color: 'text-warning' },
               { view: 'monitoring', label: 'Monitoring', icon: 'visibility', color: 'text-danger', badge: 'LIVE' },
               { view: 'rapor', label: 'Data & Cetak Rapor A4', icon: 'print', color: 'text-brand-secondary' }
             ]
@@ -2111,6 +2134,7 @@ function writeResponsesBatch_(sessionId, rows) {
           group: 'Laporan',
           items: [
             { view: 'rekap', subTab: 'leger', label: 'Rekap, Leger & Analisis', icon: 'leaderboard', color: 'text-success' },
+            { view: 'belum-ujian', label: 'BELUM UJIAN', icon: 'pending_actions', color: 'text-warning' },
             { view: 'rapor', label: 'Cetak Rapor A4', icon: 'print', color: 'text-info' }
           ]
         },
@@ -2246,7 +2270,8 @@ function writeResponsesBatch_(sessionId, rows) {
       if (viewName === 'admin-jadwal') { refreshSchedulesFromServer(); renderSchedulesTable(); switchScheduleAdminTab('jadwal'); }
       if (viewName === 'admin-plotting') renderPlottingRooms();
       if (viewName === 'monitoring') renderMonitoringTable();
-      if (viewName === 'rekap') { renderRekapModule(true); loadWaliExamProgress(); loadItemAnalysis(); loadDomainDiagnostics(); if (subTab) switchRekapSubTab(subTab); }
+      if (viewName === 'rekap') { renderRekapModule(true); loadItemAnalysis(); loadDomainDiagnostics(); if (subTab) switchRekapSubTab(subTab); }
+      if (viewName === 'belum-ujian') loadWaliExamProgress();
       if (viewName === 'admin-berita') { populateBeritaAcaraInputs(); loadBeritaAcaraFromServer(); }
       if (viewName === 'admin-pengumuman') renderAnnouncementsList();
       if (viewName === 'admin-backup') { renderBackupSnapshots(); renderAuditLogs(); }
@@ -3385,6 +3410,16 @@ async function printStudentCards(side = 'front', size = 'A1') {
       return values.length?Number((values.reduce((a,b)=>a+b,0)/values.length).toFixed(2)):0;
     }
 
+    async function orderRekapSubjectsByMaster(data){
+      try{
+        if(!data||!Array.isArray(data.subjects))return;
+        const m=await window.phelasApi('crudList',{sheet:'Master_Sekolah'});
+        const order=(m.rows||[]).filter(r=>/mapel|mata pelajaran/i.test(String(r.Tipe||''))).map(r=>String(r.Nama||'').trim().toLowerCase()).filter(Boolean);
+        if(!order.length)return;
+        const pos=s=>{const i=order.indexOf(String(s||'').trim().toLowerCase());return i<0?order.length:i;};
+        data.subjects=data.subjects.map((s,i)=>({s:s,i:i})).sort((a,b)=>pos(a.s)-pos(b.s)||a.i-b.i).map(x=>x.s);
+      }catch(e){}
+    }
     async function renderRekapModule(force=false) {
       const body=document.getElementById('legerTableBody');
       if(body)body.innerHTML='<tr><td colspan="12" class="p-4 text-center text-brand-muted">Memuat data nilai seluruh jadwal...</td></tr>';
@@ -3394,7 +3429,7 @@ async function printStudentCards(side = 'front', size = 'A1') {
       }
       try{
         let data=window.rekapDataCache;
-        if(force||!data){data=await window.phelasApi('getRekapNilai',{});window.rekapDataCache=data;}
+        if(force||!data){data=await window.phelasApi('getRekapNilai',{});await orderRekapSubjectsByMaster(data);window.rekapDataCache=data;}
         const subjects=data.subjects||[], rows=(data.rows||[]).map(r=>{
           const vals=subjects.map(s=>r.scores?.[s]?.nilai).filter(v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))).map(Number);
           return {...r,avg:vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null};
@@ -3437,13 +3472,25 @@ async function printStudentCards(side = 'front', size = 'A1') {
       body.innerHTML='<tr><td colspan="3" class="p-3 text-center text-brand-muted">Memuat data siswa dan jadwal...</td></tr>';
       if(!window.phelasApi||!window.phelasSession?.token){body.innerHTML='<tr><td colspan="3" class="p-3 text-center text-brand-muted">Hubungkan Spreadsheet untuk memuat data.</td></tr>';return;}
       try{
-        const r=await window.phelasApi('getWaliExamProgress',{});
+        const r=await window.phelasApi('getWaliExamProgress',{});window.waliExamProgressData={rows:r.rows||[],scheduleCount:Number(r.scheduleCount||0),classes:r.classes||[]};
         const rows=r.rows||[];
         if(!Number(r.scheduleCount||0)){body.innerHTML='<tr><td colspan="3" class="p-3 text-center text-brand-muted">Belum ada jadwal asesmen yang dipublikasikan untuk cakupan kelas Anda.</td></tr>';return;}
         body.innerHTML=rows.map(st=>`<tr class="border-t border-brand-border/50 align-top"><td class="p-2.5"><div class="font-semibold">${esc(st.nama)}</div><div class="text-[10px] text-brand-muted">${esc(st.kode)}</div></td><td class="p-2.5">${esc(st.kelas)}</td><td class="p-2.5"><div class="flex flex-wrap gap-1">${(st.belum||[]).map(x=>`<span class="px-2 py-1 rounded bg-warning-container text-warning-onContainer">${esc(x.mapel)} · ${esc(x.status)}${x.tanggal?' · '+esc(x.tanggal):''}</span>`).join('')}</div></td></tr>`).join('')||'<tr><td colspan="3" class="p-3 text-center text-success">Semua siswa pada cakupan kelas Anda telah menyelesaikan seluruh jadwal yang terdaftar.</td></tr>';
       }catch(e){body.innerHTML=`<tr><td colspan="3" class="p-3 text-center text-danger">${esc(e.message||'Gagal memuat progres ujian.')}</td></tr>`;}
     }
 
+    function exportBelumUjianExcel(){
+      if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');
+      const d=window.waliExamProgressData;
+      if(!d||!Array.isArray(d.rows)||!d.rows.length)return notifyToast('Tidak ada data siswa belum ujian untuk diekspor.','warning');
+      const summary=d.rows.map((st,i)=>[i+1,st.nama,st.kode,st.kelas,(st.belum||[]).length,(st.belum||[]).map(x=>x.mapel+' ('+x.status+')').join('; ')]);
+      const detail=[];let no=0;
+      d.rows.forEach(st=>(st.belum||[]).forEach(x=>{no++;detail.push([no,st.nama,st.kode,st.kelas,x.mapel,x.status,x.tanggal||'']);}));
+      const wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,rekapSheet('SISWA BELUM MENGIKUTI / MENYELESAIKAN UJIAN',rekapSub(),['No','Nama Siswa','Kode','Kelas','Jumlah Mapel Belum','Mapel Belum Selesai'],summary,[6,30,14,9,18,60]),'Ringkasan per Siswa');
+      XLSX.utils.book_append_sheet(wb,rekapSheet('RINCIAN PER MATA PELAJARAN',rekapSub(),['No','Nama Siswa','Kode','Kelas','Mata Pelajaran','Status','Tanggal Jadwal'],detail,[6,30,14,9,28,18,16]),'Rincian per Mapel');
+      rekapXlsxSave(wb,'Belum_Ujian');
+    }
     function exportLegerCsv() {
       const d=window.rekapDataCache||{},subjects=d.subjects||[];
       const header=['Kode','Nama','Kelas',...subjects,'Rata-rata'];
@@ -3590,11 +3637,37 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function renderRaporKopSuratPreview(){const el=document.getElementById('raporKopSuratPreview');if(!el)return;const src=state.raporKopSurat||'';el.innerHTML=src?`<img src="${esc(driveAssetUrl(src))}" alt="Pratinjau KOP SURAT" style="display:block;max-width:100%;max-height:150px;object-fit:contain">`:'Belum ada gambar KOP SURAT.';}
     async function uploadRaporKopSurat(ev){const file=ev.target.files?.[0];if(!file)return;try{if(!file.type.startsWith('image/'))throw new Error('Pilih file gambar.');if(!window.phelasApi||!window.phelasSession?.token)throw new Error('Hubungkan Spreadsheet dan login terlebih dahulu.');const data=await psReadImage(file);const up=await window.phelasApi('uploadQuestionImage',{fileName:'KOP_SURAT_RAPOR.jpg',mimeType:'image/jpeg',base64:data.split(',')[1]});if(!up||up.status!=='ok'||!up.url)throw new Error(up?.message||'Gagal mengunggah gambar.');await window.phelasApi('saveRaporKopSurat',{url:up.url});state.raporKopSurat=up.url;persistState();renderRaporKopSuratPreview();if(document.getElementById('raporPreviewStuSelect')?.value)renderSelectedWaliRapor();notifyToast('Gambar KOP SURAT berhasil disimpan.','success');}catch(e){notifyToast('Gagal menambahkan KOP SURAT: '+e.message,'error');}finally{ev.target.value='';}}
     async function removeRaporKopSurat(){try{if(!window.phelasApi||!window.phelasSession?.token)throw new Error('Hubungkan Spreadsheet dan login terlebih dahulu.');await window.phelasApi('saveRaporKopSurat',{url:''});state.raporKopSurat='';persistState();renderRaporKopSuratPreview();if(document.getElementById('raporPreviewStuSelect')?.value)renderSelectedWaliRapor();notifyToast('Gambar KOP SURAT dihapus.','success');}catch(e){notifyToast('Gagal menghapus KOP SURAT: '+e.message,'error');}}
+    function raporTempatTanggalText(){
+      const tempat=String(state.raporTempat||state.schoolCity||'Bogor').trim();
+      const m=String(state.raporTanggal||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const d=m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date();
+      const t=d.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+      return (tempat?tempat+', ':'')+t;
+    }
+    function syncRaporTempatTanggalUI(){
+      const a=document.getElementById('raporTempat'),b=document.getElementById('raporTanggal');
+      if(a&&document.activeElement!==a)a.value=state.raporTempat||'';
+      if(b&&document.activeElement!==b)b.value=state.raporTanggal||'';
+    }
+    function updateRaporTempatTanggalLocal(){
+      state.raporTempat=(document.getElementById('raporTempat')?.value||'').trim();
+      state.raporTanggal=document.getElementById('raporTanggal')?.value||'';
+      if(document.getElementById('raporPreviewStuSelect')?.value)renderSelectedWaliRapor();
+    }
+    async function saveRaporTempatTanggal(){
+      updateRaporTempatTanggalLocal();
+      try{
+        if(!window.phelasApi||!window.phelasSession?.token)throw new Error('Hubungkan Spreadsheet dan login terlebih dahulu.');
+        await window.phelasApi('saveRaporTempatTanggal',{tempat:state.raporTempat,tanggal:state.raporTanggal});
+        persistState();
+        notifyToast('Tempat dan tanggal rapor berhasil disimpan.','success');
+      }catch(e){notifyToast('Gagal menyimpan tempat dan tanggal: '+e.message,'error');}
+    }
     async function loadWaliRaporData(){
       const wrap=document.getElementById('raporSupportTableWrap');if(!wrap)return;
       if(!window.phelasApi||!window.phelasSession?.token){wrap.innerHTML='<p class="text-xs text-brand-muted p-3">Hubungkan Spreadsheet dan login untuk memuat data rapor.</p>';return;}
       wrap.innerHTML='<p class="text-xs text-brand-muted p-3">Memuat siswa sesuai kelas wali…</p>';
-      try{const [r,mr]=await Promise.all([window.phelasApi('getWaliRaporData',{}),window.phelasApi('crudList',{sheet:'Master_Sekolah'})]);state.raporKopSurat=r.kopSuratGambar||state.raporKopSurat||'';renderRaporKopSuratPreview();state.subjects=(mr.rows||[]).filter(z=>/mapel|mata pelajaran/i.test(String(z.Tipe||''))).map(z=>({id:z.Kode||z.Nama,name:String(z.Nama||z.Kode||'').trim(),kkm:Number(z.Kapasitas)||75})).filter(z=>z.name);refreshMuatanLokalOptions();waliRaporStudents=(r.items||[]).map(x=>raporHydrateRow({...x,_editing:false}));waliRaporDirty.clear();const note=document.getElementById('raporWaliScopeNote');if(note)note.textContent=state.currentRole==='admin'?'Super Admin · semua kelas':'Kelas wali: '+(r.classes||[]).join(', ');renderWaliRaporTable();const sel=document.getElementById('raporPreviewStuSelect');if(sel){const old=sel.value;sel.innerHTML='<option value="">Pilih siswa untuk pratinjau</option>'+waliRaporStudents.map(x=>`<option value="${esc(x.kode)}">${esc(x.nama)} · ${esc(x.kelas)}</option>`).join('');sel.value=waliRaporStudents.some(x=>String(x.kode)===old)?old:(waliRaporStudents[0]?.kode||'');}renderSelectedWaliRapor();}catch(e){wrap.innerHTML='<p class="text-xs text-danger p-3">'+esc(e.message)+'</p>';}
+      try{const [r,mr]=await Promise.all([window.phelasApi('getWaliRaporData',{}),window.phelasApi('crudList',{sheet:'Master_Sekolah'})]);state.raporKopSurat=r.kopSuratGambar||state.raporKopSurat||'';renderRaporKopSuratPreview();if(r.tempat!==undefined)state.raporTempat=r.tempat||'';if(r.tanggal!==undefined)state.raporTanggal=r.tanggal||'';syncRaporTempatTanggalUI();state.subjects=(mr.rows||[]).filter(z=>/mapel|mata pelajaran/i.test(String(z.Tipe||''))).map(z=>({id:z.Kode||z.Nama,name:String(z.Nama||z.Kode||'').trim(),kkm:Number(z.Kapasitas)||75})).filter(z=>z.name);refreshMuatanLokalOptions();waliRaporStudents=(r.items||[]).map(x=>raporHydrateRow({...x,_editing:false}));waliRaporDirty.clear();const note=document.getElementById('raporWaliScopeNote');if(note)note.textContent=state.currentRole==='admin'?'Super Admin · semua kelas':'Kelas wali: '+(r.classes||[]).join(', ');renderWaliRaporTable();const sel=document.getElementById('raporPreviewStuSelect');if(sel){const old=sel.value;sel.innerHTML='<option value="">Pilih siswa untuk pratinjau</option>'+waliRaporStudents.map(x=>`<option value="${esc(x.kode)}">${esc(x.nama)} · ${esc(x.kelas)}</option>`).join('');sel.value=waliRaporStudents.some(x=>String(x.kode)===old)?old:(waliRaporStudents[0]?.kode||'');}renderSelectedWaliRapor();}catch(e){wrap.innerHTML='<p class="text-xs text-danger p-3">'+esc(e.message)+'</p>';}
     }
     function buildWaliRaporSheetModel(x){const vals=(x.nilai||[]).filter(n=>n.nilai!==null&&Number.isFinite(Number(n.nilai)));const final=vals.length?vals.reduce((a,b)=>a+Number(b.nilai),0)/vals.length:0;return{id:x.kode,code:x.kode,name:x.nama,kelas:x.kelas,nis:x.nis,sick:x.sakit,permit:x.izin,absent:x.alfa,ekskul:x.pengembanganDiri,akhlak:x.akhlak,catatan:x.catatanWali,waliNama:x.waliNama||'',muatanLokal:raporParseMuatanLokal(x.muatanLokal),header1Font:x.header1Font||'Arial',header1Size:Number(x.header1Size)||18,header2Font:x.header2Font||'Arial',header2Size:Number(x.header2Size)||11,footerText:x.footerText||'',kopSuratGambar:state.raporKopSurat||'',scores:{mtk:0,ind:0,arb:0,final:final},nilaiRows:vals.map((n,i)=>({no:i+1,nama:n.mapel,nilai:Number(n.nilai)}))};}
     function renderSelectedWaliRapor(){const code=document.getElementById('raporPreviewStuSelect')?.value;const x=waliRaporStudents.find(r=>String(r.kode)===String(code));if(!x)return;syncMuatanLokalSelect(x);syncRaporHeaderSettings(x);renderRaporA4Sheet(buildWaliRaporSheetModel(x));}
@@ -3756,7 +3829,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:${compact?12:20}px;padding:${compact?10:24}px 14px 0 0;margin:0 auto;max-width:640px;width:100%;box-sizing:border-box;text-align:center;font-size:12px;align-items:end">
           <div style="display:flex;flex-direction:column;align-items:center;min-width:0"><p style="margin:0">Orang Tua / Wali</p><div style="height:${compact?34:72}px;width:100%"></div><p style="margin:0;width:92%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px">&nbsp;</p></div>
           <div style="display:flex;flex-direction:column;align-items:center;min-width:0"><p style="margin:0">Wali Kelas ${esc(m.kelas)}</p><div style="height:${compact?34:72}px;width:100%"></div><p style="margin:0;width:92%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px;font-weight:600;font-size:11px;word-break:break-word">${esc(waliNm)||'&nbsp;'}</p></div>
-          <div style="display:flex;flex-direction:column;align-items:center;min-width:0"><p style="margin:0">${esc((state.schoolCity||'Bogor')+', '+new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'}))}</p><p style="margin:0">Kepala Sekolah</p><div style="height:${compact?30:52}px;width:100%;display:flex;align-items:center;justify-content:center">${state.schoolSignature?`<img src="${esc(driveAssetUrl(state.schoolSignature))}" alt="Tanda tangan kepala sekolah" style="height:42px;max-width:120px;object-fit:contain">`:''}</div><p style="margin:0;width:92%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px;font-weight:600;font-size:11px;word-break:break-word">${esc(state.schoolPrincipal || 'Kepala Sekolah')}</p></div>
+          <div style="display:flex;flex-direction:column;align-items:center;min-width:0"><p style="margin:0">${esc(raporTempatTanggalText())}</p><p style="margin:0">Kepala Sekolah</p><div style="height:${compact?30:52}px;width:100%;display:flex;align-items:center;justify-content:center">${state.schoolSignature?`<img src="${esc(driveAssetUrl(state.schoolSignature))}" alt="Tanda tangan kepala sekolah" style="height:42px;max-width:120px;object-fit:contain">`:''}</div><p style="margin:0;width:92%;border-bottom:1px solid #444;padding-bottom:4px;min-height:18px;font-weight:600;font-size:11px;word-break:break-word">${esc(state.schoolPrincipal || 'Kepala Sekolah')}</p></div>
         </div>
         ${String(m.footerText||'').trim()?`<div style="margin-top:auto;padding-top:${compact?4:10}px;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center;font-size:10px;line-height:1.2;width:100%;box-sizing:border-box"><span style="height:0;border-top:1px solid #555;flex:1;min-width:12px"></span><span style="max-width:75%;white-space:normal;overflow-wrap:anywhere">${esc(m.footerText)}</span><span style="height:0;border-top:1px solid #555;flex:1;min-width:12px"></span></div>`:''}
       `;
@@ -3835,7 +3908,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function isViewRestricted(view) {
       if (state.currentRole === 'admin' || state.currentRole === 'siswa' || !state.currentRole) return false;
       const a = getAccessSettings();
-      return (view === 'rapor' && a.rapor) || (view === 'kisi-ai' && a.kisi) || (view === 'monitoring' && a.monitoring);
+      return (view === 'rapor' && a.rapor) || (view === 'kisi-ai' && a.kisi) || (view === 'monitoring' && a.monitoring) || (view === 'rekap' && a.hasilKelas);
     }
     function applyAccessSettings() {
       const btn = document.getElementById('psPublishBtnTop');
