@@ -538,13 +538,13 @@ main,
           <div class="lg:col-span-6 flex flex-col gap-4">
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
               <h3 class="font-semibold text-base">Identitas &amp; Profil Sekolah</h3>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><label class="block font-semibold mb-1">Nama Sekolah</label><input id="setSchoolName" type="text" value="SMP Phelas Nusantara" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Tahun Ajaran &amp; Semester</label><input id="setSchoolYear" type="text" value="2026/2027 · Ganjil" oninput="updateSchoolProfile()" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Kepala Sekolah · Spreadsheet C2</label><input id="setPrincipal" type="text" placeholder="Nama kepala sekolah" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Logo · Spreadsheet D2</label><input id="setLogo" type="text" placeholder="URL atau ID Drive logo" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Kop Surat · Spreadsheet E2</label><input id="setLetterhead" type="text" placeholder="Teks atau URL kop surat" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
-                <div><label class="block font-semibold mb-1">Tanda Tangan · Spreadsheet F2</label><input id="setSignature" type="text" placeholder="URL atau ID Drive tanda tangan" class="w-full min-h-[40px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-sm" /></div>
+              <p class="text-brand-muted">Seluruh kolom dan pasangan Kunci/Nilai pada sheet Pengaturan_Sistem ditampilkan dalam satu editor. Perubahan disimpan dan disinkronkan sekaligus.</p>
+              <div id="schoolSettingsEditor" class="flex flex-col gap-3">
+                <div class="text-brand-muted">Memuat seluruh data Pengaturan_Sistem...</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="loadSchoolSettingsEditor()" class="min-h-[38px] px-3 rounded-btn bg-brand-surfaceHigh border border-brand-border font-semibold">Muat Ulang</button>
+                <button type="button" onclick="saveAllSchoolSettings()" class="min-h-[38px] px-4 rounded-btn bg-brand-primary text-brand-onPrimary font-semibold">Simpan Semua Pengaturan</button>
               </div>
             </div>
 
@@ -1210,6 +1210,7 @@ main,
   <div class="inline-flex flex-wrap items-center rounded-btn border border-brand-border bg-brand-surfaceCard overflow-hidden divide-x divide-brand-border shadow-xs">
     <button onclick="switchGuruBankSubTab('draf')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold">🗄 Arsip Saya</button>
     <button onclick="psOpenBankPicker()" class="px-2 py-1 bg-brand-secondarySoft text-brand-onSecondarySoft text-[10px] leading-tight font-semibold hover:opacity-90 transition">📚 Tarik Bank</button>
+    <button onclick="psExportWord()" class="px-2 py-1 bg-info-container text-info-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">ToWord</button>
     <button onclick="psExportExcel()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">Excel</button>
     <button onclick="psExportPdf()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">PDF</button>
     <button onclick="downloadQuestionTemplate('xlsx')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">Tpl Excel</button>
@@ -2264,7 +2265,7 @@ function writeResponsesBatch_(sessionId, rows) {
       applyAccessSettings();
 
       if (viewName === 'admin-dashboard') loadAdminDashboard();
-      if (viewName === 'admin-pengaturan') { renderThemePresetCards(); populateAccessSettingsForm(); ['setPrincipal','setLogo','setLetterhead','setSignature'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[state.schoolPrincipal,state.schoolLogo,state.schoolLetterhead,state.schoolSignature][i]||'';}); }
+      if (viewName === 'admin-pengaturan') { renderThemePresetCards(); populateAccessSettingsForm(); loadSchoolSettingsEditor(); }
       if (viewName === 'admin-master') { renderDataMasterLists(); loadMasterAkunOptions(); }
       if (viewName === 'admin-peserta') toggleStudentCardsPreview(true);
       if (viewName === 'admin-jadwal') { refreshSchedulesFromServer(); renderSchedulesTable(); switchScheduleAdminTab('jadwal'); }
@@ -2436,6 +2437,61 @@ function writeResponsesBatch_(sessionId, rows) {
       document.querySelectorAll('.dash-empty-view').forEach(e => e.classList.toggle('hidden', !isEmpty));
       document.getElementById('dashModeDataBtn').className = isEmpty ? 'px-4 py-1.5 rounded-full text-brand-muted text-xs font-semibold' : 'px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold';
       document.getElementById('dashModeEmptyBtn').className = isEmpty ? 'px-4 py-1.5 rounded-full bg-brand-primary text-brand-onPrimary text-xs font-semibold' : 'px-4 py-1.5 rounded-full text-brand-muted text-xs font-semibold';
+    }
+
+
+    let schoolSettingsSnapshot = {headers:[], rows:[]};
+    async function loadSchoolSettingsEditor() {
+      const host=document.getElementById('schoolSettingsEditor'); if(!host)return;
+      if(!window.phelasApi || !window.phelasSession?.token) {
+        host.innerHTML='<p class="text-warning">Login Super Admin dan koneksi Spreadsheet diperlukan untuk memuat Pengaturan_Sistem.</p>'; return;
+      }
+      host.innerHTML='<p class="text-brand-muted">Memuat data...</p>';
+      try {
+        const r=await window.phelasApi('getSchoolSettings',{});
+        schoolSettingsSnapshot={headers:r.headers||[],rows:r.rows||[]};
+        const rows=schoolSettingsSnapshot.rows;
+        const fixedHeaders=schoolSettingsSnapshot.headers.filter(h=>!['Kunci','Nilai'].includes(h));
+        host.innerHTML=`
+          <div class="rounded-panel border border-brand-border overflow-hidden">
+            <div class="px-3 py-2 bg-brand-surfaceLow font-semibold">Kolom tetap / identitas (baris 2)</div>
+            <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${fixedHeaders.map(h=>{const v=rows[0]?.[h]||'';return `<label class="block font-semibold">${esc(h)}<input data-fixed-key="${esc(h)}" value="${esc(v)}" class="mt-1 w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5 font-normal"></label>`}).join('')}
+            </div>
+          </div>
+          <div class="rounded-panel border border-brand-border overflow-hidden">
+            <div class="px-3 py-2 bg-brand-surfaceLow flex items-center justify-between gap-2"><span class="font-semibold">Seluruh pasangan Kunci / Nilai</span><button type="button" onclick="addSchoolSettingRow()" class="px-2 py-1 rounded bg-brand-primary text-white font-semibold">+ Tambah Baris</button></div>
+            <div class="p-2 flex flex-col gap-2" id="schoolSettingRows">
+              ${rows.filter(r=>String(r.Kunci||'').trim()).map(r=>schoolSettingRowHtml(r.Kunci,r.Nilai)).join('')}
+            </div>
+          </div>`;
+      } catch(e) { host.innerHTML='<p class="text-danger">Gagal memuat Pengaturan_Sistem: '+esc(e.message||e)+'</p>'; }
+    }
+    function schoolSettingRowHtml(k,v) {
+      return `<div class="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto] gap-2 school-setting-row">
+        <input data-setting-key value="${esc(k||'')}" placeholder="Kunci" class="min-w-0 min-h-[36px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5">
+        <input data-setting-value value="${esc(v||'')}" placeholder="Nilai" class="min-w-0 min-h-[36px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2.5">
+        <button type="button" onclick="this.closest('.school-setting-row').remove()" class="px-3 rounded-btn bg-danger-container text-danger-onContainer font-semibold">Hapus</button>
+      </div>`;
+    }
+    function addSchoolSettingRow(){document.getElementById('schoolSettingRows')?.insertAdjacentHTML('beforeend',schoolSettingRowHtml('',''));}
+    async function saveAllSchoolSettings() {
+      if(!window.phelasApi || !window.phelasSession?.token) return notifyToast('Login Super Admin dan hubungkan Spreadsheet terlebih dahulu.','warning');
+      const host=document.getElementById('schoolSettingsEditor'); if(!host)return;
+      const rows=[...host.querySelectorAll('.school-setting-row')].map(el=>({Kunci:el.querySelector('[data-setting-key]')?.value.trim()||'',Nilai:el.querySelector('[data-setting-value]')?.value||''})).filter(r=>r.Kunci);
+      const fixed={};host.querySelectorAll('[data-fixed-key]').forEach(el=>fixed[el.dataset.fixedKey]=el.value);
+      try {
+        await window.phelasApi('saveSchoolSettings',{rows,fixed});
+        const lookup=Object.fromEntries(rows.map(r=>[r.Kunci,r.Nilai]));
+        state.schoolYear=lookup.schoolYear||state.schoolYear;
+        state.schoolName=lookup.schoolName||state.schoolName;
+        state.schoolPrincipal=fixed.KepalaSekolah||lookup.NamaKepalaSekolah||'';
+        state.schoolLogo=fixed.Logo||lookup.LogoSekolah||'';
+        state.schoolLetterhead=fixed.KopSurat||lookup.KopSurat||'';
+        state.schoolSignature=fixed.TandaTangan||lookup.TandaTangan||'';
+        persistState(); updateTopBarSession();
+        notifyToast('Seluruh Pengaturan_Sistem berhasil disimpan dan disinkronkan.','success');
+      } catch(e) { notifyToast(e.message||String(e),'error'); }
     }
 
     function updateSchoolProfile() {
@@ -6273,6 +6329,63 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     async function psDeleteDraft(id){if(!confirm('Hapus draf soal '+id+'?'))return;try{if(!window.phelasApi||!window.phelasSession?.token)throw new Error('Hubungkan Spreadsheet terlebih dahulu untuk menghapus draf server.');await window.phelasApi('crudDelete',{sheet:'Bank_Soal',ids:[id]});psBankRows=psBankRows.filter(x=>String(x.ID_Soal)!==String(id));psRenderDraftList();renderBankQuestionsTable();notifyToast('Draf berhasil dihapus.','success');}catch(e){notifyToast(e.message,'error');}}
     function psNewDraftFromList(){psResetBuilder();switchGuruBankSubTab('bank');psAddBlank('Pilihan Ganda');}
     function psExportExcel(){if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');const rows=state.paketBuilder.items.map((q,i)=>({No:i+1,Kategori:q.Kategori,Bentuk:q.Bentuk,Stimulus:q.Stimulus,Pertanyaan:q.Pertanyaan,Opsi:(q.Bentuk==='Menjodohkan'?(q.Pasangan||[]):(q.Opsi||[])).map(x=>typeof x==='object'?JSON.stringify(x):x).join('|'),Kunci:q.Bentuk==='Menjodohkan'?(q.Pasangan||[]).map(x=>x.kiri+':'+x.kanan).join(','):q.Kunci,KunciIdeal:q.KunciIdeal,Rubrik:q.Rubrik,Bobot:q.Bobot,GambarURL:q.GambarURL.startsWith('data:')?'(gambar tersimpan di builder) ':q.GambarURL}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Paket_Soal');XLSX.writeFile(wb,'Builder_Paket_Soal_PHELAS.xlsx');}
+
+    async function psExportWord(){
+      psEnsureState();
+      const items=state.paketBuilder.items||[];
+      if(!items.length)return notifyToast('Tambahkan butir soal terlebih dahulu.','warning');
+      const escW=v=>String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\r?\n/g,'<br>');
+      const asHtml=v=>{const s=String(v||'');if(/<\/?[a-z][^>]*>/i.test(s))return psEditorHtml(s);return escW(s);};
+      const mapel=document.getElementById('psMapel')?.value||'';
+      const kelas=[...(state.paketBuilder.kelasTarget||[])].join(', ');
+      const nama=document.getElementById('psNama')?.value||'NASKAH SOAL';
+      let kop='';
+      try{
+        const cfg=await window.phelasApi('getSchoolSettings',{});
+        const row=(cfg.rows||[]).find(x=>String(x.Kunci||'')==='KopSuratGambar');
+        let src=String(row?.Nilai||'').trim();
+        const drive=src.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:[^#]*&)?id=)([A-Za-z0-9_-]+)/i);
+        if(drive)src='https://drive.google.com/uc?export=view&id='+drive[1];
+        if(src)kop=`<img class="kop" src="${escW(src)}">`;
+      }catch(e){console.warn('Kop surat tidak dapat dimuat',e);}
+      const year=String(state.schoolYear||'').trim();
+      const groups={};
+      items.forEach((q,i)=>{const b=q.Bentuk||'Soal';(groups[b] ||= []).push({q,i});});
+      const labels={'Pilihan Ganda':'PILIHAN GANDA','Pilihan Ganda Kompleks':'PILIHAN GANDA KOMPLEKS','Benar/Salah':'BENAR / SALAH','Menjodohkan':'MENJODOHKAN','Isian Singkat':'ISIAN SINGKAT','Uraian':'URAIAN'};
+      const body=Object.entries(groups).map(([b,arr])=>`<section class="question-group"><h3>${escW(labels[b]||b)}</h3>${arr.map(({q,i})=>{
+        let html=`<article class="question"><div class="qline"><b>${i+1}.</b><div>${asHtml(q.Pertanyaan||'')}</div></div>`;
+        if(q.Stimulus)html+=`<div class="stimulus">${asHtml(q.Stimulus)}</div>`;
+        if(q.GambarURL)html+=`<div class="qimage"><img src="${escW(psImageSrc(q.GambarURL))}"></div>`;
+        if(['Pilihan Ganda','Pilihan Ganda Kompleks'].includes(b))html+=`<div class="options">${(q.Opsi||[]).map((o,j)=>`<div>${String.fromCharCode(65+j)}. ${asHtml(String(o).replace(/^[A-E][.)]\s*/i,''))}</div>`).join('')}</div>`;
+        if(b==='Benar/Salah')html+=`<div class="options">${(q.Pernyataan||[]).map((p,j)=>`<div>${j+1}. ${asHtml(p.teks||p)}</div>`).join('')}</div>`;
+        if(b==='Menjodohkan')html+=`<table class="pairs"><tbody>${(q.Pasangan||[]).map(p=>`<tr><td>${asHtml(p.kiri)}</td><td>:</td><td>${asHtml(p.kanan)}</td></tr>`).join('')}</tbody></table>`;
+        html+='</article>';return html;
+      }).join('')}</section>`).join('');
+      const doc=`<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+        @page{size:8.27in 13in;margin:.5in 1in}
+        body{font-family:"Times New Roman",serif;font-size:11pt;line-height:1.12;color:#000;margin:0}
+        .kop{display:block;width:100%;max-height:1.45in;object-fit:contain;object-position:top center;margin:0 0 8pt}
+        h1{text-align:center;font-size:14pt;margin:4pt 0 8pt;font-weight:bold}
+        .meta{width:100%;margin:0 auto 12pt;border-collapse:collapse;font-size:10.5pt}
+        .meta td{padding:1pt 0;vertical-align:top}.meta td:first-child{width:1.65in}.meta td:nth-child(2){width:.15in}
+        .question-group{column-count:2;column-gap:.28in;column-fill:balance}
+        h3{text-align:center;font-size:11pt;margin:10pt 0 6pt;text-decoration:underline;column-span:all}
+        .question{margin:0 0 8pt;break-inside:avoid;page-break-inside:avoid}
+        .qline{display:flex;gap:5pt;align-items:flex-start}.qline b{white-space:nowrap}
+        .stimulus{margin:3pt 0 3pt 18pt}.options{margin:3pt 0 0 18pt}.options>div{margin:1pt 0}
+        .qimage img{max-width:100%;max-height:2in;object-fit:contain}
+        .pairs{margin:3pt 0 0 18pt;border-collapse:collapse}.pairs td{padding:1pt 4pt}
+        p{margin:0 0 3pt}ul,ol{margin-top:2pt;margin-bottom:2pt}
+      </style></head><body>${kop}<h1>${escW(year||nama)}</h1>
+      <table class="meta"><tr><td>Mata Pelajaran</td><td>:</td><td>${escW(mapel)}</td></tr>
+      <tr><td>Kelas</td><td>:</td><td>${escW(kelas)}</td></tr>
+      <tr><td>Tanggal Pelaksanaan</td><td>:</td><td>&nbsp;</td></tr>
+      <tr><td>Alokasi Waktu</td><td>:</td><td>${escW(document.getElementById('psPubDurasi')?.value||state.paketBuilder.durasi||'')}</td></tr></table>
+      ${body}</body></html>`;
+      const blob=new Blob(['\ufeff',doc],{type:'application/msword'});
+      const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(nama.replace(/[\\/:*?"<>|]+/g,'_')||'Naskah_Soal')+'.doc';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      notifyToast('Naskah Word berhasil disiapkan. Buka file .doc di Microsoft Word lalu simpan sebagai .docx bila diperlukan.','success');
+    }
     function psExportPdf(){const PDF=window.jspdf?.jsPDF;if(!PDF)return notifyToast('Library PDF belum tersedia.','error');const d=new PDF({unit:'mm',format:'a4'});let y=18;const write=(t,indent=0,bold=false)=>{d.setFont('helvetica',bold?'bold':'normal');const lines=d.splitTextToSize(String(t||''),180-indent);if(y+lines.length*5>280){d.addPage();y=18;}d.text(lines,15+indent,y);y+=lines.length*5+2;};d.setFontSize(14);write(document.getElementById('psNama').value||'Paket Soal',0,true);d.setFontSize(9);write('Mapel: '+document.getElementById('psMapel').value);state.paketBuilder.items.forEach((q,i)=>{y+=2;write((i+1)+'. ['+q.Bentuk+'] '+q.Pertanyaan,0,true);if(q.Stimulus)write('Stimulus: '+q.Stimulus,3);(q.Opsi||[]).forEach(o=>write(o,6));(q.Pasangan||[]).forEach(o=>write(o.kiri+' → '+o.kanan,6));});d.save('Paket_Soal_PHELAS.pdf');}
 
     // ===== Bar sticky tunggal: mengikuti soal yang sedang terlihat di layar =====
