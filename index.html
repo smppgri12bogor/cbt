@@ -536,8 +536,6 @@ main,
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- Identitas Sekolah & Keamanan Login -->
           <div class="lg:col-span-6 flex flex-col gap-4">
-            
-
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
@@ -552,9 +550,6 @@ main,
                 </div>
               </div>
               <div id="pengSistemWrap" class="overflow-x-auto"><p class="text-brand-muted p-2">Memuat…</p></div>
-            </div>
-
-              </div>
             </div>
 
             <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-5 shadow-sm flex flex-col gap-3 text-xs">
@@ -2274,8 +2269,7 @@ function writeResponsesBatch_(sessionId, rows) {
       applyAccessSettings();
 
       if (viewName === 'admin-dashboard') loadAdminDashboard();
-            if (viewName === 'admin-pengaturan') { renderThemePresetCards(); populateAccessSettingsForm(); loadPengSistem(); }
-['setPrincipal','setLogo','setLetterhead','setSignature'].forEach((id,i)=>{const el=document.getElementById(id);if(el)el.value=[state.schoolPrincipal,state.schoolLogo,state.schoolLetterhead,state.schoolSignature][i]||'';}); }
+      if (viewName === 'admin-pengaturan') { renderThemePresetCards(); populateAccessSettingsForm(); loadPengSistem(); }
       if (viewName === 'admin-master') { renderDataMasterLists(); loadMasterAkunOptions(); }
       if (viewName === 'admin-peserta') toggleStudentCardsPreview(true);
       if (viewName === 'admin-jadwal') { refreshSchedulesFromServer(); renderSchedulesTable(); switchScheduleAdminTab('jadwal'); }
@@ -3950,71 +3944,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         if (state.currentView === 'admin-pengaturan') populateAccessSettingsForm();
       } catch (e) { /* abaikan: tetap pakai pengaturan terakhir */ }
     }
-      async function saveSchoolBranding() { return savePengSistem(); } {
-      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Login dengan akun Super Admin dan hubungkan Spreadsheet terlebih dahulu.', 'warning');
-      try {
-        const branding={kepalaSekolah:document.getElementById('setPrincipal').value,logo:document.getElementById('setLogo').value,
-          kopSurat:document.getElementById('setLetterhead').value,tandaTangan:document.getElementById('setSignature').value};
-        await window.phelasApi('saveSchoolBranding',branding);
-        state.schoolPrincipal=branding.kepalaSekolah;state.schoolLogo=branding.logo;state.schoolLetterhead=branding.kopSurat;state.schoolSignature=branding.tandaTangan;persistState();
-        notifyToast('Identitas sekolah tersimpan ke Pengaturan_Sistem C2:F2.', 'success');
-      } catch(e) { notifyToast(e.message,'error'); }
-    }
-
-
-    // ===== Editor seluruh isian sheet Pengaturan_Sistem =====
-    let pengSistem = { headers: [], rows: [], dirty: false };
-    function pengSistemMarkDirty(){ pengSistem.dirty = true; document.getElementById('pengSistemDirty')?.classList.remove('hidden'); }
-    async function loadPengSistem() {
-      const wrap = document.getElementById('pengSistemWrap'); if (!wrap) return;
-      if (!window.phelasApi || !window.phelasSession?.token) { wrap.innerHTML = '<p class="text-brand-muted p-2">Hubungkan Spreadsheet dan login sebagai Super Admin.</p>'; return; }
-      wrap.innerHTML = '<p class="text-brand-muted p-2">Memuat dari Spreadsheet…</p>';
-      try {
-        const r = await window.phelasApi('crudList', { sheet: 'Pengaturan_Sistem' });
-        pengSistem.headers = (r.headers && r.headers.length) ? r.headers : ['Kunci','Nilai','KepalaSekolah','Logo','KopSurat','TandaTangan'];
-        pengSistem.rows = (r.rows || []).map((x, i) => Object.assign({ _id: 'PS' + i + '_' + Date.now() }, x));
-        pengSistem.dirty = false; document.getElementById('pengSistemDirty')?.classList.add('hidden');
-        applyPengSistemToState(); renderPengSistem();
-      } catch (e) { wrap.innerHTML = '<p class="text-danger p-2">' + esc(e.message) + '</p>'; }
-    }
-    function renderPengSistem() {
-      const wrap = document.getElementById('pengSistemWrap'); if (!wrap) return;
-      const cols = pengSistem.headers;
-      wrap.innerHTML = '<table class="w-full text-[11px] border-collapse"><thead class="bg-brand-surfaceLow text-brand-muted"><tr>' +
-        cols.map(c => '<th class="p-2 text-left whitespace-nowrap">' + esc(c) + '</th>').join('') + '<th class="p-2"></th></tr></thead><tbody>' +
-        pengSistem.rows.map(r => '<tr class="border-t border-brand-border/50">' +
-          cols.map(c => '<td class="p-1"><input type="text" value="' + esc(r[c] == null ? '' : r[c]) + '" oninput="pengSistemEdit(\'' + r._id + '\',\'' + esc(c) + '\',this.value)" class="' + (c === 'Kunci' ? 'w-40 font-mono' : 'w-44') + ' min-h-[32px] rounded border border-brand-border bg-brand-surfaceLow px-2"></td>').join('') +
-          '<td class="p-1"><button type="button" onclick="deletePengSistemRow(\'' + r._id + '\')" class="text-danger font-semibold px-1">Hapus</button></td></tr>').join('') +
-        '</tbody></table>' + (pengSistem.rows.length ? '' : '<p class="text-brand-muted p-2">Sheet masih kosong. Klik "+ Baris".</p>');
-    }
-    function pengSistemEdit(id, col, val) { const r = pengSistem.rows.find(x => x._id === id); if (r) { r[col] = val; pengSistemMarkDirty(); } }
-    function addPengSistemRow() { pengSistem.rows.push({ _id: 'PSN' + Date.now() }); pengSistemMarkDirty(); renderPengSistem(); }
-    function deletePengSistemRow(id) {
-      if (!confirm('Hapus baris ini? Perubahan berlaku setelah menekan Simpan Semua.')) return;
-      pengSistem.rows = pengSistem.rows.filter(x => x._id !== id); pengSistemMarkDirty(); renderPengSistem();
-    }
-    function applyPengSistemToState() {
-      ['schoolName','schoolYear','releaseMode','themeId','cornerStyle','kartuJudul','kartuSubjudul','kartuPanitia','kartuNamaPanitia'].forEach(k => {
-        const r = pengSistem.rows.find(x => String(x.Kunci || '').trim() === k); if (r && r.Nilai !== undefined && r.Nilai !== '') state[k] = String(r.Nilai);
-      });
-      const b = pengSistem.rows.find(x => x.KepalaSekolah || x.Logo || x.KopSurat || x.TandaTangan) || {};
-      state.schoolPrincipal = b.KepalaSekolah || ''; state.schoolLogo = b.Logo || ''; state.schoolLetterhead = b.KopSurat || ''; state.schoolSignature = b.TandaTangan || '';
-      const kop = pengSistem.rows.find(x => String(x.Kunci || '').trim() === 'KopSuratGambar'); if (kop) state.raporKopSurat = kop.Nilai || '';
-      persistState(); updateTopBarSession();
-    }
-    async function savePengSistem() {
-      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Login Super Admin dan hubungkan Spreadsheet terlebih dahulu.', 'warning');
-      const keys = pengSistem.rows.map(r => String(r.Kunci || '').trim()).filter(Boolean);
-      if (new Set(keys).size !== keys.length) return notifyToast('Ada Kunci yang sama. Setiap Kunci harus unik.', 'warning');
-      try {
-        const rows = pengSistem.rows.map(r => { const o = {}; pengSistem.headers.forEach(h => { o[h] = r[h] == null ? '' : r[h]; }); return o; });
-        const res = await window.phelasApi('savePengaturanSistem', { rows });
-        applyPengSistemToState();
-        pengSistem.dirty = false; document.getElementById('pengSistemDirty')?.classList.add('hidden');
-        notifyToast((res.message || 'Pengaturan tersimpan.') + ' (' + res.saved + ' baris)', 'success');
-        await loadPengSistem();
-      } catch (e) { notifyToast(e.message, 'error'); }
-    }
+    async function saveSchoolBranding() { return savePengSistem(); }
     function formatQuestionText(cmd) {
       const el=document.getElementById('bqStem'); const a=el.selectionStart,b=el.selectionEnd,selected=el.value.slice(a,b)||'teks';
       const wrap=cmd==='bold'?'**'+selected+'**':'*'+selected+'*';
@@ -6340,8 +6270,6 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     function psNewDraftFromList(){psResetBuilder();switchGuruBankSubTab('bank');psAddBlank('Pilihan Ganda');}
     function psExportExcel(){if(!window.XLSX)return notifyToast('Library Excel belum tersedia.','error');const rows=state.paketBuilder.items.map((q,i)=>({No:i+1,Kategori:q.Kategori,Bentuk:q.Bentuk,Stimulus:q.Stimulus,Pertanyaan:q.Pertanyaan,Opsi:(q.Bentuk==='Menjodohkan'?(q.Pasangan||[]):(q.Opsi||[])).map(x=>typeof x==='object'?JSON.stringify(x):x).join('|'),Kunci:q.Bentuk==='Menjodohkan'?(q.Pasangan||[]).map(x=>x.kiri+':'+x.kanan).join(','):q.Kunci,KunciIdeal:q.KunciIdeal,Rubrik:q.Rubrik,Bobot:q.Bobot,GambarURL:q.GambarURL.startsWith('data:')?'(gambar tersimpan di builder) ':q.GambarURL}));const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(rows),'Paket_Soal');XLSX.writeFile(wb,'Builder_Paket_Soal_PHELAS.xlsx');}
     function psExportPdf(){const PDF=window.jspdf?.jsPDF;if(!PDF)return notifyToast('Library PDF belum tersedia.','error');const d=new PDF({unit:'mm',format:'a4'});let y=18;const write=(t,indent=0,bold=false)=>{d.setFont('helvetica',bold?'bold':'normal');const lines=d.splitTextToSize(String(t||''),180-indent);if(y+lines.length*5>280){d.addPage();y=18;}d.text(lines,15+indent,y);y+=lines.length*5+2;};d.setFontSize(14);write(document.getElementById('psNama').value||'Paket Soal',0,true);d.setFontSize(9);write('Mapel: '+document.getElementById('psMapel').value);state.paketBuilder.items.forEach((q,i)=>{y+=2;write((i+1)+'. ['+q.Bentuk+'] '+q.Pertanyaan,0,true);if(q.Stimulus)write('Stimulus: '+q.Stimulus,3);(q.Opsi||[]).forEach(o=>write(o,6));(q.Pasangan||[]).forEach(o=>write(o.kiri+' → '+o.kanan,6));});d.save('Paket_Soal_PHELAS.pdf');}
-
-
     // ===== ToWord: naskah soal resmi F4, 2 kolom, No Spacing =====
     function psW_b64ToU8(b64){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u;}
     function psW_loadImg(mime,b64){
@@ -6528,6 +6456,60 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
         notifyToast('Naskah Word berhasil dibuat.','success');
       }catch(e){notifyToast('Gagal membuat Word: '+e.message,'error');}
+    }
+
+    // ===== Editor seluruh isian sheet Pengaturan_Sistem =====
+    let pengSistem = { headers: [], rows: [], dirty: false };
+    function pengSistemMarkDirty(){ pengSistem.dirty = true; document.getElementById('pengSistemDirty')?.classList.remove('hidden'); }
+    async function loadPengSistem() {
+      const wrap = document.getElementById('pengSistemWrap'); if (!wrap) return;
+      if (!window.phelasApi || !window.phelasSession?.token) { wrap.innerHTML = '<p class="text-brand-muted p-2">Hubungkan Spreadsheet dan login sebagai Super Admin.</p>'; return; }
+      wrap.innerHTML = '<p class="text-brand-muted p-2">Memuat dari Spreadsheet…</p>';
+      try {
+        const r = await window.phelasApi('crudList', { sheet: 'Pengaturan_Sistem' });
+        pengSistem.headers = (r.headers && r.headers.length) ? r.headers : ['Kunci','Nilai','KepalaSekolah','Logo','KopSurat','TandaTangan'];
+        pengSistem.rows = (r.rows || []).map((x, i) => Object.assign({ _id: 'PS' + i + '_' + Date.now() }, x));
+        pengSistem.dirty = false; document.getElementById('pengSistemDirty')?.classList.add('hidden');
+        applyPengSistemToState(); renderPengSistem();
+      } catch (e) { wrap.innerHTML = '<p class="text-danger p-2">' + esc(e.message) + '</p>'; }
+    }
+    function renderPengSistem() {
+      const wrap = document.getElementById('pengSistemWrap'); if (!wrap) return;
+      const cols = pengSistem.headers;
+      wrap.innerHTML = '<table class="w-full text-[11px] border-collapse"><thead class="bg-brand-surfaceLow text-brand-muted"><tr>' +
+        cols.map(c => '<th class="p-2 text-left whitespace-nowrap">' + esc(c) + '</th>').join('') + '<th class="p-2"></th></tr></thead><tbody>' +
+        pengSistem.rows.map(r => '<tr class="border-t border-brand-border/50">' +
+          cols.map(c => '<td class="p-1"><input type="text" value="' + esc(r[c] == null ? '' : r[c]) + '" oninput="pengSistemEdit(\'' + r._id + '\',\'' + esc(c) + '\',this.value)" class="' + (c === 'Kunci' ? 'w-40 font-mono' : 'w-44') + ' min-h-[32px] rounded border border-brand-border bg-brand-surfaceLow px-2"></td>').join('') +
+          '<td class="p-1"><button type="button" onclick="deletePengSistemRow(\'' + r._id + '\')" class="text-danger font-semibold px-1">Hapus</button></td></tr>').join('') +
+        '</tbody></table>' + (pengSistem.rows.length ? '' : '<p class="text-brand-muted p-2">Sheet masih kosong. Klik "+ Baris".</p>');
+    }
+    function pengSistemEdit(id, col, val) { const r = pengSistem.rows.find(x => x._id === id); if (r) { r[col] = val; pengSistemMarkDirty(); } }
+    function addPengSistemRow() { pengSistem.rows.push({ _id: 'PSN' + Date.now() }); pengSistemMarkDirty(); renderPengSistem(); }
+    function deletePengSistemRow(id) {
+      if (!confirm('Hapus baris ini? Perubahan berlaku setelah menekan Simpan Semua.')) return;
+      pengSistem.rows = pengSistem.rows.filter(x => x._id !== id); pengSistemMarkDirty(); renderPengSistem();
+    }
+    function applyPengSistemToState() {
+      ['schoolName','schoolYear','releaseMode','themeId','cornerStyle','kartuJudul','kartuSubjudul','kartuPanitia','kartuNamaPanitia'].forEach(k => {
+        const r = pengSistem.rows.find(x => String(x.Kunci || '').trim() === k); if (r && r.Nilai !== undefined && r.Nilai !== '') state[k] = String(r.Nilai);
+      });
+      const b = pengSistem.rows.find(x => x.KepalaSekolah || x.Logo || x.KopSurat || x.TandaTangan) || {};
+      state.schoolPrincipal = b.KepalaSekolah || ''; state.schoolLogo = b.Logo || ''; state.schoolLetterhead = b.KopSurat || ''; state.schoolSignature = b.TandaTangan || '';
+      const kop = pengSistem.rows.find(x => String(x.Kunci || '').trim() === 'KopSuratGambar'); if (kop) state.raporKopSurat = kop.Nilai || '';
+      persistState(); updateTopBarSession();
+    }
+    async function savePengSistem() {
+      if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Login Super Admin dan hubungkan Spreadsheet terlebih dahulu.', 'warning');
+      const keys = pengSistem.rows.map(r => String(r.Kunci || '').trim()).filter(Boolean);
+      if (new Set(keys).size !== keys.length) return notifyToast('Ada Kunci yang sama. Setiap Kunci harus unik.', 'warning');
+      try {
+        const rows = pengSistem.rows.map(r => { const o = {}; pengSistem.headers.forEach(h => { o[h] = r[h] == null ? '' : r[h]; }); return o; });
+        const res = await window.phelasApi('savePengaturanSistem', { rows });
+        applyPengSistemToState();
+        pengSistem.dirty = false; document.getElementById('pengSistemDirty')?.classList.add('hidden');
+        notifyToast((res.message || 'Pengaturan tersimpan.') + ' (' + res.saved + ' baris)', 'success');
+        await loadPengSistem();
+      } catch (e) { notifyToast(e.message, 'error'); }
     }
 
     // ===== Bar sticky tunggal: mengikuti soal yang sedang terlihat di layar =====
