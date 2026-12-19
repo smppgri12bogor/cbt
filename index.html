@@ -5300,7 +5300,21 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     }
 
     function selRows(p) { const rs = view(p); return p.sel.size ? rs.filter(r => p.sel.has(keyOf(p.cfg.s, r))) : rs; }
-    async function run(p, host, fn, okMsg) { try { await fn(); toast(okMsg, 'success'); await load(p, host); if (window.phelasRehydrate) window.phelasRehydrate(); } catch (e) { toast(e.message, 'error'); } }
+    async function run(p, host, fn, okMsg) {
+      try {
+        await fn();
+        // Setelah server mengonfirmasi penyimpanan, sinkronkan state dari server
+        // satu kali. Jangan membaca panel lalu melakukan rehydrate secara bersamaan.
+        if (window.phelasRehydrate) {
+          await window.phelasRehydrate();
+        } else {
+          await load(p, host);
+        }
+        toast(okMsg, 'success');
+      } catch (e) {
+        toast(e.message, 'error');
+      }
+    }
 
     // Tutup dropdown multi-select ketika klik di luar menu
     document.addEventListener('click', e => {
@@ -5580,7 +5594,19 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     }
     function schedule(ms) { if (!on() || role() === 'siswa') return; if (hydrating) { dirty = true; return; } clearTimeout(timer); timer = setTimeout(() => { timer = null; push(); }, ms || 800); }
     async function flush() { if (timer) { clearTimeout(timer); timer = null; await push(); } }
-    window.phelasRehydrate = () => hydrate().then(() => window.__baseNav && window.__baseNav(S().currentView));
+    window.phelasRehydrate = async () => {
+      // Batalkan push tertunda dari state lokal lama. Jika dibiarkan berjalan,
+      // push dapat menulis ulang data lama sesudah CRUD berhasil disimpan.
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      // Tunggu sinkronisasi yang sedang berjalan selesai sebelum membaca ulang.
+      while (busy) await new Promise(resolve => setTimeout(resolve, 40));
+      const result = await hydrate();
+      if (window.__baseNav) window.__baseNav(S().currentView);
+      return result;
+    };
 
     const wrap = (name, fn) => { const o = window[name]; if (typeof o === 'function') window[name] = function () { return fn(o, Array.prototype.slice.call(arguments)); }; };
     wrap('persistState', (o, a) => { const r = o.apply(null, a); schedule(); return r; });
