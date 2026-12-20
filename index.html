@@ -1215,13 +1215,11 @@ main,
     <button onclick="switchGuruBankSubTab('draf')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold">🗄 Arsip Saya</button>
     <button onclick="psOpenBankPicker()" class="px-2 py-1 bg-brand-secondarySoft text-brand-onSecondarySoft text-[10px] leading-tight font-semibold hover:opacity-90 transition">📚 Tarik Bank</button>
     <button onclick="psExportWord()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">ToWord</button>
-    <button onclick="psExportExcel()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">Excel</button>
-    <button onclick="psExportPdf()" class="px-2 py-1 bg-success-container text-success-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">PDF</button>
-    <button onclick="downloadQuestionTemplate('xlsx')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">Tpl Excel</button>
+        <button onclick="downloadQuestionTemplate('xlsx')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">Tpl Excel</button>
     <button onclick="downloadQuestionTemplate('docx')" class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold hover:opacity-90 transition">Tpl Word</button>
     <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp Excel<input id="psImportExcel" type="file" accept=".xlsx,.xls" class="hidden" onchange="importQuestionFile(event)"></label>
     <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp Word<input id="psImportWord" type="file" accept=".docx" class="hidden" onchange="importQuestionFile(event)"></label>
-    <label class="px-2 py-1 bg-brand-surfaceHigh text-[10px] leading-tight font-semibold cursor-pointer hover:opacity-90 transition m-0 flex items-center">Imp PDF<input id="psImportPdf" type="file" accept=".pdf" class="hidden" onchange="importQuestionFile(event)"></label>
+   
     <button onclick="switchGuruBankSubTab('koreksi');renderEssayGradingQueue()" class="px-2 py-1 bg-warning-container text-warning-onContainer text-[10px] leading-tight font-semibold hover:opacity-90 transition">Koreksi Uraian</button>
     <button onclick="psOpenStudentPreview()" class="px-2 py-1 bg-brand-secondarySoft text-brand-onSecondarySoft text-[10px] leading-tight font-semibold hover:opacity-90 transition inline-flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">smartphone</span> Buka Pratinjau Ujian Siswa (HP)</button>
     <button id="psPublishBtnTop" onclick="psOpenPublishModal()" class="px-2 py-1 bg-brand-primary text-brand-onPrimary text-[10px] leading-tight font-semibold hover:opacity-90 transition">📤 Publikasi</button>
