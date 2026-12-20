@@ -3870,7 +3870,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (!window.phelasApi || !window.phelasSession?.token) { set('dashSystemStatus','Belum terhubung'); set('dashDataNote','Hubungkan ke Web App GAS dan login dengan akun asli untuk membaca data nyata.'); return; }
       try {
         const d=await window.phelasApi('getDashboardData'), k=d.kpi||{};
-        set('dashSystemStatus','Terhubung · Data Spreadsheet');
+        set('dashSystemStatus','Terhubung · Data');
         set('dashOnlineCount',String(k.pesertaOnline||0)+' online');
         set('dashOnlineMeta',String(k.totalSiswa||0)+' siswa terdaftar · '+String(k.totalRespons||0)+' respons');
         set('kpiStudentCount',k.totalSiswa??0); set('kpiClassCount',(d.kelas||[]).length+' rombel terdata');
