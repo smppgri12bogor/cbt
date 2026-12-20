@@ -358,8 +358,8 @@ main,
       <button type="button" onclick="navigateTo(state.currentRole === 'siswa' ? 'siswa-beranda' : (state.currentRole === 'guru' ? 'guru-bank-soal' : 'admin-dashboard'))" class="flex items-center gap-1.5 text-left min-w-0">
         <span class="w-5 h-5 shrink-0 rounded bg-brand-primary text-brand-onPrimary flex items-center justify-center font-headline text-[11px]">P</span>
         <span class="font-headline text-xs leading-none truncate">PHELAS CBT</span>
-        <span class="px-1 py-0.2 rounded text-[9px] font-mono font-semibold bg-brand-secondarySoft text-brand-onSecondarySoft shrink-0 hidden sm:inline">gas2</span>
-        <span id="topSchoolSubtitle" class="text-[10px] text-brand-muted truncate hidden 2xl:inline">SMP Phelas Nusantara · Tahun Ajaran 2026/2027</span>
+        <span class="px-1 py-0.2 rounded text-[9px] font-mono font-semibold bg-brand-secondarySoft text-brand-onSecondarySoft shrink-0 hidden sm:inline"></span>
+        <span id="topSchoolSubtitle" class="text-[10px] text-brand-muted truncate hidden 2xl:inline"></span>
       </button>
             </button>
     </div>
@@ -993,7 +993,7 @@ main,
         </div>
         <div id="waliExamProgressPanel" class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <div><h3 class="font-semibold text-sm">Pemantauan Siswa Belum Mengikuti / Menyelesaikan Ujian</h3><p class="text-xs text-brand-muted">Untuk seluruh Guru dan Super Admin: tampilkan siswa dan mata pelajaran yang belum dikerjakan atau belum selesai sesuai cakupan kelas.</p></div>
+            <div><h3 class="font-semibold text-sm">Pemantauan Siswa Belum Mengikuti / Menyelesaikan Ujian</h3></div>
             <button type="button" onclick="loadWaliExamProgress()" class="min-h-[36px] px-3 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Muat Ulang</button>
           </div>
           <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
@@ -2074,7 +2074,7 @@ function writeResponsesBatch_(sessionId, rows) {
       if (role === 'guru') {
         return [
           {
-            group: 'Data Asesmen (Guru)',
+            group: 'Data',
             items: [
               { view: 'guru-bank-soal', subTab: 'bank', label: 'Builder Paket Soal', icon: 'edit_note', color: 'text-brand-primary' },
               { view: 'guru-bank-soal', subTab: 'draf', label: 'Arsip', icon: 'inventory_2', color: 'text-brand-secondary' },
@@ -2088,7 +2088,7 @@ function writeResponsesBatch_(sessionId, rows) {
             ]
           },
           {
-            group: 'Laporan & Pemantauan',
+            group: 'Laporan',
             items: [
               
               { view: 'rekap', subTab: 'leger', label: 'Hasil Kelas Diampu', icon: 'leaderboard', color: 'text-success' },
