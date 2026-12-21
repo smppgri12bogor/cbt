@@ -6156,7 +6156,7 @@ const imagePreview = it.GambarURL
           <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
           <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px]">Hapus</button>
         </div>
-        <div class="overflow-auto max-w-full"><img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" onmouseup="psSaveImageSize(${idx},this)" style="width:${Number(it.GambarLebar)||360}px;max-width:none;resize:both;overflow:auto" class="rounded-panel border border-brand-border object-contain" /></div>
+        <div class="overflow-auto max-w-full" onmouseup="psSaveImageSize(${idx},this.firstElementChild)" style="width:${Number(it.GambarLebar)||360}px;resize:horizontal;overflow:auto"><img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" style="width:100%;height:auto;display:block" class="rounded-panel border border-brand-border object-contain" /></div>
         <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut gambar untuk mengubah ukuran.</p>
       </div>`
 
