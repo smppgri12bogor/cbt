@@ -6124,7 +6124,9 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       el.focus();psSetActiveEditor(idx,'Pertanyaan',el);
       document.getElementById('psRichToolbarModal').classList.remove('hidden');
     }
-   function psRenderOneItem(it, idx) {
+   
+
+function psRenderOneItem(it, idx) {
   const bentukOpt = ['Pilihan Ganda', 'Pilihan Ganda Kompleks', 'Benar/Salah', 'Menjodohkan', 'Isian Singkat', 'Uraian']
     .map(b => `<option ${b === it.Bentuk ? 'selected' : ''}>${b}</option>`).join('');
   const katOpt = ['Literasi', 'Numerasi']
@@ -6146,19 +6148,41 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     extra = `<div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Kunci Jawaban</label><input type="text" value="${esc(it.Kunci)}" oninput="psEditField(${idx},'Kunci',this.value)" class="w-full min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /></div>`;
   }
 
-  const imagePreview = it.GambarURL
-    ? `<div class="mt-2 p-2 rounded-panel border border-brand-border bg-brand-surfaceLow" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
-        <div class="flex flex-wrap gap-1 mb-2">
-          <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
-          <button type="button" onclick="psRotateImage(${idx},-90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">↶ Putar</button>
-          <button type="button" onclick="psRotateImage(${idx},90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">Putar ↷</button>
-          <button type="button" onclick="psZoomImage(${idx},-10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">− Zoom</button>
-          <button type="button" onclick="psZoomImage(${idx},10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">+ Zoom</button>
-          <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px]">Hapus</button>
-        </div>
-        <div class="overflow-auto max-w-full"><img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" onmouseup="psSaveImageSize(${idx},this)" style="width:${Number(it.GambarLebar)||360}px;max-width:none;transform:rotate(${Number(it.GambarRotasi)||0}deg) scale(${Math.max(.3,Math.min(2,Number(it.GambarZoom)||1))});transform-origin:center;resize:both;overflow:auto" class="rounded-panel border border-brand-border object-contain" /></div>
-        <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut gambar untuk mengubah ukuran.</p>
-      </div>`
+
+
+  const imgWidth = Number(it.GambarLebar) || 360;
+const imgRotate = Number(it.GambarRotasi) || 0;
+const imgZoom = Math.max(0.3, Math.min(2, Number(it.GambarZoom) || 1));
+
+const imagePreview = it.GambarURL
+  ? `<div class="mt-2 p-2 rounded-panel border border-brand-border bg-brand-surfaceLow" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
+      <div class="flex flex-wrap items-center gap-1 mb-2">
+        <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">
+          Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)">
+        </label>
+        <button type="button" onclick="psRotateImage(${idx},-90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">↶ Putar</button>
+        <button type="button" onclick="psRotateImage(${idx},90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">Putar ↷</button>
+        <button type="button" onclick="psZoomImage(${idx},-10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">− Zoom</button>
+        <button type="button" onclick="psZoomImage(${idx},10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">+ Zoom</button>
+        <span class="px-1.5 text-[10px] text-brand-muted">${Math.round(imgZoom * 100)}% · ${imgRotate}°</span>
+        <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px] ml-auto">Hapus</button>
+      </div>
+
+      <!-- Pembungkus yang bisa ditarik sudutnya (resize) -->
+      <div class="overflow-auto max-w-full flex items-center justify-center p-2 border border-dashed border-brand-border/60 rounded-panel"
+           onmouseup="psSaveImageSize(${idx},this)"
+           style="width:${imgWidth}px;min-width:120px;min-height:80px;resize:both;">
+        <img src="${esc(psImageSrc(it.GambarURL))}"
+             alt="Ilustrasi soal ${idx + 1}"
+             style="width:100%;height:auto;transform:rotate(${imgRotate}deg) scale(${imgZoom});transform-origin:center;transition:transform 0.2s ease;"
+             class="rounded-panel border border-brand-border object-contain pointer-events-none select-none" />
+      </div>
+
+      <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut kanan bawah kotak untuk mengubah ukuran.</p>
+    </div>`
+
+
+
     : '';
 
   return `<div class="ps-item-card rounded-panel bg-brand-surfaceCard border border-brand-border p-3 shadow-sm" data-idx="${idx}">
@@ -6168,6 +6192,9 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         <select onchange="psEditField(${idx},'Bentuk',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs font-semibold">${bentukOpt}</select>
         <select onchange="psEditField(${idx},'Kategori',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs">${katOpt}</select>
         <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psEditField(${idx},'Bobot',Number(this.value))" class="w-16 min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs" title="Bobot" />
+
+
+
       </div>
       <div class="flex items-center gap-1">
         <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] cursor-pointer">+ Tambah Gambar<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
@@ -6184,6 +6211,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     </div>
   </div>`;
 }
+
+
     function psEditPair(i,j,f,v){state.paketBuilder.items[i].Pasangan[j][f]=v;psMarkDirty();psPersistLocal();psScheduleAutoSave();}
     function psAddPair(i){state.paketBuilder.items[i].Pasangan=state.paketBuilder.items[i].Pasangan||[];state.paketBuilder.items[i].Pasangan.push({kiri:'',kanan:''});psRenderItems();psMarkDirty();psPersistLocal();}
     function psDelPair(i,j){state.paketBuilder.items[i].Pasangan.splice(j,1);psRenderItems();psMarkDirty();psPersistLocal();}
@@ -6835,6 +6864,37 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       state.paketBuilder.items.forEach(q=>rows.set(String(q.ID_Soal),{id:q.ID_Soal,type:q.Bentuk,category:q.Kategori,stimulus:q.Stimulus,stem:q.Pertanyaan,options:q.Opsi||[],kunci:q.Kunci,ideal:q.KunciIdeal,rubric:q.Rubrik,status:q.fromBank?'Bank':'Draf'}));
       return Array.from(rows.values());
     }
+
+// Putar gambar (-90 untuk kiri, +90 untuk kanan)
+function psRotateImage(idx, deg) {
+  const it = psItems[idx]; // sesuaikan nama array data soal Anda
+  if (!it) return;
+  const current = Number(it.GambarRotasi) || 0;
+  it.GambarRotasi = (current + deg) % 360;
+  psRender(); // sesuaikan nama fungsi render ulang Anda
+}
+
+// Perbesar / perkecil gambar (step dalam persen, misal -10 atau 10)
+function psZoomImage(idx, stepPercent) {
+  const it = psItems[idx];
+  if (!it) return;
+  const current = Number(it.GambarZoom) || 1;
+  const next = Math.max(0.3, Math.min(2, current + stepPercent / 100));
+  it.GambarZoom = Number(next.toFixed(2));
+  psRender();
+}
+
+// Simpan lebar kotak setelah ditarik sudutnya
+function psSaveImageSize(idx, el) {
+  const it = psItems[idx];
+  if (!it || !el) return;
+  const newWidth = Math.round(el.getBoundingClientRect().width);
+  if (newWidth >= 120) {
+    it.GambarLebar = newWidth;
+  }
+}
+
+
     window.addEventListener('online',()=>{const b=document.getElementById('psAutoSaveBadge');if(b)psSaveDraft(false);});
 
 </script>
