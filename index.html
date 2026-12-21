@@ -6153,13 +6153,11 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         <div class="flex flex-wrap items-center gap-2 mb-2">
           <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
           <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px]">Hapus</button>
-          <input type="range" min="120" max="720" step="10" value="${Number(it.GambarLebar)||360}" oninput="psResizeImage(${idx},this.value)" class="w-28 accent-brand-primary">
-          <span id="ps-img-w-${idx}" class="text-[10px] text-brand-muted">${Number(it.GambarLebar)||360}px</span>
+          <input type="range" min="120" max="720" step="10" value="${Number(it.GambarLebar)||360}" oninput="psResizeBox(this,${idx})" onchange="psResizeBox(this,${idx})" class="w-28 accent-brand-primary">
+          <span class="ps-img-w text-[10px] text-brand-muted">${Number(it.GambarLebar)||360}px</span>
         </div>
-        <img id="ps-img-${idx}" src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" style="width:${Number(it.GambarLebar)||360}px;max-width:100%" class="rounded-panel border border-brand-border object-contain block" />
+        <img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" style="width:${Number(it.GambarLebar)||360}px;max-width:100%" class="ps-img rounded-panel border border-brand-border object-contain block" />
       </div>`
-
-
 
     : '';
 
@@ -6843,16 +6841,19 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       return Array.from(rows.values());
     }
 
+function psResizeBox(input, idx) {
+  const w = Number(input.value) || 360;
+  const box = input.closest('.mt-2');
+  if (!box) return;
 
-function psResizeImage(idx, width) {
-  const w = Number(width) || 360;
-  // Ganti `items` sesuai nama array soal Anda jika berbeda
-  if (items[idx]) items[idx].GambarLebar = w;
-
-  const img = document.getElementById(`ps-img-${idx}`);
-  const label = document.getElementById(`ps-img-w-${idx}`);
+  const img = box.querySelector('.ps-img');
+  const label = box.querySelector('.ps-img-w');
   if (img) img.style.width = `${w}px`;
   if (label) label.textContent = `${w}px`;
+
+  // Simpan ke properti item jika variabel globalnya ada (opsional)
+  if (typeof soalList !== 'undefined' && soalList[idx]) soalList[idx].GambarLebar = w;
+  else if (typeof items !== 'undefined' && items[idx]) items[idx].GambarLebar = w;
 }
 
     window.addEventListener('online',()=>{const b=document.getElementById('psAutoSaveBadge');if(b)psSaveDraft(false);});
