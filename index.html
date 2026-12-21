@@ -6150,36 +6150,19 @@ function psRenderOneItem(it, idx) {
 
 
 
-  const imgWidth = Number(it.GambarLebar) || 360;
-const imgRotate = Number(it.GambarRotasi) || 0;
-const imgZoom = Math.max(0.3, Math.min(2, Number(it.GambarZoom) || 1));
-
-const imagePreview = it.GambarURL
-  ? `<div class="mt-2 p-2 rounded-panel border border-brand-border bg-brand-surfaceLow" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
-      <div class="flex flex-wrap items-center gap-1 mb-2">
-        <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">
-          Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)">
-        </label>
-        <button type="button" onclick="psRotateImage(${idx},-90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">↶ Putar</button>
-        <button type="button" onclick="psRotateImage(${idx},90)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">Putar ↷</button>
-        <button type="button" onclick="psZoomImage(${idx},-10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">− Zoom</button>
-        <button type="button" onclick="psZoomImage(${idx},10)" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px]">+ Zoom</button>
-        <span class="px-1.5 text-[10px] text-brand-muted">${Math.round(imgZoom * 100)}% · ${imgRotate}°</span>
-        <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px] ml-auto">Hapus</button>
-      </div>
-
-      <!-- Pembungkus yang bisa ditarik sudutnya (resize) -->
-      <div class="overflow-auto max-w-full flex items-center justify-center p-2 border border-dashed border-brand-border/60 rounded-panel"
-           onmouseup="psSaveImageSize(${idx},this)"
-           style="width:${imgWidth}px;min-width:120px;min-height:80px;resize:both;">
-        <img src="${esc(psImageSrc(it.GambarURL))}"
-             alt="Ilustrasi soal ${idx + 1}"
-             style="width:100%;height:auto;transform:rotate(${imgRotate}deg) scale(${imgZoom});transform-origin:center;transition:transform 0.2s ease;"
-             class="rounded-panel border border-brand-border object-contain pointer-events-none select-none" />
-      </div>
-
-      <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut kanan bawah kotak untuk mengubah ukuran.</p>
-    </div>`
+ const imagePreview = it.GambarURL
+    ? `<div class="mt-2 p-2 rounded-panel border border-brand-border bg-brand-surfaceLow" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
+        <div class="flex flex-wrap gap-1 mb-2">
+          <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
+          <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px]">Hapus</button>
+        </div>
+        <div class="overflow-auto max-w-full">
+          <div onmouseup="psSaveImageSize(${idx},this.querySelector('img')||this)" style="display:inline-block;width:${Number(it.GambarLebar)||360}px;resize:horizontal;overflow:auto;max-width:100%" class="rounded-panel border border-brand-border">
+            <img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" style="width:100%;height:auto;display:block" class="object-contain" />
+          </div>
+        </div>
+        <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut/tepi kanan bawah untuk mengubah ukuran.</p>
+      </div>``
 
 
 
@@ -6864,37 +6847,6 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       state.paketBuilder.items.forEach(q=>rows.set(String(q.ID_Soal),{id:q.ID_Soal,type:q.Bentuk,category:q.Kategori,stimulus:q.Stimulus,stem:q.Pertanyaan,options:q.Opsi||[],kunci:q.Kunci,ideal:q.KunciIdeal,rubric:q.Rubrik,status:q.fromBank?'Bank':'Draf'}));
       return Array.from(rows.values());
     }
-
-// Putar gambar (-90 untuk kiri, +90 untuk kanan)
-function psRotateImage(idx, deg) {
-  const it = psItems[idx]; // sesuaikan nama array data soal Anda
-  if (!it) return;
-  const current = Number(it.GambarRotasi) || 0;
-  it.GambarRotasi = (current + deg) % 360;
-  psRender(); // sesuaikan nama fungsi render ulang Anda
-}
-
-// Perbesar / perkecil gambar (step dalam persen, misal -10 atau 10)
-function psZoomImage(idx, stepPercent) {
-  const it = psItems[idx];
-  if (!it) return;
-  const current = Number(it.GambarZoom) || 1;
-  const next = Math.max(0.3, Math.min(2, current + stepPercent / 100));
-  it.GambarZoom = Number(next.toFixed(2));
-  psRender();
-}
-
-// Simpan lebar kotak setelah ditarik sudutnya
-function psSaveImageSize(idx, el) {
-  const it = psItems[idx];
-  if (!it || !el) return;
-  const newWidth = Math.round(el.getBoundingClientRect().width);
-  if (newWidth >= 120) {
-    it.GambarLebar = newWidth;
-  }
-}
-
-
     window.addEventListener('online',()=>{const b=document.getElementById('psAutoSaveBadge');if(b)psSaveDraft(false);});
 
 </script>
