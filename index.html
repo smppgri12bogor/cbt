@@ -6156,9 +6156,14 @@ const imagePreview = it.GambarURL
           <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[10px] cursor-pointer">Ganti<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
           <button type="button" onclick="psRemoveImage(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[10px]">Hapus</button>
         </div>
-        <div class="overflow-auto max-w-full" onmouseup="psSaveImageSize(${idx},this)" style="width:${Number(it.GambarLebar)||360}px;resize:horizontal;overflow:auto"><img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" style="width:100%;height:auto;display:block" class="rounded-panel border border-brand-border object-contain" /></div>
-        <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut gambar untuk mengubah ukuran.</p>
+        <div class="overflow-auto max-w-full">
+          <div onmouseup="psSaveImageSize(${idx},this)" ontouchend="psSaveImageSize(${idx},this)" style="width:${Number(it.GambarLebar)||360}px;min-width:80px;max-width:100%;resize:horizontal;overflow:hidden;display:inline-block;" class="rounded-panel border border-brand-border">
+            <img src="${esc(psImageSrc(it.GambarURL))}" alt="Ilustrasi soal ${idx + 1}" class="w-full h-auto block pointer-events-none select-none object-contain" />
+          </div>
+        </div>
+        <p class="text-[10px] text-brand-muted mt-1">Seret gambar ke area ini untuk mengganti · tarik sudut kanan bawah gambar untuk mengubah ukuran.</p>
       </div>`
+
 
     : '';
 
@@ -6843,13 +6848,12 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     }
 
 function psSaveImageSize(idx, el) {
-  if (!el) return;
-  const lebar = Math.round(el.getBoundingClientRect().width || el.clientWidth);
-  if (!lebar) return;
-
-  // Sesuaikan dengan nama array state Anda, misal items / soalList
-  items[idx].GambarLebar = lebar;
-  // Jika ada render ulang, pastikan tidak menimpa dengan nilai lama sebelum tersimpan
+  const newWidth = Math.round(el.getBoundingClientRect().width);
+  if (newWidth && items[idx] && items[idx].GambarLebar !== newWidth) {
+    items[idx].GambarLebar = newWidth;
+    // Panggil fungsi simpan otomatis Anda di sini jika ada, misalnya:
+    // psSaveState(); atau simpan ke localStorage/database sesuai kode Anda sebelumnya
+  }
 }
 
 
