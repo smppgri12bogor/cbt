@@ -6254,7 +6254,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const rows=(psPackages||[]).filter(x=>(!q||[x.Judul,x.Mapel,x.Status].join(' ').toLowerCase().includes(q))&&psPackageVisible(x)&&(state.currentRole!=='guru'||x._local||String(x.ID_Pembuat||'')===String(state.currentUser?.code||'')));
       const localOnly=(()=>{try{return JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]').filter(x=>x._local&&(state.currentRole!=='guru'||String(x.ID_Pembuat||'')===String(state.currentUser?.code||'')))}catch(e){return[]}})();
       const all=[...rows,...localOnly.filter(x=>!rows.some(r=>String(r.ID_Paket)===String(x.ID_Paket)))];
-      el.innerHTML=all.map(x=>{let kelas='';try{kelas=JSON.parse(x.KelasJSON||'[]').join(', ')}catch(e){};return `<article class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold">${esc(x.Judul||'Paket tanpa judul')}</p><p class="text-[11px] text-brand-muted">${esc(x.Mapel||'—')} · Kelas ${esc(kelas||'Belum dipilih')} · ${Number(x.JumlahSoal||x.questions?.length||0)} soal</p><p class="text-[10px] text-brand-muted mt-1">${esc(x.Status||'Diarsipkan')}</p></div><span class="px-2 py-1 rounded-full text-[10px] bg-brand-surfaceHigh text-brand-muted">${esc(x.Status||'Diarsipkan')}</span></div><div class="flex flex-wrap gap-1 mt-3"><button type="button" onclick="psOpenPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-primary text-white text-[11px]">Edit</button><button type="button" onclick="psRemovePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></article>`}).join('')||'<p class="text-xs text-brand-muted">Belum ada paket tersimpan. Buat soal melalui Builder Paket Soal lalu tekan Simpan.</p>';
+      el.innerHTML=all.map(x=>{let kelas='';try{kelas=JSON.parse(x.KelasJSON||'[]').join(', ')}catch(e){};return `<article class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold">${esc(x.Judul||'Paket tanpa judul')}</p><p class="text-[11px] text-brand-muted">${esc(x.Mapel||'—')} · Kelas ${esc(kelas||'Belum dipilih')} · ${Number(x.JumlahSoal||x.questions?.length||0)} soal</p><p class="text-[10px] text-brand-muted mt-1">${esc(x.Status||'Diarsipkan')}</p></div><span class="px-2 py-1 rounded-full text-[10px] bg-brand-surfaceHigh text-brand-muted">${esc(x.Status||'Diarsipkan')}</span></div><div class="flex flex-wrap gap-1 mt-3"><button type="button" onclick="psOpenPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-primary text-white text-[11px]">Edit</button><button type="button" onclick="psDuplicatePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-surfaceHigh text-brand-muted text-[11px]">Gandakan</button><button type="button" onclick="psRemovePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></article>`}).join('')||'<p class="text-xs text-brand-muted">Belum ada paket tersimpan. Buat soal melalui Builder Paket Soal lalu tekan Simpan.</p>';
       const count=document.getElementById('psDraftCount');if(count)count.textContent=all.length+' paket';
     }
     async function psOpenPackage(id){
@@ -6276,6 +6276,26 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       }catch(e){notifyToast(e.message,'error');return false;}
     }
     async function psArchivePackage(id,action){try{if(!window.phelasApi||!window.phelasSession?.token){let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');const row=lib.find(x=>String(x.ID_Paket)===String(id));if(!row)throw new Error('Paket lokal tidak ditemukan.');row.Status='Diarsipkan';localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();notifyToast(action==='archive'?'Paket diarsipkan di perangkat.':'Paket dipulihkan di perangkat.','success');return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:action,packageId:id});await psLoadBankData();notifyToast(action==='archive'?'Paket diarsipkan.':'Paket dipulihkan.','success');}catch(e){notifyToast(e.message,'error');}}
+    let psDuplicating=false;
+    async function psDuplicatePackage(id){
+      if(psDuplicating)return;psDuplicating=true;
+      try{
+        if(!window.phelasApi||!window.phelasSession?.token||String(id).startsWith('PKT-LOCAL-')){
+          const lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');const src=lib.find(x=>String(x.ID_Paket)===String(id));
+          if(!src)throw new Error('Paket lokal tidak ditemukan.');
+          const copy=JSON.parse(JSON.stringify(src));
+          copy.ID_Paket='PKT-LOCAL-'+Date.now().toString(36).toUpperCase();copy.Judul=(src.Judul||'Paket Soal')+' (Salinan)';copy.Status='Diarsipkan';copy.DibuatPada=new Date().toISOString();copy._local=true;
+          (copy.questions||[]).forEach(q=>{q.ID_Soal=psId();});
+          lib.unshift(copy);localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();
+        }else{
+          notifyToast('Menggandakan paket…','info');
+          const r=await window.phelasApi('teacherQuestionPackageAction',{subAction:'duplicate',packageId:id});
+          if(!r||r.status!=='ok')throw new Error(r?.message||'Gagal menggandakan paket.');
+          await psLoadBankData();
+        }
+        notifyToast('Paket berhasil digandakan.','success');
+      }catch(e){notifyToast(e.message,'error');}finally{psDuplicating=false;}
+    }
     async function psRemovePackage(id){if(!confirm('Hapus paket ini beserta butir draf yang tidak digunakan paket lain?'))return;try{if(!window.phelasApi||!window.phelasSession?.token) {let lib=JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]');lib=lib.filter(x=>String(x.ID_Paket)!==String(id));localStorage.setItem(PS_LIBRARY_KEY,JSON.stringify(lib));psPackages=lib;psRenderPackageList();return;}await window.phelasApi('teacherQuestionPackageAction',{subAction:'delete',packageId:id});await psLoadBankData();notifyToast('Paket berhasil dihapus.','success');}catch(e){notifyToast(e.message,'error');}}
     async function psPublishSavedPackage(id){if(await psOpenPackage(id))psOpenPublishModal();}
     function psPreviewLocalDraft(i){const q=state.paketBuilder.items[i];if(!q)return;document.getElementById('psDraftPreviewBody').innerHTML=`<div class="text-xs text-brand-muted mb-2">${esc(document.getElementById('psMapel')?.value||'')} · ${esc(q.Bentuk||'')} · ${esc(q.Kategori||'')}</div><p class="font-semibold whitespace-pre-wrap">${psEditorHtml(q.Pertanyaan||'')}</p>${q.Stimulus?`<div class="my-3 p-3 rounded bg-brand-surfaceLow whitespace-pre-wrap">${psEditorHtml(q.Stimulus)}</div>`:''}${q.GambarURL?`<img src="${esc(psImageSrc(q.GambarURL))}" class="max-h-56 rounded border my-3" alt="Gambar soal">`:''}<div class="mt-3 space-y-2">${(q.Opsi||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(typeof o==='object'?(o.kiri+' → '+o.kanan):o)}</div>`).join('')}${(q.Pasangan||[]).map(o=>`<div class="p-2 rounded bg-brand-surfaceLow">${esc(o.kiri+' → '+o.kanan)}</div>`).join('')}</div>`;document.getElementById('psDraftPreviewModal').classList.remove('hidden');}
@@ -6881,6 +6901,9 @@ function psResizeBox(input, idx) {
   } else if (typeof items !== 'undefined' && items[idx]) {
     items[idx].GambarLebar = w;
   }
+
+  // Setelah slider dilepas, tandai perubahan agar ukuran ikut tersimpan
+  if (window.event?.type === 'change') { psMarkDirty(); psPersistLocal(); psScheduleAutoSave(); }
 }
 
     window.addEventListener('online',()=>{const b=document.getElementById('psAutoSaveBadge');if(b)psSaveDraft(false);});
