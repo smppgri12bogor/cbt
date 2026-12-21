@@ -6601,7 +6601,8 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     opsi:matching|| (it.Bentuk==='Benar/Salah'?(it.Pernyataan||[]).map(p=>p.teks):it.Opsi),kunci:key,kunciIdeal:it.KunciIdeal,rubrik:it.Rubrik,
     bobot:it.Bobot,pembahasan:it.Pembahasan||'',jenisStimulus:'Teks',skemaPenskoran:it.Bentuk==='Uraian'?'Rubrik':'Otomatis'};
 }
-    psEnsureState();const items=state.paketBuilder.items;
+    async function psSaveDraft(showToast=true){
+      psEnsureState();const items=state.paketBuilder.items;
 document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
   const idx=Number(img.dataset.psIdx);
   const range=img.closest('.mt-2')?.querySelector('input[type="range"]');
