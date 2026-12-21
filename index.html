@@ -6591,16 +6591,23 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     function psDeleteItem(i){if(!confirm('Hapus butir #'+(i+1)+'?'))return;state.paketBuilder.items.splice(i,1);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
     function psDuplicateItem(i){const c=JSON.parse(JSON.stringify(state.paketBuilder.items[i]));c.ID_Soal=psId();state.paketBuilder.items.splice(i+1,0,c);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();}
     function psResetBuilder(){if(!confirm('Kosongkan builder dan mulai paket baru?'))return;clearTimeout(state.paketBuilder.saveTimer);state.paketBuilder={idPaket:'',items:[],kelasTarget:[],saveTimer:null,dirty:false};localStorage.removeItem(psStorageKey());['psNama','psMapel'].forEach(id=>document.getElementById(id).value='');psRenderKelasChips();psRenderItems();psUpdateBadges();document.getElementById('psAutoSaveBadge').textContent='💾 idle';}
+    
     function psToApiQuestion(it){
-      const matching=it.Bentuk==='Menjodohkan'?(it.Pasangan||[]).filter(p=>String(p.kiri||'').trim()&&String(p.kanan||'').trim()):null;
-      const key=matching?matching.map(p=>p.kiri+':'+p.kanan).join(','):(it.Bentuk==='Benar/Salah'?(it.Pernyataan||[]).map(p=>p.kunci?'BENAR':'SALAH').join(','):it.Kunci);
-      return {id:it.ID_Soal||psId(),mapel:document.getElementById('psMapel').value.trim(),
-        bentuk:it.Bentuk,kategori:it.Kategori,kelas:(state.paketBuilder.kelasTarget||[]).join(', '),stimulus:it.Stimulus,gambarURL:it.GambarURL,pertanyaan:it.Pertanyaan,
-        opsi:matching|| (it.Bentuk==='Benar/Salah'?(it.Pernyataan||[]).map(p=>p.teks):it.Opsi),kunci:key,kunciIdeal:it.KunciIdeal,rubrik:it.Rubrik,
-        bobot:it.Bobot,pembahasan:it.Pembahasan||'',jenisStimulus:'Teks',skemaPenskoran:it.Bentuk==='Uraian'?'Rubrik':'Otomatis'};
-    }
-    async function psSaveDraft(showToast=true){
-      psEnsureState();const items=state.paketBuilder.items;
+  const matching=it.Bentuk==='Menjodohkan'?(it.Pasangan||[]).filter(p=>String(p.kiri||'').trim()&&String(p.kanan||'').trim()):null;
+  const key=matching?matching.map(p=>p.kiri+':'+p.kanan).join(','):(it.Bentuk==='Benar/Salah'?(it.Pernyataan||[]).map(p=>p.kunci?'BENAR':'SALAH').join(','):it.Kunci);
+  const lebar=Number(it.GambarLebar)||360;
+  return {id:it.ID_Soal||psId(),mapel:document.getElementById('psMapel').value.trim(),
+    bentuk:it.Bentuk,kategori:it.Kategori,kelas:(state.paketBuilder.kelasTarget||[]).join(', '),stimulus:it.Stimulus,gambarURL:it.GambarURL,gambarLebar:lebar,pertanyaan:it.Pertanyaan,
+    opsi:matching|| (it.Bentuk==='Benar/Salah'?(it.Pernyataan||[]).map(p=>p.teks):it.Opsi),kunci:key,kunciIdeal:it.KunciIdeal,rubrik:it.Rubrik,
+    bobot:it.Bobot,pembahasan:it.Pembahasan||'',jenisStimulus:'Teks',skemaPenskoran:it.Bentuk==='Uraian'?'Rubrik':'Otomatis'};
+}
+    psEnsureState();const items=state.paketBuilder.items;
+document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
+  const idx=Number(img.dataset.psIdx);
+  const range=img.closest('.mt-2')?.querySelector('input[type="range"]');
+  const w=Number(range?.value)||Number(items[idx]?.GambarLebar)||360;
+  if(items[idx])items[idx].GambarLebar=w;
+});
       if(!items.length){if(showToast)notifyToast('Belum ada butir.','warning');return false;}
       const totalWeight=items.reduce((s,q)=>s+(Number(q.Bobot)||0),0);
       if(!Number.isFinite(totalWeight)||Math.abs(totalWeight-100)>0.001){if(showToast)notifyToast('Total bobot seluruh soal harus tepat 100. Saat ini: '+totalWeight.toFixed(2)+'.','warning');return false;}
