@@ -6859,9 +6859,13 @@ function psResizeBox(input, idx) {
   if (img) img.style.width = `${w}px`;
   if (label) label.textContent = `${w}px`;
 
-  // Simpan ke properti item jika variabel globalnya ada (opsional)
-  if (typeof soalList !== 'undefined' && soalList[idx]) soalList[idx].GambarLebar = w;
-  else if (typeof items !== 'undefined' && items[idx]) items[idx].GambarLebar = w;
+  if (typeof state !== 'undefined' && state.paketBuilder?.items?.[idx]) {
+    state.paketBuilder.items[idx].GambarLebar = w;
+  } else if (typeof soalList !== 'undefined' && soalList[idx]) {
+    soalList[idx].GambarLebar = w;
+  } else if (typeof items !== 'undefined' && items[idx]) {
+    items[idx].GambarLebar = w;
+  }
 }
 
     window.addEventListener('online',()=>{const b=document.getElementById('psAutoSaveBadge');if(b)psSaveDraft(false);});
