@@ -6221,7 +6221,21 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function psRemoveImage(idx){state.paketBuilder.items[idx].GambarURL='';psRenderItems();psMarkDirty();psPersistLocal();}
     function psTrueFalseAnswer(qid,index,value){const cur=Array.isArray(state.exam.answers[qid])?state.exam.answers[qid]:[];cur[index]=value;state.exam.answers[qid]=cur;persistState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class=\"w-2 h-2 rounded-full bg-success\"></span> Tersimpan Lokal · Antre Batch Sync';}
     function psMatchingAnswer(qid,left,right){const cur=state.exam.answers[qid]&&typeof state.exam.answers[qid]==='object'?state.exam.answers[qid]:{};cur[left]=right;state.exam.answers[qid]=cur;persistState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';}
-    function psDraftQuestionFromRow(r){const opts=(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),keys=String(r.Kunci||'').split(',').map(x=>x.trim().toUpperCase());return {ID_Soal:r.ID_Soal,Bentuk:r.Bentuk,Kategori:r.Kategori||'Literasi',Stimulus:r.Stimulus||'',GambarURL:r.GambarURL||'',Pertanyaan:r.Pertanyaan||'',Opsi:opts,Pernyataan:r.Bentuk==='Benar/Salah'?opts.map((t,i)=>({teks:t,kunci:keys[i]==='BENAR'})):[],Pasangan:r.Bentuk==='Menjodohkan'&&Array.isArray(opts)&&opts.length&&typeof opts[0]==='object'?opts:[],Kunci:r.Kunci||'',KunciIdeal:r.KunciIdeal||'',Rubrik:r.Rubrik||'',Bobot:(r.Bobot!==undefined&&r.Bobot!==null&&r.Bobot!=='')?Number(r.Bobot):2,Pembahasan:r.Pembahasan||'',fromBank:true};}
+    function psDraftQuestionFromRow(r){
+  const opts=(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),
+        keys=String(r.Kunci||'').split(',').map(x=>x.trim().toUpperCase());
+  const lebar=Number(r.GambarLebar ?? r.gambarLebar ?? r.LebarGambar ?? 360)||360;
+  return {
+    ID_Soal:r.ID_Soal,Bentuk:r.Bentuk,Kategori:r.Kategori||'Literasi',
+    Stimulus:r.Stimulus||'',GambarURL:r.GambarURL||'',GambarLebar:lebar,
+    Pertanyaan:r.Pertanyaan||'',Opsi:opts,
+    Pernyataan:r.Bentuk==='Benar/Salah'?opts.map((t,i)=>({teks:t,kunci:keys[i]==='BENAR'})):[],
+    Pasangan:r.Bentuk==='Menjodohkan'&&Array.isArray(opts)&&opts.length&&typeof opts[0]==='object'?opts:[],
+    Kunci:r.Kunci||'',KunciIdeal:r.KunciIdeal||'',Rubrik:r.Rubrik||'',
+    Bobot:(r.Bobot!==undefined&&r.Bobot!==null&&r.Bobot!=='')?Number(r.Bobot):2,
+    Pembahasan:r.Pembahasan||'',fromBank:true
+  };
+}
     // Guru hanya melihat soal/paket miliknya sendiri pada mapel & kelas yang ia ampu (sama dengan aturan server).
     function psTeacherScope(){const u=state.currentUser||{};const sp=v=>String(v||'').split(/[;,|]/).map(x=>x.trim()).filter(Boolean);return {code:String(u.code||''),subjects:sp(u.mapelDiampu||u.mengajar).map(x=>x.toLowerCase()),classes:sp(u.kelas||u.kelasDiampu)};}
     function psQuestionVisible(x){if(state.currentRole!=='guru')return true;const sc=psTeacherScope();if(String(x.ID_Pembuat||'')!==sc.code)return false;if(!sc.subjects.includes(String(x.Mapel||'').trim().toLowerCase()))return false;const assigned=String(x.Kelas||'').split(/[,;|]/).map(v=>v.trim()).filter(Boolean);return !assigned.length||assigned.every(c=>sc.classes.includes(c));}
@@ -6691,6 +6705,7 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
       document.getElementById('psBankList').innerHTML=rows.map(x=>`<div class="flex items-start gap-2 p-2 rounded-btn bg-brand-surfaceLow border border-brand-border"><input type="checkbox" ${psSelectedBank.includes(x.ID_Soal)?'checked':''} onchange="psToggleBankItem('${esc(x.ID_Soal)}')" class="mt-1" /><div class="flex-1 min-w-0"><p class="text-xs font-semibold">${esc(x.Mapel)} · ${esc(x.Bentuk)} · ${esc(x.Kategori)}</p><p class="text-[11px] text-brand-muted line-clamp-2">${esc((x.Pertanyaan||'').slice(0,180))}</p></div><button type="button" onclick="psPreviewBankQuestion('${esc(x.ID_Soal)}')" class="shrink-0 px-2 py-1 rounded border border-brand-border text-[10px] font-semibold text-brand-primary">Lihat Soal</button></div>`).join('')||'<p class="text-xs text-brand-muted">Tidak ada soal.</p>';
       document.getElementById('psBankSelectedCount').textContent=psSelectedBank.length+' terpilih';
     }
+    
     function psPreviewBankQuestion(id){
       const q=psBankRows.find(x=>String(x.ID_Soal)===String(id));const box=document.getElementById('psBankPreview');if(!q||!box)return;
       let opts=Array.isArray(q.Opsi)?q.Opsi:[];if(!opts.length){try{opts=JSON.parse(q.OpsiJSON||'[]')}catch(e){}}
