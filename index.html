@@ -105,6 +105,9 @@
     .ps-rich-editor:focus{outline:2px solid var(--phelas-primary);outline-offset:1px}
     .ps-rich-editor table{border-collapse:collapse;width:100%}
     .ps-rich-editor td,.ps-rich-editor th{border:1px solid #94a3b8;padding:6px;min-width:48px}
+    ul:not([class]){list-style:disc;padding-left:1.6em}ol:not([class]){list-style:decimal;padding-left:1.6em}
+    ul ul:not([class]){list-style:circle}ol ol:not([class]){list-style:lower-alpha}
+    #psEquationModal button{font-size:11px;padding:2px 6px}
     .ps-rich-editor blockquote{border-left:3px solid var(--phelas-primary);padding-left:10px;margin:6px 0}
 
 
@@ -1363,7 +1366,7 @@ main,
 <div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')"><div class="max-w-5xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Keyboard Arab + Harakat</h3><button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="px-3 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>
 <div id="psArabicKeyboard" class="hidden mt-1 flex flex-wrap gap-1" dir="rtl"></div></div></div>
 <div id="psTableModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-md mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-3">Insert Table</h3><div class="grid grid-cols-2 gap-3 text-xs"><label>Jumlah baris<input id="psTableRows" type="number" min="1" max="30" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Jumlah kolom<input id="psTableCols" type="number" min="1" max="15" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Lebar tabel<select id="psTableWidth" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option>100%</option><option>75%</option><option>50%</option></select></label><label>Lebar kolom<input id="psTableColWidth" type="text" placeholder="mis. 120px atau 25%" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Alignment<select id="psTableAlign" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option value="left">Kiri</option><option value="center">Tengah</option><option value="right">Kanan</option></select></label></div><label class="flex gap-2 items-center mt-3 text-xs"><input id="psTableHeader" type="checkbox" checked> Header</label><label class="flex gap-2 items-center mt-2 text-xs"><input id="psTableBorder" type="checkbox" checked> Border</label><div class="flex justify-end gap-2 mt-4"><button onclick="document.getElementById('psTableModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertTable()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan</button></div></div></div>
-<div id="psEquationModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-xl mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-2">Equation Editor</h3><div class="space-y-2 mb-3 text-xs">
+<div id="psEquationModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-sm mx-auto my-4 max-h-[85vh] overflow-y-auto rounded-card bg-brand-surfaceCard border border-brand-border p-3"><h3 class="font-semibold text-sm mb-2">Equation Editor</h3><div class="space-y-2 mb-3 text-xs">
 <div><b>Matematika dasar:</b> <button onclick="psEquationTemplate('\\\\frac{a}{b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pecahan</button> <button onclick="psEquationTemplate('x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pangkat</button> <button onclick="psEquationTemplate('x_{i}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Indeks</button> <button onclick="psEquationTemplate('\\\\sqrt{x}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Akar</button> <button onclick="psEquationTemplate('p\\\\%')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persentase</button> <button onclick="psEquationTemplate('\\\\left|x\\\\right|')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Nilai mutlak</button></div>
 <div><b>Aljabar:</b> <button onclick="psEquationTemplate('ax+b=0')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persamaan</button> <button onclick="psEquationTemplate('x\\\\leq y')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pertidaksamaan</button> <button onclick="psEquationTemplate('f(x)=x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Fungsi</button> <button onclick="psEquationTemplate('\\\\begin{bmatrix}a&b\\\\\\\\c&d\\\\end{bmatrix}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Matriks</button> <button onclick="psEquationTemplate('\\\\det(A)')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Determinan</button></div>
 <div><b>Geometri:</b> <button onclick="psEquationTemplate('\\\\angle ABC')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Sudut</button> <button onclick="psEquationTemplate('\\\\triangle ABC')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Segitiga</button> <button onclick="psEquationTemplate('C=2\\\\pi r')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Lingkaran</button> <button onclick="psEquationTemplate('V=\\\\frac{1}{3}\\\\pi r^{2}t')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Bangun ruang</button> <button onclick="psEquationTemplate('\\\\vec{v}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Vektor</button></div>
@@ -1371,7 +1374,7 @@ main,
 <div><b>Kalkulus:</b> <button onclick="psEquationTemplate('\\\\lim_{x\\\\to a}f(x)')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Limit</button> <button onclick="psEquationTemplate("\\\\frac{dy}{dx}")" class="px-2 py-1 rounded bg-brand-surfaceHigh">Turunan</button> <button onclick="psEquationTemplate('\\\\int_a^b f(x)dx')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Integral</button> <button onclick="psEquationTemplate('\\\\sum_{i=1}^{n}x_i')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Sigma</button></div>
 <div><b>Fisika:</b> <button onclick="psEquationTemplate('m')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Besaran</button> <button onclick="psEquationTemplate('m\\\\cdot s^{-1}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Satuan</button> <button onclick="psEquationTemplate('s= v_0t+\\\\frac{1}{2}at^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Rumus gerak</button> <button onclick="psEquationTemplate('F=ma')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Gaya</button> <button onclick="psEquationTemplate('E=mc^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Energi</button> <button onclick="psEquationTemplate('V=IR')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Listrik</button></div>
 <div><b>Kimia:</b> <button onclick="psEquationTemplate('H_2O')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Rumus senyawa</button> <button onclick="psEquationTemplate('2H_2+O_2\\\\rightarrow 2H_2O')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Reaksi</button> <button onclick="psEquationTemplate('K_c=\\\\frac{[C]^c[D]^d}{[A]^a[B]^b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Kesetimbangan</button> <button onclick="psEquationTemplate('Na^{+}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Ion</button> <button onclick="psEquationTemplate('SO_4^{2-}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Subskrip</button></div>
-</div><label class="text-xs font-semibold">Formula LaTeX<textarea id="psEquationInput" oninput="psUpdateEquationPreview()" rows="3" class="mt-1 w-full rounded border bg-brand-surfaceLow p-2 font-mono text-sm"></textarea></label><div class="mt-3 p-3 rounded border bg-white text-black"><div class="text-xs text-slate-500 mb-1">Preview</div><div id="psEquationPreview" class="text-xl min-h-8"></div></div><div class="flex justify-end gap-2 mt-3"><button onclick="document.getElementById('psEquationModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertEquation()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan Formula</button></div></div></div>
+</div><label class="text-xs font-semibold">Formula LaTeX<textarea id="psEquationInput" oninput="psUpdateEquationPreview()" rows="2" class="mt-1 w-full rounded border bg-brand-surfaceLow p-2 font-mono text-sm"></textarea></label><div class="flex justify-end gap-2 mt-3"><button onclick="document.getElementById('psEquationModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertEquation()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan Formula</button></div></div></div>
 <div id="psDraftPreviewModal" class="hidden fixed inset-0 z-[85] bg-black/50 p-4 overflow-y-auto"><div class="max-w-2xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-5 shadow-xl"><div class="flex justify-between items-center gap-2"><h3 class="font-headline text-lg">Pratinjau Draf Soal</h3><button type="button" onclick="document.getElementById('psDraftPreviewModal').classList.add('hidden')" class="px-3 py-2 rounded-btn bg-brand-surfaceHigh">Tutup</button></div><div id="psDraftPreviewBody" class="mt-4 text-sm"></div></div></div>
 
 <div id="psBankModal" class="hidden fixed inset-0 z-[80] bg-black/50 p-4 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')">
@@ -4829,7 +4832,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const sizeCls = state.exam.fontScale === 2 ? 'text-lg' : state.exam.fontScale === 1 ? 'text-base' : 'text-sm';
       const isRtl = q.dir === 'RTL';
       const cur = state.exam.answers[q.id];
-      const safeRichHtml = value => {const doc=new DOMParser().parseFromString(String(value||''),'text/html');doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(n=>n.remove());doc.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==='src'||a.name==='href')&&!/^(https?:|data:image\/(png|jpeg|gif|webp);base64,)/i.test(a.value)))n.removeAttribute(a.name);}));return doc.body.innerHTML;};
+      const safeRichHtml = value => {const doc=new DOMParser().parseFromString(String(value||''),'text/html');doc.querySelectorAll('script,style,iframe:not([src^="https://www.youtube.com/embed/"]):not([src^="https://drive.google.com/file/d/"]),object,embed,form').forEach(n=>n.remove());doc.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{if(/^on/i.test(a.name)||((a.name==='src'||a.name==='href')&&!/^(https?:|data:image\/(png|jpeg|gif|webp);base64,)/i.test(a.value)))n.removeAttribute(a.name);}));return doc.body.innerHTML;};
 
       let bodyHtml = '';
       if (q.type === 'Menjodohkan') {
@@ -5989,7 +5992,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const raw=String(value||'');
       if(!/<\/?[a-z][^>]*>/i.test(raw))return esc(raw).replace(/\r?\n/g,'<br>');
       const doc=new DOMParser().parseFromString(raw,'text/html');
-      doc.querySelectorAll('script,style,iframe,object,embed,form').forEach(n=>n.remove());
+      doc.querySelectorAll('script,style,iframe:not([src^="https://www.youtube.com/embed/"]):not([src^="https://drive.google.com/file/d/"]),object,embed,form').forEach(n=>n.remove());
       doc.querySelectorAll('*').forEach(n=>[...n.attributes].forEach(a=>{
         if(/^on/i.test(a.name)||((a.name==='src'||a.name==='href')&&!/^(https?:|data:image\/(png|jpeg|gif|webp);base64,)/i.test(a.value)))n.removeAttribute(a.name);
       }));
@@ -6009,7 +6012,13 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function psRichLink(){const url=prompt('Masukkan URL tautan:','https://');if(url)psRichCommand('createLink',url);}
     function psRichImage(){const url=prompt('URL gambar:','https://');if(url)psInsertHtml('<img src="'+url.replace(/"/g,'&quot;')+'" alt="Gambar soal" style="max-width:100%">');}
     function psRichAudio(){const url=prompt('URL audio (mp3/ogg/wav):','https://');if(url)psInsertHtml('<audio controls preload="metadata" src="'+url.replace(/"/g,'&quot;')+'"></audio>');}
-    function psRichVideo(){const url=prompt('URL video (mp4/webm):','https://');if(url)psInsertHtml('<video controls playsinline style="max-width:100%" src="'+url.replace(/"/g,'&quot;')+'"></video>');}
+    function psRichVideo(){
+      const url=(prompt('URL video (YouTube, Google Drive, atau mp4/webm):','https://')||'').trim();if(!/^https?:\/\/./i.test(url))return;
+      const yt=url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/i),gd=url.match(/drive\.google\.com\/file\/d\/([\w-]+)/i);
+      const src=yt?'https://www.youtube.com/embed/'+yt[1]:gd?'https://drive.google.com/file/d/'+gd[1]+'/preview':'';
+      psInsertHtml(src?'<iframe src="'+src+'" title="Video soal" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="width:100%;max-width:480px;aspect-ratio:16/9;border:0"></iframe><p><br></p>'
+        :'<video controls playsinline style="max-width:100%" src="'+url.replace(/"/g,'&quot;')+'"></video><p><br></p>');
+    }
     function psEquationTemplate(t){const i=document.getElementById('psEquationInput');i.value+=(i.value?' ':'')+t;psUpdateEquationPreview();}
     function psRichEquation(){
       const dlg=document.getElementById('psEquationModal');dlg.classList.remove('hidden');
@@ -6026,7 +6035,39 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       psInsertHtml('<span class="ps-equation" data-latex="'+encoded+'" contenteditable="false" onclick="psEditEquation(this)">\\('+encoded+'\\)</span>');
       document.getElementById('psEquationModal').classList.add('hidden');
     }
-    function psRichSymbol(){const s=prompt('Ketik/pilih simbol: ± × ÷ ≤ ≥ ≠ ∞ ∑ √ π α β ° → ∈ ∩ ∪','±');if(s)psInsertHtml(s);}
+    function psRichSymbol(){
+      const el=psActiveEditor.el;if(!el)return notifyToast('Pilih area teks soal terlebih dahulu.','warning');
+      const sel=window.getSelection();let range=null;
+      if(sel.rangeCount&&el.contains(sel.anchorNode))range=sel.getRangeAt(0).cloneRange();
+      if(!range){range=document.createRange();range.selectNodeContents(el);range.collapse(false);}
+      const grup={'Matematika':'± × ÷ = ≠ ≈ ≤ ≥ < > ∞ √ ∛ ∑ ∫ % ‰ ½ ⅓ ¼ ¾ ² ³ π','Geometri':'° ∠ △ □ ○ ⊥ ∥ ≅ ∼ ′ ″','Yunani':'α β γ δ θ λ μ ρ σ φ ω Δ Σ Ω','Panah':'→ ← ↑ ↓ ↔ ⇒ ⇔ ⇌','Himpunan & Logika':'∈ ∉ ⊂ ⊆ ∩ ∪ ∅ ∀ ∃ ¬ ∧ ∨ ∴','Lainnya':'• ✓ ✗ ★ © ® ™ € £ ¥ … – —'};
+      document.getElementById('psSymbolModal')?.remove();
+      const m=document.createElement('div');m.id='psSymbolModal';m.className='fixed inset-0 z-[100] bg-black/40 flex items-center justify-center p-4';
+      m.innerHTML='<div class="w-full max-w-sm max-h-[75vh] overflow-y-auto rounded-card bg-brand-surfaceCard border border-brand-border p-3 shadow-xl"><div class="flex justify-between items-center"><b class="text-sm">Pilih Simbol</b><button type="button" data-x class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>'+
+        Object.entries(grup).map(([n,v])=>'<div class="text-[11px] font-semibold text-brand-muted mt-2 mb-1">'+n+'</div><div class="grid grid-cols-8 gap-1">'+v.split(' ').map(c=>'<button type="button" data-s="'+c+'" class="h-9 rounded bg-brand-surfaceLow border border-brand-border text-base hover:opacity-70">'+c+'</button>').join('')+'</div>').join('')+'</div>';
+      m.onmousedown=ev=>ev.preventDefault();
+      m.onclick=ev=>{
+        if(ev.target===m||ev.target.closest('[data-x]'))return m.remove();
+        const c=ev.target.closest('[data-s]')?.dataset.s;if(!c)return;
+        el.focus();sel.removeAllRanges();sel.addRange(range);document.execCommand('insertText',false,c);
+        range=sel.getRangeAt(0).cloneRange();el.dispatchEvent(new Event('input',{bubbles:true}));
+      };
+      document.body.appendChild(m);
+    }
+    // Perilaku daftar seperti Word: Tab / Shift+Tab, serta "1. " dan "- " otomatis
+    document.addEventListener('keydown',ev=>{
+      const ed=ev.target.closest?.('[data-ps-editor]');if(!ed)return;
+      const sel=window.getSelection(),n=sel.anchorNode;if(!n)return;
+      const li=(n.nodeType===1?n:n.parentElement)?.closest('li');
+      if(ev.key==='Tab'&&li){ev.preventDefault();document.execCommand(ev.shiftKey?'outdent':'indent');}
+      else if(ev.key===' '&&!li&&n.nodeType===3&&sel.isCollapsed&&!n.previousSibling){
+        const t=n.nodeValue.slice(0,sel.anchorOffset),cmd=t==='1.'?'insertOrderedList':(t==='-'||t==='*')?'insertUnorderedList':'';
+        if(!cmd)return;ev.preventDefault();
+        const r=document.createRange();r.setStart(n,0);r.setEnd(n,sel.anchorOffset);sel.removeAllRanges();sel.addRange(r);
+        document.execCommand('delete');document.execCommand(cmd);
+      }else return;
+      ed.dispatchEvent(new Event('input',{bubbles:true}));
+    });
     function psOpenTableModal(){document.getElementById('psTableModal').classList.remove('hidden');}
     function psInsertTable(){
       const r=Math.max(1,Math.min(30,Number(document.getElementById('psTableRows').value)||3));
@@ -6409,7 +6450,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
           indent:(first&&o.prefix)?{left:o.left||0,hanging:o.hang||0}:{left:o.left||0}}));
         first=false;runs=[];
       };
-      const imgRun=im=>{const w=Math.min(im.w,o.maxW||280),h=Math.round(im.h*w/im.w);return new D.ImageRun({data:im.data,type:im.type,transformation:{width:Math.round(w),height:h}});};
+      const imgRun=(im,lebar)=>{const w=Math.min(lebar||im.w,o.maxW||280),h=Math.round(im.h*w/im.w);return new D.ImageRun({data:im.data,type:im.type,transformation:{width:Math.round(w),height:h}});};
       const table=tbl=>{
         const trs=[...tbl.querySelectorAll('tr')];if(!trs.length)return null;
         const n=Math.max(1,...trs.map(r=>r.cells.length)),W=(o.maxW||280)*15,cw=Math.floor(W/n);
@@ -6425,14 +6466,15 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         if(n.nodeType!==1)return;
         const tag=n.tagName;if(/^(SCRIPT|STYLE)$/.test(tag))return;
         if(tag==='BR'){runs.push(new D.TextRun({break:1,font:F,size:SZ}));return;}
-        if(tag==='IMG'){const im=(o.imgs||{})[n.getAttribute('src')];if(im){flush();runs.push(imgRun(im));flush();}return;}
+        if(tag==='IMG'){const im=(o.imgs||{})[n.getAttribute('src')];if(im){flush();runs.push(imgRun(im,parseFloat(n.style.width)||parseFloat(n.getAttribute('width'))||0));flush();}return;}
         if(tag==='TABLE'){flush();const t=table(n);if(t){out.push(t);out.push(new D.Paragraph({children:[],spacing:sp}));}return;}
         if(n.classList&&n.classList.contains('ps-equation')){runs.push(mk(n.getAttribute('data-latex')||n.textContent,Object.assign({},f,{i:true})));return;}
         const g=Object.assign({},f);
         if(/^(B|STRONG)$/.test(tag))g.b=true;if(/^(I|EM)$/.test(tag))g.i=true;if(tag==='U')g.u=true;if(tag==='SUP')g.sup=true;if(tag==='SUB')g.sub=true;
         const block=/^(P|DIV|LI|BLOCKQUOTE|H[1-6]|UL|OL)$/.test(tag);
         if(block)flush();
-        if(tag==='LI')runs.push(mk('• ',g));
+        if(tag==='LI'){const p=n.parentElement;runs.push(mk(p&&p.tagName==='OL'?((+p.getAttribute('start')||1)+[...p.children].indexOf(n))+'. ':'• ',g));}
+        if(tag==='IFRAME'){runs.push(mk('[Video: '+n.getAttribute('src')+']',g));return;}
         n.childNodes.forEach(c=>walk(c,g));
         if(block)flush();
       };
@@ -6476,7 +6518,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         // ---- Bagian 1: kop, judul, identitas (1 kolom) ----
         const titleRuns=[];
         if(kop){
-          const maxH=181,pageW=794;let w=Math.min(kop.w,pageW),h=Math.round(kop.h*w/kop.w);
+          const maxH=181,pageW=816;let w=Math.min(kop.w,pageW),h=Math.round(kop.h*w/kop.w);
           if(h>maxH){w=Math.round(w*maxH/h);h=maxH;}
           titleRuns.push(new D.ImageRun({data:kop.data,type:kop.type,transformation:{width:w,height:h},floating:{
             horizontalPosition:{relative:D.HorizontalPositionRelativeFrom.PAGE,align:D.HorizontalPositionAlign.CENTER},
@@ -6503,14 +6545,21 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         const TYPES=[
           ['Pilihan Ganda','Pilihlah salah satu jawaban yang paling benar dengan memberi tanda silang (X) pada huruf A, B, C, atau D!'],
           ['Pilihan Ganda Kompleks','Pilihlah dua atau lebih jawaban yang benar dengan memberi tanda centang (✓) pada huruf jawaban yang tepat!'],
-          ['Benar/Salah','Tentukan setiap pernyataan berikut Benar (B) atau Salah (S) dengan melingkari huruf B atau S!'],
-          ['Menjodohkan','Jodohkan pernyataan pada kolom kiri dengan pasangan yang tepat pada kolom kanan dengan menuliskan huruf pasangan pada tanda kurung!'],
+          ['Benar/Salah','Tentukan setiap pernyataan berikut Benar (B) atau Salah (S) dengan memberi tanda centang (✓) pada kolom B atau S!'],
+          ['Menjodohkan','Jodohkan pernyataan pada kolom kiri dengan pasangan yang tepat pada kolom kanan dengan menarik garis!'],
           ['Isian Singkat','Isilah titik-titik berikut dengan jawaban yang tepat dan singkat!'],
           ['Uraian','Jawablah pertanyaan-pertanyaan berikut dengan jelas dan benar!']
         ];
         const clean=s=>String(s==null?'':s).replace(/^\s*[A-E][.)]\s*/i,'');
         const body=[];let no=0,gi=0;
-        const NUMW=432,MAXW=280;
+        const NUMW=432,MAXW=348;
+        const tabel=(lebar,judul,baris)=>{
+          const sel=(t,i,h)=>new D.TableCell({width:{size:lebar[i],type:D.WidthType.DXA},margins:{left:80,right:80},
+            children:[new D.Paragraph({spacing:sp0,alignment:(h||lebar[i]<=500)?D.AlignmentType.CENTER:D.AlignmentType.LEFT,children:[new D.TextRun({text:String(t||''),bold:h,font:'Times New Roman',size:h?18:22})]})]});
+          body.push(new D.Table({width:{size:lebar.reduce((x,y)=>x+y,0),type:D.WidthType.DXA},columnWidths:lebar,
+            rows:[judul,...baris].map((r,n)=>new D.TableRow({tableHeader:n===0,cantSplit:true,children:r.map((t,i)=>sel(t,i,n===0))}))}));
+          body.push(new D.Paragraph({children:[],spacing:sp0}));
+        };
         TYPES.forEach(([bentuk,perintah])=>{
           const list=items.filter(x=>x.Bentuk===bentuk);if(!list.length)return;
           body.push(new D.Paragraph({keepNext:true,spacing:{before:gi?80:0,after:0,line:240},children:[new D.TextRun({text:ROMAN[gi]+'. '+bentuk.toUpperCase(),bold:true,font:'Times New Roman',size:22})]}));
@@ -6521,34 +6570,31 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
             const stem=(it.Stimulus?psEditorHtml(it.Stimulus)+'<br>':'')+psEditorHtml(it.Pertanyaan);
             psW_rich(stem,{prefix:no+'.',left:NUMW,hang:NUMW,imgs,maxW:MAXW-30,keepNext:true}).forEach(p=>body.push(p));
             if(it.GambarURL&&imgs[it.GambarURL]){
-              const im=imgs[it.GambarURL],w=Math.min(im.w,MAXW-30),h=Math.round(im.h*w/im.w);
-              body.push(new D.Paragraph({spacing:sp0,indent:{left:NUMW},children:[new D.ImageRun({data:im.data,type:im.type,transformation:{width:Math.round(w),height:h}})]}));
+              const im=imgs[it.GambarURL],w=Math.min(Number(it.GambarLebar)||360,MAXW),h=Math.round(im.h*w/im.w);
+              body.push(new D.Paragraph({spacing:sp0,indent:{left:w>MAXW-30?0:NUMW},children:[new D.ImageRun({data:im.data,type:im.type,transformation:{width:Math.round(w),height:h}})]}));
             }
             if(bentuk==='Pilihan Ganda'||bentuk==='Pilihan Ganda Kompleks'){
               (it.Opsi||[]).forEach((o,j)=>{
                 psW_rich(esc(clean(typeof o==='object'?'':o)),{prefix:String.fromCharCode(65+j)+'.',left:NUMW+360,hang:360,imgs,maxW:MAXW-60}).forEach(p=>body.push(p));
               });
             }else if(bentuk==='Benar/Salah'){
-              (it.Pernyataan||[]).forEach(p=>{
-                psW_rich(esc(p.teks||''),{prefix:'(B/S)',left:NUMW+720,hang:720,imgs,maxW:MAXW-60}).forEach(x=>body.push(x));
-              });
+              const rows=(it.Pernyataan||[]).filter(p=>String(p.teks||'').trim());
+              if(rows.length)tabel([500,3720,500,500],['NO','PERNYATAAN','B','S'],rows.map((p,j)=>[String.fromCharCode(65+j),p.teks,'','']));
             }else if(bentuk==='Menjodohkan'){
               const pairs=(it.Pasangan||[]).filter(p=>String(p.kiri||'').trim()||String(p.kanan||'').trim());
               if(pairs.length){
-                const right=pairs.map(p=>p.kanan);right.push(right.shift()); // diputar agar urutan tidak membocorkan kunci
-                const W=4334-NUMW,cw=Math.floor(W/2),nb={top:noB,bottom:noB,left:noB,right:noB};
-                const c=(t,pref)=>new D.TableCell({width:{size:cw,type:D.WidthType.DXA},borders:nb,
-                  children:psW_rich(esc(t),{prefix:pref,left:300,hang:300,maxW:100})});
-                body.push(new D.Table({width:{size:W,type:D.WidthType.DXA},columnWidths:[cw,cw],indent:{size:NUMW,type:D.WidthType.DXA},
-                  borders:{top:noB,bottom:noB,left:noB,right:noB,insideHorizontal:noB,insideVertical:noB},
-                  rows:pairs.map((p,j)=>new D.TableRow({children:[c(p.kiri,(j+1)+'.'),c(right[j]||'',String.fromCharCode(65+j)+'.')]}))}));
-                body.push(new D.Paragraph({children:[],spacing:sp0}));
+                // acak tetap (sama setiap ekspor untuk soal yang sama)
+                let seed=[...String(it.ID_Soal||'x')].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+                const acak=pairs.map((p,j)=>j);
+                for(let i=acak.length-1;i>0;i--){seed=(seed*1103515245+12345)>>>0;const k=(seed>>>16)%(i+1);[acak[i],acak[k]]=[acak[k],acak[i]];}
+                if(acak.length>1&&acak.every((v,j)=>v===j))acak.push(acak.shift());
+                tabel([500,2600,2120],['NO','ISTILAH/PERNYATAAN','PILIHAN JAWABAN'],pairs.map((p,j)=>[String(j+1),p.kiri,String.fromCharCode(65+j)+'. '+(pairs[acak[j]].kanan||'')]));
               }
             }
           });
         });
 
-        const page={size:{width:11909,height:18720},margin:{top:720,bottom:720,left:1440,right:1440,header:0,footer:0}}; // F4: 8,27 x 13 in
+        const page={size:{width:12240,height:18720},margin:{top:720,bottom:720,left:720,right:720,header:0,footer:0}}; // 8,5 x 13 in, margin 0,5 in
         const doc=new D.Document({
           styles:{default:{document:{run:{font:'Times New Roman',size:22},paragraph:{spacing:{before:0,after:0,line:240}}}}},
           sections:[
