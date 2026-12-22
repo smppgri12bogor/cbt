@@ -6621,23 +6621,29 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       const lh=['1.2','1.5','1.8','2'].map(x=>`<option value="${x}">${x}</option>`).join('');
       const tbl=[['addRow','Tambah baris'],['delRow','Hapus baris'],['addCol','Tambah kolom'],['delCol','Hapus kolom'],['merge','Merge cell'],['split','Split cell']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
       return `<div class="ps-tb ${nowrap?'flex-nowrap shrink-0 ml-auto':'flex-wrap justify-end ml-auto'}" role="toolbar" aria-label="Toolbar editor soal">`
-        +C('undo','undo','Undo (Ctrl+Z)')+C('redo','redo','Redo (Ctrl+Y)')+sep
+        +C('undo','undo','Undo (Ctrl+Z)')+C('redo','redo','Redo (Ctrl+Y)')
+        // +sep
         +sel('Font',72,`psTbRun(${idx},()=>psRichCommand('fontName',this.value))`,fonts)
-        +sel('Font Size',34,`psTbRun(${idx},()=>psRichCommand('fontSize',this.value))`,sizes)+sep
+        +sel('Font Size',34,`psTbRun(${idx},()=>psRichCommand('fontSize',this.value))`,sizes)
+        // +sep
         +C('bold','format_bold','Bold (Ctrl+B)')+C('italic','format_italic','Italic (Ctrl+I)')+C('underline','format_underlined','Underline (Ctrl+U)')
         // +C('strikeThrough','strikethrough_s','Strikethrough')
         +C('subscript','subscript','Subscript')+C('superscript','superscript','Superscript')
-        +col('foreColor','format_color_text','Font Color','#000000')+col('hiliteColor','format_ink_highlighter','Text Highlight Color','#fff59d')+sep
+        +col('foreColor','format_color_text','Font Color','#000000')+col('hiliteColor','format_ink_highlighter','Text Highlight Color','#fff59d')
+        // +sep
         +C('justifyLeft','format_align_left','Align Left')+C('justifyCenter','format_align_center','Center')+C('justifyRight','format_align_right','Align Right')+C('justifyFull','format_align_justify','Justify')
-        +sel('Line Spacing',34,`psTbRun(${idx},()=>{if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value})`,'<option value="" selected hidden>↕</option>'+lh)+sep
+        +sel('Line Spacing',34,`psTbRun(${idx},()=>{if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value})`,'<option value="" selected hidden>↕</option>'+lh)
+        // +sep
         +C('insertUnorderedList','format_list_bulleted','Bullets')+C('insertOrderedList','format_list_numbered','Numbering')
         // +C('indent','format_indent_increase','Increase Indent')
         // +B('format_quote','Quote',`psRichCommand('formatBlock','blockquote')`)+C('insertHorizontalRule','horizontal_rule','Horizontal Line')
-        +C('removeFormat','format_clear','Clear All Formatting')+sep
+        +C('removeFormat','format_clear','Clear All Formatting')
+        // +sep
         +B('table_chart','Insert Table','psOpenTableModal()')
         +sel('Table Tools (letakkan kursor pada sel)',30,`const v=this.value;this.value='';if(v)psTbRun(${idx},()=>psTableAction(v))`,'<option value="" selected hidden>▦</option>'+tbl)
         +B('image','Insert Picture (URL)','psRichImage()')+B('link','Link','psRichLink()')+B('function','Equation','psRichEquation()')+B('special_character','Symbol','psRichSymbol()')
-        +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')+sep
+        +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')
+        // +sep
         +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')+B('keyboard','Keyboard Arab + Harakat','psOpenArabicKbd()')
         +sep
         +`<label title="Tambah Gambar" class="ps-tb-btn cursor-pointer"><span class="material-symbols-outlined">add_photo_alternate</span><input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>`
