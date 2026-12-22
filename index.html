@@ -6663,7 +6663,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
     function psStickyBarHtml(idx){
       const it=state.paketBuilder.items[idx];if(!it)return '';
       const opt=(arr,cur)=>arr.map(b=>`<option ${b===cur?'selected':''}>${b}</option>`).join('');
-      const sel='h-7 min-w-0 rounded bg-brand-surfaceLow border border-brand-border px-0.5 text-[10px]';
+      const sel='h-7 min-w-0 rounded bg-brand-surfaceLow border border-brand-border px-1 text-[10px]';
       return `<div class="inline-flex items-center gap-1.5 min-w-full">
         <span class="w-6 h-6 shrink-0 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-[11px]">${idx+1}</span>
         <select onchange="psBarEdit(${idx},'Bentuk',this.value)" class="${sel} font-semibold">${opt(['PG','PG Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'],it.Bentuk)}</select>
