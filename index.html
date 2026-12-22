@@ -6645,11 +6645,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')
         // +sep
         +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')+B('keyboard','Keyboard Arab + Harakat','psOpenArabicKbd()')
-        +sep
-        +`<label title="Tambah Gambar" class="ps-tb-btn cursor-pointer"><span class="material-symbols-outlined">add_photo_alternate</span><input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>`
-        +`<button type="button" title="Duplikat" aria-label="Duplikat" onclick="psDuplicateItem(${idx})" class="ps-tb-btn"><span class="material-symbols-outlined">content_copy</span></button>`
-        +`<button type="button" title="Hapus" aria-label="Hapus" onclick="psDeleteItem(${idx})" class="ps-tb-btn ps-tb-danger"><span class="material-symbols-outlined">delete</span></button>`
-        +`</div>`;
+        
     }
     function psStickyBarHtml(idx){
       const it=state.paketBuilder.items[idx];if(!it)return '';
@@ -6659,7 +6655,21 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         <span class="w-6 h-6 shrink-0 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-[11px]">${idx+1}</span>
         <select onchange="psBarEdit(${idx},'Bentuk',this.value)" class="${sel} font-semibold">${opt(['Pilihan Ganda','Pilihan Ganda Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'],it.Bentuk)}</select>
         <select onchange="psBarEdit(${idx},'Kategori',this.value)" class="${sel}">${opt(['Literasi','Numerasi'],it.Kategori)}</select>
-        <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psBarEdit(${idx},'Bobot',Number(this.value))" class="w-14 min-h-[28px] rounded bg-brand-surfaceLow border border-brand-border px-1.5 text-[11px]" title="Bobot" />
+               <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psBarEdit(${idx},'Bobot',Number(this.value))" class="w-14 min-h-[28px] rounded bg-brand-surfaceLow border border-brand-border px-1.5 text-[11px]" title="Bobot" />
+
+        <label title="Tambah Gambar" class="ps-tb-btn cursor-pointer">
+          <span class="material-symbols-outlined">add_photo_alternate</span>
+          <input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)">
+        </label>
+
+        <button type="button" title="Duplikat" aria-label="Duplikat" onclick="psDuplicateItem(${idx})" class="ps-tb-btn">
+          <span class="material-symbols-outlined">content_copy</span>
+        </button>
+
+        <button type="button" title="Hapus" aria-label="Hapus" onclick="psDeleteItem(${idx})" class="ps-tb-btn ps-tb-danger">
+          <span class="material-symbols-outlined">delete</span>
+        </button>
+
         ${psIconToolbarHtml(idx,true)}
       </div>`;
     }
