@@ -6152,9 +6152,16 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
   let extra = '';
   if (it.Bentuk === 'Pilihan Ganda' || it.Bentuk === 'Pilihan Ganda Kompleks') {
     const selectedKeys=String(it.Kunci||'').split(',').map(x=>x.trim().toUpperCase()).filter(Boolean);
-    extra = `<div class="mt-2"><p class="text-[11px] font-semibold text-brand-muted mb-2">Opsi jawaban · klik huruf untuk menandai jawaban benar${it.Bentuk==='Pilihan Ganda Kompleks'?' (boleh lebih dari satu)':''}</p>${(it.Opsi || []).map((o, j) => {const letter=String.fromCharCode(65+j),active=selectedKeys.includes(letter);return `<div class="flex gap-1.5 mb-1 items-center"><button type="button" onclick="psToggleAnswer(${idx},${j})" aria-pressed="${active}" class="w-5 h-5 min-w-[20px] rounded-full border font-bold text-[9px] leading-none flex items-center justify-center ${active?'bg-success text-white border-success':'bg-brand-surfaceHigh border-brand-border text-brand-muted'}">${letter}</button><input type="text" value="${esc(o).replace(/^[A-E][.)]\s*/i, '')}" oninput="psEditOpsi(${idx},${j},this.value)" onpaste="psHandlePaste(${idx},event,'options')" placeholder="Opsi ${letter}" class="flex-1 min-h-[36px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><button type="button" onclick="psDelOpsi(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer text-xs">×</button></div>`}).join('')}<button type="button" onclick="psAddOpsi(${idx})" class="mt-1 px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] font-semibold">+ Opsi</button><p class="mt-2 text-[10px] text-brand-muted">Jawaban benar: <b>${selectedKeys.join(', ')||'Belum dipilih'}</b></p></div>`;
+    extra = `<div class="mt-2">
+    <!-- <p class="text-[11px] font-semibold text-brand-muted mb-2">Opsi jawaban · klik huruf untuk menandai jawaban benar${it.Bentuk==='Pilihan Ganda Kompleks'?' (boleh lebih dari satu)':''}</p> -->
+
+    ${(it.Opsi || []).map((o, j) => {const letter=String.fromCharCode(65+j),active=selectedKeys.includes(letter);return `<div class="flex gap-1.5 mb-1 items-center"><button type="button" onclick="psToggleAnswer(${idx},${j})" aria-pressed="${active}" class="w-5 h-5 min-w-[20px] rounded-full border font-bold text-[9px] leading-none flex items-center justify-center ${active?'bg-success text-white border-success':'bg-brand-surfaceHigh border-brand-border text-brand-muted'}">${letter}</button><input type="text" value="${esc(o).replace(/^[A-E][.)]\s*/i, '')}" oninput="psEditOpsi(${idx},${j},this.value)" onpaste="psHandlePaste(${idx},event,'options')" placeholder="Opsi ${letter}" class="flex-1 min-h-[36px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><button type="button" onclick="psDelOpsi(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer text-xs">×</button></div>`}).join('')}<button type="button" onclick="psAddOpsi(${idx})" class="mt-1 px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] font-semibold">+ Opsi</button><p class="mt-2 text-[10px] text-brand-muted">Jawaban benar: <b>${selectedKeys.join(', ')||'Belum dipilih'}</b></p></div>`;
   } else if (it.Bentuk === 'Benar/Salah') {
-    extra = `<div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Pernyataan (tentukan Benar/Salah setiap pernyataan)</label>${(it.Pernyataan || []).map((p, j) => `<div class="flex gap-1.5 mb-1 items-center"><input type="text" value="${esc(p.teks)}" oninput="psEditPernyataan(${idx},${j},'teks',this.value)" placeholder="Pernyataan ke-${j + 1}" class="flex-1 min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><label class="flex items-center gap-1 text-[11px]"><input type="checkbox" ${p.kunci ? 'checked' : ''} onchange="psEditPernyataan(${idx},${j},'kunci',this.checked)" /> Benar</label><button type="button" onclick="psDelPernyataan(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer text-xs">×</button></div>`).join('')}<button type="button" onclick="psAddPernyataan(${idx})" class="mt-1 px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] font-semibold">+ Pernyataan</button></div>`;
+    extra = `<div class="mt-2">
+
+    <!-- <label class="text-[11px] font-semibold text-brand-muted block mb-1">Pernyataan (tentukan Benar/Salah setiap pernyataan)</label> -->
+
+    ${(it.Pernyataan || []).map((p, j) => `<div class="flex gap-1.5 mb-1 items-center"><input type="text" value="${esc(p.teks)}" oninput="psEditPernyataan(${idx},${j},'teks',this.value)" placeholder="Pernyataan ke-${j + 1}" class="flex-1 min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><label class="flex items-center gap-1 text-[11px]"><input type="checkbox" ${p.kunci ? 'checked' : ''} onchange="psEditPernyataan(${idx},${j},'kunci',this.checked)" /> Benar</label><button type="button" onclick="psDelPernyataan(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer text-xs">×</button></div>`).join('')}<button type="button" onclick="psAddPernyataan(${idx})" class="mt-1 px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] font-semibold">+ Pernyataan</button></div>`;
   } else if (it.Bentuk === 'Menjodohkan') {
     it.Pasangan = Array.isArray(it.Pasangan) ? it.Pasangan : (Array.isArray(it.Opsi) ? it.Opsi.filter(x => x && typeof x === 'object').map(x => ({ kiri: x.kiri || '', kanan: x.kanan || '' })) : []);
     if (!it.Pasangan.length) it.Pasangan = [{ kiri: '', kanan: '' }, { kiri: '', kanan: '' }];
@@ -6650,7 +6657,8 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         +C('bold','format_bold','Bold (Ctrl+B)')+C('italic','format_italic','Italic (Ctrl+I)')+C('underline','format_underlined','Underline (Ctrl+U)')
         // +C('strikeThrough','strikethrough_s','Strikethrough')
         +C('subscript','subscript','Subscript')+C('superscript','superscript','Superscript')
-        +col('foreColor','format_color_text','Font Color','#000000')+col('hiliteColor','format_ink_highlighter','Text Highlight Color','#fff59d')
+        +col('foreColor','format_color_text','Font Color','#000000')
+        // +col('hiliteColor','format_ink_highlighter','Text Highlight Color','#fff59d')
         // +sep
         +C('justifyLeft','format_align_left','Align Left')+C('justifyCenter','format_align_center','Center')+C('justifyRight','format_align_right','Align Right')+C('justifyFull','format_align_justify','Justify')
         +sel('Line Spacing',34,`psTbRun(${idx},()=>{if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value})`,'<option value="" selected hidden>↕</option>'+lh)
@@ -6665,7 +6673,8 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         +B('image','Insert Picture (URL)','psRichImage()')+B('link','Link','psRichLink()')+B('function','Equation','psRichEquation()')+B('special_character','Symbol','psRichSymbol()')
         +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')
         // +sep
-        +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')+B('keyboard','Keyboard Arab + Harakat','psOpenArabicKbd()')
+        // +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')
+        +B('keyboard','Keyboard Arab + Harakat','psOpenArabicKbd()')
        
         +`</div>`;
     }
@@ -6677,10 +6686,10 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         <span class="w-6 h-6 shrink-0 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-[11px]">${idx+1}</span>
         <select onchange="psBarEdit(${idx},'Bentuk',this.value)"
   class="${sel} w-[112px] sm:w-auto shrink-0"
-  style="font-size:9px; height:28px; line-height:1;">${opt(['PG','PG Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'],it.Bentuk)}</select>
+  style="font-size:9px; height:28px; line-height:1;">${opt(['Pilihan Ganda','PG Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'],it.Bentuk)}</select>
         <select onchange="psBarEdit(${idx},'Kategori',this.value)"
   class="${sel} w-[76px] sm:w-auto shrink-0"
-  style="font-size:9px; height:28px; line-height:1;">${opt(['Lit','Numerasi'],it.Kategori)}</select>
+  style="font-size:9px; height:28px; line-height:1;">${opt(['Literasi','Numerasi'],it.Kategori)}</select>
         <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psBarEdit(${idx},'Bobot',Number(this.value))" class="w-10 sm:w-14 shrink-0 min-h-[28px] rounded bg-brand-surfaceLow border border-brand-border px-1 text-[10px]" title="Bobot" />
       <label title="Tambah Gambar" class="ps-tb-btn shrink-0 cursor-pointer">
           <span class="material-symbols-outlined">add_photo_alternate</span>
