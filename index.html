@@ -6189,7 +6189,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
 
   return `<div class="ps-item-card rounded-panel bg-brand-surfaceCard border border-brand-border p-3 shadow-sm" data-idx="${idx}">
 
-    <div class="flex items-center justify-between gap-2 flex-wrap">
+    <div class="flex items-center gap-1 flex-wrap">
       <div class="flex items-center gap-1.5 min-w-0">
         <span class="w-7 h-7 rounded-full bg-brand-secondarySoft text-brand-onSecondarySoft border border-brand-secondary flex items-center justify-center font-bold text-xs shrink-0">${idx + 1}</span>
 
@@ -6219,10 +6219,11 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           <span class="material-symbols-outlined">delete</span>
         </button>
       </div>
-      ${psIconToolbarHtml(idx,false)}
+      ${psIconToolbarHtml(idx,true)}
     </div>
     <div class="ps-item-body mt-3 flex flex-col gap-2" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
       <!-- <div class="text-[10px] font-semibold text-brand-muted">Pertanyaan / Pokok Soal</div> -->
+      
       <div contenteditable="true" data-ps-editor="question" onfocus="psSetActiveEditor(${idx},'Pertanyaan',this)" oninput="psEditField(${idx},'Pertanyaan',this.innerHTML)" onpaste="psHandleRichPaste(${idx},event,'Pertanyaan')" class="ps-rich-editor min-h-[76px] w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-3 py-2 text-sm font-medium" data-placeholder="Tulis pertanyaan…">${psEditorHtml(it.Pertanyaan)}</div>
       ${imagePreview}
       ${extra}
