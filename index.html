@@ -6621,11 +6621,6 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       const lh=['1.2','1.5','1.8','2'].map(x=>`<option value="${x}">${x}</option>`).join('');
       const tbl=[['addRow','Tambah baris'],['delRow','Hapus baris'],['addCol','Tambah kolom'],['delCol','Hapus kolom'],['merge','Merge cell'],['split','Split cell']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
       return `<div class="ps-tb ${nowrap?'flex-nowrap shrink-0 ml-auto':'flex-wrap justify-end ml-auto'}" role="toolbar" aria-label="Toolbar editor soal">`
-      +sep
-        +`<label title="Tambah Gambar" class="ps-tb-btn cursor-pointer"><span class="material-symbols-outlined">add_photo_alternate</span><input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>`
-        +`<button type="button" title="Duplikat" aria-label="Duplikat" onclick="psDuplicateItem(${idx})" class="ps-tb-btn"><span class="material-symbols-outlined">content_copy</span></button>`
-        +`<button type="button" title="Hapus" aria-label="Hapus" onclick="psDeleteItem(${idx})" class="ps-tb-btn ps-tb-danger"><span class="material-symbols-outlined">delete</span></button>`
-        +`</div>`;
         +C('undo','undo','Undo (Ctrl+Z)')+C('redo','redo','Redo (Ctrl+Y)')+sep
         +sel('Font',72,`psTbRun(${idx},()=>psRichCommand('fontName',this.value))`,fonts)
         +sel('Font Size',34,`psTbRun(${idx},()=>psRichCommand('fontSize',this.value))`,sizes)+sep
@@ -6644,7 +6639,11 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         +B('image','Insert Picture (URL)','psRichImage()')+B('link','Link','psRichLink()')+B('function','Equation','psRichEquation()')+B('special_character','Symbol','psRichSymbol()')
         +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')+sep
         +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')+B('keyboard','Keyboard Arab + Harakat','psOpenArabicKbd()')
-
+        +sep
+        +`<label title="Tambah Gambar" class="ps-tb-btn cursor-pointer"><span class="material-symbols-outlined">add_photo_alternate</span><input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>`
+        +`<button type="button" title="Duplikat" aria-label="Duplikat" onclick="psDuplicateItem(${idx})" class="ps-tb-btn"><span class="material-symbols-outlined">content_copy</span></button>`
+        +`<button type="button" title="Hapus" aria-label="Hapus" onclick="psDeleteItem(${idx})" class="ps-tb-btn ps-tb-danger"><span class="material-symbols-outlined">delete</span></button>`
+        +`</div>`;
     }
     function psStickyBarHtml(idx){
       const it=state.paketBuilder.items[idx];if(!it)return '';
