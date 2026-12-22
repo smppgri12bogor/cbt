@@ -6649,7 +6649,9 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       const sizes=[['2','10'],['3','12'],['4','14'],['5','18'],['6','24']].map(x=>`<option value="${x[0]}"${x[0]==='3'?' selected':''}>${x[1]}</option>`).join('');
       const lh=['1.2','1.5','1.8','2'].map(x=>`<option value="${x}">${x}</option>`).join('');
       const tbl=[['addRow','Tambah baris'],['delRow','Hapus baris'],['addCol','Tambah kolom'],['delCol','Hapus kolom'],['merge','Merge cell'],['split','Split cell']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
-      return `<div class="ps-tb ${nowrap?'flex-nowrap shrink-0 ml-auto':'flex-wrap justify-end ml-auto'}" role="toolbar" aria-label="Toolbar editor soal">`
+
+      return `<div class="ps-tb ${nowrap?'flex-nowrap shrink-0 ml-auto':'flex-wrap'}" role="toolbar" aria-label="Toolbar editor soal">`
+      
         +C('undo','undo','Undo (Ctrl+Z)')+C('redo','redo','Redo (Ctrl+Y)')
         // +sep
         +sel('Font',72,`psTbRun(${idx},()=>psRichCommand('fontName',this.value))`,fonts)
