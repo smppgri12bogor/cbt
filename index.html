@@ -267,6 +267,15 @@ body.print-mode-back .cbt-card-front {
 .ps-sticky-wrap { position: sticky; top: 2.25rem; z-index: 20; height: 0; }
 #psStickyBar { scrollbar-width: none; }
 #psStickyBar::-webkit-scrollbar { display: none; }
+/* Toolbar ikon kecil ala Microsoft Word (Builder Paket Soal) */
+.ps-tb { display:inline-flex; align-items:center; gap:1px; padding:1px 2px; border:1px solid rgba(128,128,128,.28); border-radius:6px; }
+.ps-tb-btn { position:relative; width:22px; height:22px; display:inline-flex; align-items:center; justify-content:center; border-radius:3px; background:transparent; color:inherit; cursor:pointer; flex-shrink:0; }
+.ps-tb-btn:hover { background:rgba(128,128,128,.22); }
+.ps-tb-btn .material-symbols-outlined { font-size:16px; }
+.ps-tb-btn.ps-tb-danger { color:#b3261e; }
+.ps-tb-sep { width:1px; height:14px; background:currentColor; opacity:.2; margin:0 2px; flex-shrink:0; }
+.ps-tb-sel { height:22px; font-size:10px; padding:0 1px; border:0; border-radius:3px; background:transparent; color:inherit; cursor:pointer; }
+.ps-tb-sel:hover { background:rgba(128,128,128,.22); }
 @media (max-width: 639px) {
   /* Bottom Navigation Bar dihilangkan di mode HP */
   #mobileBottomNav { display: none !important; }
@@ -1351,16 +1360,8 @@ main,
           <div><h4 class="text-xs font-bold mb-2">Paket Soal Milik Saya</h4><div id="psPackageRows" class="grid grid-cols-1 xl:grid-cols-2 gap-2"><p class="text-xs text-brand-muted">Memuat penyimpanan soal…</p></div></div>
         </div>
 
-<div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')"><div class="max-w-5xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Toolbar Lengkap Editor Soal</h3><button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="px-3 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>
-<div class="flex flex-wrap gap-1.5 mb-3">
-<button onclick="psRichCommand('undo')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Undo</button><button onclick="psRichCommand('redo')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Redo</button><button onclick="psRichCommand('bold')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs font-bold">Bold</button><button onclick="psRichCommand('italic')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs italic">Italic</button><button onclick="psRichCommand('underline')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs underline">Underline</button><button onclick="psRichCommand('strikeThrough')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs line-through">Strikethrough</button><button onclick="psRichCommand('subscript')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Subscript</button><button onclick="psRichCommand('superscript')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Superscript</button>
-<button onclick="psRichCommand('insertUnorderedList')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Bullet list</button><button onclick="psRichCommand('insertOrderedList')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Numbering</button><button onclick="psRichCommand('indent')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Indentation</button><button onclick="psRichCommand('formatBlock','blockquote')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Blockquote</button><button onclick="psRichCommand('insertHorizontalRule')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Horizontal line</button><button onclick="psRichCommand('removeFormat')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Clear formatting</button>
-<button onclick="psOpenTableModal()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Insert table</button><button onclick="psRichImage()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Insert image</button><button onclick="psRichLink()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Hyperlink</button><button onclick="psRichEquation()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Equation</button><button onclick="psRichSymbol()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Symbol</button><button onclick="psRichAudio()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Audio</button><button onclick="psRichVideo()" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">Video</button>
-</div><div class="flex flex-wrap gap-2 items-center border-t border-brand-border pt-3">
-<label class="text-xs">Font family <select onchange="psRichCommand('fontName',this.value)" class="rounded border bg-brand-surfaceLow p-1"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Amiri</option><option>Noto Sans Arabic</option><option>Scheherazade New</option></select></label>
-<label class="text-xs">Font size <select onchange="psRichCommand('fontSize',this.value)" class="rounded border bg-brand-surfaceLow p-1"><option value="2">10 pt</option><option value="3" selected>12 pt</option><option value="4">14 pt</option><option value="5">18 pt</option><option value="6">24 pt</option></select></label><label class="text-xs">Text color <input type="color" onchange="psRichCommand('foreColor',this.value)"></label><label class="text-xs">Highlight <input type="color" value="#fff59d" onchange="psRichCommand('hiliteColor',this.value)"></label>
-<label class="text-xs">Alignment <select onchange="psRichCommand(this.value)" class="rounded border bg-brand-surfaceLow p-1"><option value="justifyLeft">Left</option><option value="justifyCenter">Center</option><option value="justifyRight">Right</option><option value="justifyFull">Justify</option></select></label><button onclick="psSetDirection('ltr')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">LTR</button><button onclick="psSetDirection('rtl')" class="px-2 py-1 rounded bg-brand-surfaceHigh text-xs">RTL</button><button onclick="psOpenArabicKeyboard()" class="px-2 py-1 rounded bg-brand-secondarySoft text-xs">Keyboard Arab + Harakat</button><label class="text-xs">Line height <select onchange="if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value" class="rounded border bg-brand-surfaceLow p-1"><option value="1.2">1.2</option><option value="1.5" selected>1.5</option><option value="1.8">1.8</option><option value="2">2.0</option></select></label></div>
-<div id="psArabicKeyboard" class="hidden mt-3 flex flex-wrap gap-1" dir="rtl"></div><div class="flex flex-wrap gap-1 mt-3 border-t border-brand-border pt-3 text-xs"><b>Operasi tabel (pilih sel):</b><button onclick="psTableAction('addRow')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Tambah baris</button><button onclick="psTableAction('delRow')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Hapus baris</button><button onclick="psTableAction('addCol')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Tambah kolom</button><button onclick="psTableAction('delCol')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Hapus kolom</button><button onclick="psTableAction('merge')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Merge cell</button><button onclick="psTableAction('split')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Split cell</button></div></div></div>
+<div id="psRichToolbarModal" class="hidden fixed inset-0 z-[95] bg-black/50 p-3 overflow-y-auto" onclick="if(event.target===this)this.classList.add('hidden')"><div class="max-w-5xl mx-auto my-8 rounded-card bg-brand-surfaceCard border border-brand-border p-4 shadow-xl"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold">Keyboard Arab + Harakat</h3><button type="button" onclick="document.getElementById('psRichToolbarModal').classList.add('hidden')" class="px-3 py-1 rounded bg-brand-surfaceHigh text-xs">Tutup</button></div>
+<div id="psArabicKeyboard" class="hidden mt-1 flex flex-wrap gap-1" dir="rtl"></div></div></div>
 <div id="psTableModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-md mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-3">Insert Table</h3><div class="grid grid-cols-2 gap-3 text-xs"><label>Jumlah baris<input id="psTableRows" type="number" min="1" max="30" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Jumlah kolom<input id="psTableCols" type="number" min="1" max="15" value="3" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Lebar tabel<select id="psTableWidth" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option>100%</option><option>75%</option><option>50%</option></select></label><label>Lebar kolom<input id="psTableColWidth" type="text" placeholder="mis. 120px atau 25%" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"></label><label>Alignment<select id="psTableAlign" class="mt-1 w-full rounded border p-2 bg-brand-surfaceLow"><option value="left">Kiri</option><option value="center">Tengah</option><option value="right">Kanan</option></select></label></div><label class="flex gap-2 items-center mt-3 text-xs"><input id="psTableHeader" type="checkbox" checked> Header</label><label class="flex gap-2 items-center mt-2 text-xs"><input id="psTableBorder" type="checkbox" checked> Border</label><div class="flex justify-end gap-2 mt-4"><button onclick="document.getElementById('psTableModal').classList.add('hidden')" class="px-3 py-2 rounded bg-brand-surfaceHigh text-xs">Batal</button><button onclick="psInsertTable()" class="px-3 py-2 rounded bg-brand-primary text-brand-onPrimary text-xs">Sisipkan</button></div></div></div>
 <div id="psEquationModal" class="hidden fixed inset-0 z-[100] bg-black/50 p-4"><div class="max-w-xl mx-auto my-12 rounded-card bg-brand-surfaceCard border border-brand-border p-4"><h3 class="font-semibold mb-2">Equation Editor</h3><div class="space-y-2 mb-3 text-xs">
 <div><b>Matematika dasar:</b> <button onclick="psEquationTemplate('\\\\frac{a}{b}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pecahan</button> <button onclick="psEquationTemplate('x^{2}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Pangkat</button> <button onclick="psEquationTemplate('x_{i}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Indeks</button> <button onclick="psEquationTemplate('\\\\sqrt{x}')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Akar</button> <button onclick="psEquationTemplate('p\\\\%')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Persentase</button> <button onclick="psEquationTemplate('\\\\left|x\\\\right|')" class="px-2 py-1 rounded bg-brand-surfaceHigh">Nilai mutlak</button></div>
@@ -2813,16 +2814,34 @@ const STUDENT_CARD_LAYOUT = {
         sub: 'Ukuran ID Card B4: 130 × 90 mm (isi kartu portrait) · Kertas F4 portrait (2 kolom × 2 baris = 4 kartu/lembar)' }
 };
 
+// Ambil nilai dari Pengaturan_Sistem (kolom Kunci -> Nilai) yang sudah dimuat ke state
+function cardSetting(...keys) {
+  for (const k of keys) { if (state[k] !== undefined && String(state[k] || '').trim()) return String(state[k]).trim(); }
+  for (const k of keys) {
+    const real = Object.keys(state).find(x => x.toLowerCase() === String(k).toLowerCase());
+    if (real && String(state[real] || '').trim()) return String(state[real]).trim();
+  }
+  return '';
+}
+function cardAcademicSub(v) {
+  v = String(v || '').trim(); if (!v) return '';
+  if (/^tahun\s*ajaran/i.test(v)) return v;
+  const m = v.match(/^(\d{4}\s*\/\s*\d{4})\s*[·\-–—|,;:]*\s*(?:semester\s*)?(.*)$/i);
+  if (m) return 'Tahun Ajaran ' + m[1].replace(/\s+/g, '') + (m[2] ? ' · Semester ' + m[2].trim() : '');
+  return 'Tahun Ajaran ' + v;
+}
+
 function buildStudentCardsData(size) {
   const schoolName = state.schoolName || 'SMP PGRI 12 BOGOR';
   const cardText = state.cardText || {title:state.kartuJudul,subtitle:state.kartuSubjudul,committee:state.kartuPanitia,signer:state.kartuNamaPanitia};
   const examTitle = cardText.title || state.examTitle || 'KARTU PESERTA UJIAN CBT';
   const academicYear = state.academicYear || state.tahunAjaran || '2026/2027';
   const semester = state.semester || 'Ganjil';
-  const academicSub = `Tahun Ajaran ${academicYear} · Semester ${semester}`;
+  const academicSub = cardAcademicSub(cardSetting('schoolyear', 'schoolYear')) || `Tahun Ajaran ${academicYear} · Semester ${semester}`;
   const isB4 = size === 'B4';
 
-  const logoSrc = typeof driveAssetUrl === 'function' ? driveAssetUrl(state.schoolLogo || '') : (state.schoolLogo || '');
+  const rawLogo = cardSetting('Logo1', 'logo1') || state.schoolLogo || '';
+  const logoSrc = /^data:image/i.test(rawLogo) ? rawLogo : (typeof driveAssetUrl === 'function' ? driveAssetUrl(rawLogo) : rawLogo);
   const logoHtml = logoSrc
     ? `<img src="${esc(logoSrc)}" alt="Logo" class="w-9 h-9 rounded-full object-contain border border-slate-300 p-0.5 bg-white shrink-0">`
     : `<span class="w-9 h-9 rounded-full border border-slate-400 bg-slate-50 text-slate-700 flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[20px]">school</span></span>`;
@@ -6172,12 +6191,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         <select onchange="psEditField(${idx},'Kategori',this.value)" class="min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs">${katOpt}</select>
         <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psEditField(${idx},'Bobot',Number(this.value))" class="w-16 min-h-[30px] rounded bg-brand-surfaceLow border border-brand-border px-2 text-xs" title="Bobot" />
       </div>
-      <div class="flex items-center gap-1">
-        <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] cursor-pointer">+ Tambah Gambar<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
-        <button type="button" onclick="psOpenRichToolbar(${idx})" class="px-2 py-1 rounded bg-brand-secondarySoft text-brand-onSecondarySoft text-[11px] font-semibold">Toolbar Lengkap</button>
-        <button type="button" onclick="psDuplicateItem(${idx})" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px]">⎘ Duplikat</button>
-        <button type="button" onclick="psDeleteItem(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button>
-      </div>
+      ${psIconToolbarHtml(idx,false)}
     </div>
     <div class="ps-item-body mt-3 flex flex-col gap-2" ondragover="event.preventDefault()" ondrop="psDropImage(${idx},event)">
       <div class="text-[10px] font-semibold text-brand-muted">Pertanyaan / Pokok Soal</div>
@@ -6553,7 +6567,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       pengSistem.rows = pengSistem.rows.filter(x => x._id !== id); pengSistemMarkDirty(); renderPengSistem();
     }
     function applyPengSistemToState() {
-      ['schoolName','schoolYear','releaseMode','themeId','cornerStyle','kartuJudul','kartuSubjudul','kartuPanitia','kartuNamaPanitia'].forEach(k => {
+      ['schoolName','schoolYear','schoolyear','Logo1','logo1','releaseMode','themeId','cornerStyle','kartuJudul','kartuSubjudul','kartuPanitia','kartuNamaPanitia'].forEach(k => {
         const r = pengSistem.rows.find(x => String(x.Kunci || '').trim() === k); if (r && r.Nilai !== undefined && r.Nilai !== '') state[k] = String(r.Nilai);
       });
       const b = pengSistem.rows.find(x => x.KepalaSekolah || x.Logo || x.KopSurat || x.TandaTangan) || {};
@@ -6584,6 +6598,49 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       if(f==='Level'){const s=head.querySelectorAll('select')[2];if(s)s.value=v;}
       if(f==='Bobot'){const i=head.querySelector('input[type=number]');if(i)i.value=v;}
     }
+    // Jalankan perintah editor pada butir yang toolbar-nya diklik
+    function psTbRun(idx,fn){
+      const card=document.querySelector('#psItemsContainer .ps-item-card[data-idx="'+idx+'"]');
+      const el=card?.querySelector('[data-ps-editor="question"]');
+      if(el&&(psActiveEditor.idx!==idx||!psActiveEditor.el||!psActiveEditor.el.isConnected))psSetActiveEditor(idx,'Pertanyaan',el);
+      fn();
+    }
+    function psOpenArabicKbd(){
+      const m=document.getElementById('psRichToolbarModal'),b=document.getElementById('psArabicKeyboard');
+      if(!m)return;m.classList.remove('hidden');if(b)b.classList.add('hidden');psOpenArabicKeyboard();
+    }
+    // Toolbar ikon kecil ala Microsoft Word + Tambah Gambar / Duplikat / Hapus (dipakai header butir & sticky bar)
+    function psIconToolbarHtml(idx,nowrap){
+      const B=(icon,title,code,extra)=>`<button type="button" tabindex="-1" title="${title}" aria-label="${title}" onmousedown="event.preventDefault()" onclick="psTbRun(${idx},()=>{${code}})" class="ps-tb-btn ${extra||''}"><span class="material-symbols-outlined">${icon}</span></button>`;
+      const C=(cmd,icon,title)=>B(icon,title,`psRichCommand('${cmd}')`);
+      const col=(cmd,icon,title,val)=>`<label title="${title}" class="ps-tb-btn cursor-pointer"><span class="material-symbols-outlined">${icon}</span><input type="color" value="${val}" onchange="psTbRun(${idx},()=>psRichCommand('${cmd}',this.value))" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer"></label>`;
+      const sel=(title,w,js,opts)=>`<select title="${title}" aria-label="${title}" class="ps-tb-sel" style="width:${w}px" onchange="${js}">${opts}</select>`;
+      const sep='<span class="ps-tb-sep"></span>';
+      const fonts=['Arial','Georgia','Times New Roman','Courier New','Amiri','Noto Sans Arabic','Scheherazade New'].map(x=>`<option>${x}</option>`).join('');
+      const sizes=[['2','10'],['3','12'],['4','14'],['5','18'],['6','24']].map(x=>`<option value="${x[0]}"${x[0]==='3'?' selected':''}>${x[1]}</option>`).join('');
+      const lh=['1.2','1.5','1.8','2'].map(x=>`<option value="${x}">${x}</option>`).join('');
+      const tbl=[['addRow','Tambah baris'],['delRow','Hapus baris'],['addCol','Tambah kolom'],['delCol','Hapus kolom'],['merge','Merge cell'],['split','Split cell']].map(x=>`<option value="${x[0]}">${x[1]}</option>`).join('');
+      return `<div class="ps-tb ${nowrap?'flex-nowrap shrink-0 ml-auto':'flex-wrap justify-end ml-auto'}" role="toolbar" aria-label="Toolbar editor soal">`
+        +C('undo','undo','Undo (Ctrl+Z)')+C('redo','redo','Redo (Ctrl+Y)')+sep
+        +sel('Font',72,`psTbRun(${idx},()=>psRichCommand('fontName',this.value))`,fonts)
+        +sel('Font Size',34,`psTbRun(${idx},()=>psRichCommand('fontSize',this.value))`,sizes)+sep
+        +C('bold','format_bold','Bold (Ctrl+B)')+C('italic','format_italic','Italic (Ctrl+I)')+C('underline','format_underlined','Underline (Ctrl+U)')+C('strikeThrough','strikethrough_s','Strikethrough')
+        +C('subscript','subscript','Subscript')+C('superscript','superscript','Superscript')
+        +col('foreColor','format_color_text','Font Color','#000000')+col('hiliteColor','format_ink_highlighter','Text Highlight Color','#fff59d')+sep
+        +C('justifyLeft','format_align_left','Align Left')+C('justifyCenter','format_align_center','Center')+C('justifyRight','format_align_right','Align Right')+C('justifyFull','format_align_justify','Justify')
+        +sel('Line Spacing',34,`psTbRun(${idx},()=>{if(psActiveEditor.el)psActiveEditor.el.style.lineHeight=this.value})`,'<option value="" selected hidden>↕</option>'+lh)+sep
+        +C('insertUnorderedList','format_list_bulleted','Bullets')+C('insertOrderedList','format_list_numbered','Numbering')+C('indent','format_indent_increase','Increase Indent')
+        +B('format_quote','Quote',`psRichCommand('formatBlock','blockquote')`)+C('insertHorizontalRule','horizontal_rule','Horizontal Line')+C('removeFormat','format_clear','Clear All Formatting')+sep
+        +B('table_chart','Insert Table','psOpenTableModal()')
+        +sel('Table Tools (letakkan kursor pada sel)',30,`const v=this.value;this.value='';if(v)psTbRun(${idx},()=>psTableAction(v))`,'<option value="" selected hidden>▦</option>'+tbl)
+        +B('image','Insert Picture (URL)','psRichImage()')+B('link','Link','psRichLink()')+B('function','Equation','psRichEquation()')+B('special_character','Symbol','psRichSymbol()')
+        +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')+sep
+        +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')+B('keyboard','Keyboard Arab + Harakat','psOpenArabicKbd()')+sep
+        +`<label title="Tambah Gambar" class="ps-tb-btn cursor-pointer"><span class="material-symbols-outlined">add_photo_alternate</span><input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>`
+        +`<button type="button" title="Duplikat" aria-label="Duplikat" onclick="psDuplicateItem(${idx})" class="ps-tb-btn"><span class="material-symbols-outlined">content_copy</span></button>`
+        +`<button type="button" title="Hapus" aria-label="Hapus" onclick="psDeleteItem(${idx})" class="ps-tb-btn ps-tb-danger"><span class="material-symbols-outlined">delete</span></button>`
+        +`</div>`;
+    }
     function psStickyBarHtml(idx){
       const it=state.paketBuilder.items[idx];if(!it)return '';
       const opt=(arr,cur)=>arr.map(b=>`<option ${b===cur?'selected':''}>${b}</option>`).join('');
@@ -6593,10 +6650,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         <select onchange="psBarEdit(${idx},'Bentuk',this.value)" class="${sel} font-semibold">${opt(['Pilihan Ganda','Pilihan Ganda Kompleks','Benar/Salah','Menjodohkan','Isian Singkat','Uraian'],it.Bentuk)}</select>
         <select onchange="psBarEdit(${idx},'Kategori',this.value)" class="${sel}">${opt(['Literasi','Numerasi'],it.Kategori)}</select>
         <input type="number" step="0.1" min="0" value="${it.Bobot ?? 2}" oninput="psBarEdit(${idx},'Bobot',Number(this.value))" class="w-14 min-h-[28px] rounded bg-brand-surfaceLow border border-brand-border px-1.5 text-[11px]" title="Bobot" />
-        <label class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] cursor-pointer shrink-0">+ Tambah Gambar<input type="file" accept="image/*" class="hidden" onchange="psPickImage(${idx},event)"></label>
-        <button type="button" onclick="psOpenRichToolbar(${idx})" class="px-2 py-1 rounded bg-brand-secondarySoft text-brand-onSecondarySoft text-[11px] font-semibold shrink-0">Toolbar Lengkap</button>
-        <button type="button" onclick="psDuplicateItem(${idx})" class="px-2 py-1 rounded bg-brand-surfaceHigh text-[11px] shrink-0">⎘ Duplikat</button>
-        <button type="button" onclick="psDeleteItem(${idx})" class="px-2 py-1 rounded bg-danger-container text-danger-onContainer text-[11px] shrink-0">Hapus</button>
+        ${psIconToolbarHtml(idx,true)}
       </div>`;
     }
     function psUpdateStickyBar(force){
