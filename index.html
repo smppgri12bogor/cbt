@@ -6243,7 +6243,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     // Daftar bernomor/berhuruf dari web sering tidak membawa nomor pada teks polos; ambil dari HTML
     function psStemHtml(teks){
       let out='',tag='',prev=false;
-      String(teks||'').split('\n').forEach(line=>{
+      String(teks||'').replace(/\n\s*\n(?=\s*(?:\d{1,3}[.)]|[•●▪◦])\s)/g,'\n').replace(/^(\s*(?:\d{1,3}[.)]|[•●▪◦])\s.*)\n\s*\n/gm,'$1\n').split('\n').forEach(line=>{
         const n=line.match(/^\s*(\d{1,3})[.)]\s+(.*)$/),b=line.match(/^\s*[•●▪◦*-]\s+(.*)$/),t=n?'ol':b?'ul':'';
         if(tag&&t!==tag){out+='</'+tag+'>';prev=false;}
         if(t){if(t!==tag)out+='<'+t+(n&&n[1]!=='1'?' start="'+n[1]+'"':'')+'>';out+='<li>'+esc(n?n[2]:b[1])+'</li>';prev=false;}
@@ -6561,8 +6561,10 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
       const flush=force=>{
         if(!runs.length&&!(force&&first&&o.prefix))return;
         const gantung=lv>=0&&!(first&&o.prefix);
-        const pre=(first&&o.prefix)?[new D.TextRun({text:o.prefix+'\t',bold:!!o.prefixBold,font:F,size:SZ})]:[];
-        out.push(new D.Paragraph({children:pre.concat(runs),spacing:sp,alignment:D.AlignmentType.JUSTIFIED,keepNext:!!o.keepNext,
+        if(first&&o.numbering&&lv>=0){const simpan=runs,l=lv;runs=[];lv=-1;flush(true);runs=simpan;lv=l;return flush();}
+        const otomatis=first&&o.numbering;
+        const pre=(first&&o.prefix&&!otomatis)?[new D.TextRun({text:o.prefix+'\t',bold:!!o.prefixBold,font:F,size:SZ})]:[];
+        out.push(new D.Paragraph({numbering:otomatis?{reference:'butir',level:0}:undefined,children:pre.concat(runs),spacing:sp,alignment:D.AlignmentType.JUSTIFIED,keepNext:!!o.keepNext,
           indent:(first&&o.prefix)?{left:o.left||0,hanging:o.hang||0}:gantung?{left:(o.left||0)+360*(lv+1),hanging:360}:{left:o.left||0}}));lv=-1;
         first=false;runs=[];
       };
@@ -6583,7 +6585,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         const tag=n.tagName;if(/^(SCRIPT|STYLE)$/.test(tag))return;
         if(tag==='BR'){flush();return;}
         if(tag==='IMG'){const im=(o.imgs||{})[n.getAttribute('src')];if(im){flush();runs.push(imgRun(im,parseFloat(n.style.width)||parseFloat(n.getAttribute('width'))||0));flush();}return;}
-        if(tag==='TABLE'){flush();const t=table(n);if(t){out.push(t);out.push(new D.Paragraph({children:[],spacing:sp}));}return;}
+        if(tag==='TABLE'){flush();const t=table(n);if(t){if(first&&o.numbering)flush(true);out.push(t);out.push(new D.Paragraph({children:[],spacing:sp}));}return;}
         if(n.classList&&n.classList.contains('ps-frac')){runs.push(mk([...n.children].map(c=>c.textContent).join('/'),f));return;}
         if(n.classList&&n.classList.contains('ps-equation')){runs.push(mk(n.getAttribute('data-latex')||n.textContent,Object.assign({},f,{i:true})));return;}
         const g=Object.assign({},f);
@@ -6685,7 +6687,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
           list.forEach(it=>{
             no++;
             const stem=(it.Stimulus?psEditorHtml(it.Stimulus)+'<br>':'')+psEditorHtml(it.Pertanyaan);
-            psW_rich(stem,{prefix:no+'.',left:NUMW,hang:NUMW,imgs,maxW:MAXW-30,keepNext:true}).forEach(p=>body.push(p));
+            psW_rich(stem,{prefix:no+'.',numbering:true,left:NUMW,hang:NUMW,imgs,maxW:MAXW-30,keepNext:true}).forEach(p=>body.push(p));
             if(it.GambarURL&&imgs[it.GambarURL]){
               const im=imgs[it.GambarURL],w=Math.min(Number(it.GambarLebar)||360,MAXW),h=Math.round(im.h*w/im.w);
               body.push(new D.Paragraph({spacing:sp0,indent:{left:w>MAXW-30?0:NUMW},children:[new D.ImageRun({data:im.data,type:im.type,transformation:{width:Math.round(w),height:h}})]}));
@@ -6713,6 +6715,7 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
 
         const page={size:{width:12240,height:18720},margin:{top:720,bottom:720,left:720,right:720,header:0,footer:0}}; // 8,5 x 13 in, margin 0,5 in
         const doc=new D.Document({
+          numbering:{config:[{reference:'butir',levels:[{level:0,format:'decimal',text:'%1.',alignment:D.AlignmentType.LEFT,style:{run:{font:'Times New Roman',size:22},paragraph:{indent:{left:NUMW,hanging:NUMW}}}}]}]},
           styles:{default:{document:{run:{font:'Times New Roman',size:22},paragraph:{spacing:{before:0,after:0,line:240}}}}},
           sections:[
             {properties:{page:page},children:head},
