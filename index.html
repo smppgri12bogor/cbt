@@ -6253,27 +6253,66 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       return out+(tag?'</'+tag+'>':'');
     }
     function psHtmlToText(html){
-      const d=new DOMParser().parseFromString(html||'','text/html');
-      d.querySelectorAll('script,style').forEach(n=>n.remove());
-      d.querySelectorAll('ol').forEach(ol=>{
-        const t=ol.getAttribute('type')||(/alpha|latin/i.test(ol.getAttribute('style')||'')?'A':'1'),start=+ol.getAttribute('start')||1;
-        Array.from(ol.children).filter(x=>x.tagName==='LI').forEach((li,i)=>li.prepend((/a/i.test(t)?String.fromCharCode(64+start+i):start+i)+'. '));
-      });
-      d.querySelectorAll('ul>li').forEach(li=>li.prepend('• '));
-      d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
-      d.querySelectorAll('p,div,li,tr,h1,h2,h3,h4').forEach(n=>{n.prepend('\n');n.append('\n');});
-      return d.body.textContent.replace(/\n[ \t]*\n+/g,'\n').replace(/(^|\n)[ \t]*((?:\d{1,3}|[A-Ea-e])[.)]|•)\s*\n+/g,'$1$2 ');
+      const d=new DOMParser().parseFromString(html||'','text/html'),lists=[];
+      const BLOK=/^(P|DIV|LI|OL|UL|TR|TABLE|H[1-6]|BLOCKQUOTE|SECTION|ARTICLE|PRE|DT|DD)$/;
+      let out='',tanda='';
+      const baris=()=>{if(out&&!out.endsWith('\n'))out+='\n';};
+      const tulis=t=>{
+        if(!out||out.endsWith('\n'))t=t.replace(/^[ \t]+/,'');
+        if(!t)return;
+        if(tanda&&t.trim()){if(!/^\s*(\d{1,3}|[A-Ea-e])[.)]\s|^\s*[•●▪◦]/.test(t))out+=tanda;tanda='';}
+        out+=t;
+      };
+      const walk=(n,pre)=>{
+        if(n.nodeType===3){
+          if(pre)n.nodeValue.split('\n').forEach((t,i)=>{if(i)baris();tulis(t);});
+          else tulis(n.nodeValue.replace(/[ \t\r\n\u00A0]+/g,' '));
+          return;
+        }
+        if(n.nodeType!==1||/^(SCRIPT|STYLE|HEAD|TITLE|BUTTON)$/.test(n.tagName))return;
+        const tag=n.tagName,st=n.getAttribute('style')||'';
+        if(tag==='BR'){baris();return;}
+        const blok=BLOK.test(tag)||/^(listitem|list)$/.test(n.getAttribute('role')||'');
+        const isLi=tag==='LI'||n.getAttribute('role')==='listitem';
+        if(blok)baris();
+        if(isLi){
+          const p=n.parentElement,sibs=[...p.children].filter(x=>x.tagName===tag),i=sibs.indexOf(n);
+          const jenis=(n.getAttribute('type')||p.getAttribute('type')||'')+' '+st+' '+(p.getAttribute('style')||'')+' '+p.className;
+          const no=(+p.getAttribute('start')||1)+i;
+          if(p.tagName==='UL')tanda='• ';
+          else if(/(^|\s)a\s|alpha|latin/i.test(jenis))tanda=String.fromCharCode(64+no)+'. ';
+          else tanda=(+n.getAttribute('value')||no)+'. ';
+        }
+        if(tag==='OL'||tag==='UL')lists.push({el:n,awal:out.length});
+        [...n.childNodes].forEach(c=>walk(c,pre||tag==='PRE'||/white-space:\s*pre/i.test(st)));
+        if(tag==='OL'||tag==='UL')lists.find(x=>x.el===n).akhir=out.length;
+        if(tag==='TD'||tag==='TH')out+=' ';
+        if(blok)baris();
+        if(isLi)tanda='';
+      };
+      walk(d.body,false);
+      // daftar terakhir tanpa huruf setelah kalimat tanya = pilihan jawaban
+      const L=lists[lists.length-1];
+      if(lists.length>1&&L&&!/^\s*[A-E][.)]\s/m.test(out)&&!out.slice(L.akhir).trim()&&/(\.{3,}|…\.?|\?|:)\s*$/.test(out.slice(0,L.awal))){
+        const item=out.slice(L.awal).trim().split('\n');
+        if(item.length>=3&&item.length<=5)out=out.slice(0,L.awal)+item.map((x,i)=>String.fromCharCode(65+i)+'. '+x.replace(/^(\d{1,3}[.)]|•)\s*/,'')).join('\n');
+      }
+      return out.replace(/\n[ \t]*\n+/g,'\n').trim();
     }
     function psSmartPaste(idx,event){
       const cb=event.clipboardData;if(!cb)return;
       let list=psParseSmart(cb.getData('text/plain'));
       const count=l=>l.reduce((n,x)=>n+x.opsi.length,0);
-      const alt=psParseSmart(psHtmlToText(cb.getData('text/html')));
+      const teksWeb=psHtmlToText(cb.getData('text/html')),alt=psParseSmart(teksWeb);
       const nomor=l=>l.reduce((n,x)=>n+(x.stem.match(/^\s*(\d{1,3}[.)]|•)/gm)||[]).length,0);
       if(count(alt)>count(list)||(count(alt)===count(list)&&nomor(alt)>nomor(list)))list=alt;
       const items=state.paketBuilder.items,cur=items[idx],el=event.currentTarget||event.target;
       const empty=!String(el.textContent||'').trim()&&!(cur.Opsi||[]).some(o=>typeof o==='string'&&o.replace(/^[A-E][.)]\s*/i,'').trim());
-      if(!list.length||(list.length===1&&list[0].opsi.length<2&&!(empty&&list[0].num!==null)))return; // tempel biasa
+      if(!list.length||(list.length===1&&list[0].opsi.length<2&&!(empty&&list[0].num!==null))){
+        // hanya pernyataan (tanpa opsi): nomor/bullet dari web tetap dipertahankan
+        if(/^\s*(\d{1,3}[.)]|•)\s/m.test(teksWeb)){event.preventDefault();document.execCommand('insertHTML',false,psStemHtml(teksWeb));}
+        return;
+      }
       event.preventDefault();
       const made=list.map((p,i)=>{
         const base=(i===0&&empty)?cur:{ID_Soal:psId(),Bentuk:'Pilihan Ganda',Kategori:cur.Kategori,Stimulus:'',GambarURL:'',Bobot:cur.Bobot,Opsi:[],Pernyataan:[],Pasangan:[],Kunci:'',KunciIdeal:'',Rubrik:'',Pembahasan:''};
