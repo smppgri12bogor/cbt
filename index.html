@@ -817,47 +817,71 @@ main,
       <!-- =================================================================== -->
       <!-- ADMIN MENU 8 & GURU MENU 8: MONITORING SISWA REAL-TIME              -->
       <!-- =================================================================== -->
-      <section id="view-monitoring" class="spa-view hidden flex flex-col gap-5">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div class="flex items-center gap-2">
-              <h2 class="font-headline text-xl sm:text-2xl">Monitoring Siswa Real-Time</h2>
-              <span class="px-2.5 py-0.5 rounded-full bg-danger text-white text-[11px] font-bold">LIVE</span>
-            </div>
-           
-          </div>
-          <button type="button" onclick="refreshMonitoringHeartbeat()" class="min-h-[40px] px-4 py-2 rounded-btn bg-brand-surfaceCard border border-brand-border text-xs font-semibold inline-flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-[18px]">refresh</span>Segarkan Data
-          </button>
-        </div>
+      <section id="view-monitoring" class="spa-view hidden flex flex-col gap-3 sm:gap-4">
+  <!-- Header -->
+  <div class="flex items-center justify-between gap-2">
+    <div class="flex items-center gap-1.5 min-w-0">
+      <h2 class="font-headline text-base sm:text-xl font-semibold truncate">Monitoring Siswa</h2>
+      <span class="px-1.5 py-0.5 rounded-full bg-danger text-white text-[9px] sm:text-[10px] font-bold tracking-wide shrink-0">LIVE</span>
+    </div>
+    <button type="button" onclick="refreshMonitoringHeartbeat()" class="h-8 sm:h-9 px-2.5 sm:px-3.5 rounded-btn bg-brand-surfaceCard border border-brand-border text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 shrink-0 active:scale-95 transition-transform">
+      <span class="material-symbols-outlined text-[15px] sm:text-[17px]">refresh</span>
+      <span>Segarkan</span>
+    </button>
+  </div>
 
-        <!-- Guru Read-Only Warning Banner -->
-       <div id="guruReadOnlyMonitorNotice" class="hidden rounded-panel bg-info-container text-info-onContainer p-4 flex items-center gap-3 text-xs sm:text-sm">
-          <!--  <span class="material-symbols-outlined text-[22px] shrink-0">visibility</span>
-         <p><strong>Mode Hanya Lihat (Guru / Pembuat Soal):</strong> Anda dapat memantau status, progres, dan pelanggaran peserta secara langsung. Seluruh tombol tindakan pengawas dinonaktifkan &amp; diblokir di server.</p> -->
-        </div>
+  <!-- Guru Read-Only Warning Banner -->
+  <div id="guruReadOnlyMonitorNotice" class="hidden rounded-panel bg-info-container text-info-onContainer p-2.5 sm:p-3 flex items-center gap-2 text-[11px] sm:text-xs">
+    <!--  <span class="material-symbols-outlined text-[18px] shrink-0">visibility</span>
+    <p><strong>Mode Hanya Lihat (Guru / Pembuat Soal):</strong> Anda dapat memantau status, progres, dan pelanggaran peserta secara langsung. Seluruh tombol tindakan pengawas dinonaktifkan &amp; diblokir di server.</p> -->
+  </div>
 
-        <!-- 6 Counters -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 tabular-nums">
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-3.5"><span class="text-xs text-brand-muted">Total Peserta</span><p id="cntMonTotal" class="font-headline text-xl mt-0.5">6</p></div>
-          <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 p-3.5"><span class="text-xs text-brand-muted">Belum Login</span><p id="cntMonIdle" class="font-headline text-xl text-brand-muted mt-0.5">1</p></div>
-          <div class="rounded-panel bg-warning-container/60 p-3.5"><span class="text-xs text-warning-onContainer">Mengerjakan</span><p id="cntMonActive" class="font-headline text-xl text-warning-onContainer mt-0.5">2</p></div>
-          <div class="rounded-panel bg-success-container/60 p-3.5"><span class="text-xs text-success-onContainer">Selesai</span><p id="cntMonDone" class="font-headline text-xl text-success-onContainer mt-0.5">1</p></div>
-          <div class="rounded-panel bg-info-container/60 p-3.5"><span class="text-xs text-info-onContainer">Terputus</span><p id="cntMonDisc" class="font-headline text-xl text-info-onContainer mt-0.5">1</p></div>
-          <div class="rounded-panel bg-danger-container/60 p-3.5"><span class="text-xs text-danger-onContainer">Bermasalah / Kunci</span><p id="cntMonLock" class="font-headline text-xl text-danger-onContainer mt-0.5">1</p></div>
-        </div>
+  <!-- 6 Counters (3 kolom di HP agar compact, 6 kolom di layar besar) -->
+  <div class="grid grid-cols-3 sm:grid-cols-6 gap-2 tabular-nums">
+    <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 px-2.5 py-2 flex flex-col justify-between">
+      <span class="text-[10px] sm:text-[11px] text-brand-muted leading-tight truncate">Total</span>
+      <p id="cntMonTotal" class="font-headline text-base sm:text-lg font-bold mt-0.5 leading-none">6</p>
+    </div>
+    <div class="rounded-panel bg-brand-surfaceCard border border-brand-border/70 px-2.5 py-2 flex flex-col justify-between">
+      <span class="text-[10px] sm:text-[11px] text-brand-muted leading-tight truncate">Belum Login</span>
+      <p id="cntMonIdle" class="font-headline text-base sm:text-lg font-bold text-brand-muted mt-0.5 leading-none">1</p>
+    </div>
+    <div class="rounded-panel bg-warning-container/60 px-2.5 py-2 flex flex-col justify-between">
+      <span class="text-[10px] sm:text-[11px] text-warning-onContainer leading-tight truncate">Mengerjakan</span>
+      <p id="cntMonActive" class="font-headline text-base sm:text-lg font-bold text-warning-onContainer mt-0.5 leading-none">2</p>
+    </div>
+    <div class="rounded-panel bg-success-container/60 px-2.5 py-2 flex flex-col justify-between">
+      <span class="text-[10px] sm:text-[11px] text-success-onContainer leading-tight truncate">Selesai</span>
+      <p id="cntMonDone" class="font-headline text-base sm:text-lg font-bold text-success-onContainer mt-0.5 leading-none">1</p>
+    </div>
+    <div class="rounded-panel bg-info-container/60 px-2.5 py-2 flex flex-col justify-between">
+      <span class="text-[10px] sm:text-[11px] text-info-onContainer leading-tight truncate">Terputus</span>
+      <p id="cntMonDisc" class="font-headline text-base sm:text-lg font-bold text-info-onContainer mt-0.5 leading-none">1</p>
+    </div>
+    <div class="rounded-panel bg-danger-container/60 px-2.5 py-2 flex flex-col justify-between">
+      <span class="text-[10px] sm:text-[11px] text-danger-onContainer leading-tight truncate">Kunci/Masalah</span>
+      <p id="cntMonLock" class="font-headline text-base sm:text-lg font-bold text-danger-onContainer mt-0.5 leading-none">1</p>
+    </div>
+  </div>
 
-        <!-- Perlu Perhatian & Antrean Bantuan -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-2.5">
-            <h3 class="font-semibold text-sm flex items-center gap-1.5 text-danger"><span class="material-symbols-outlined text-[18px]">warning</span>Perlu Perhatian Segera</h3>
-            <div id="monAttentionContainer" class="flex flex-col gap-2 text-xs"></div>
-          </div>
-          <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-2.5">
-            <h3 class="font-semibold text-sm flex items-center gap-1.5 text-brand-primary"><span class="material-symbols-outlined text-[18px]">support_agent</span>Antrean Permintaan Bantuan Siswa (Lanjut / Ulang)</h3>
-            <div id="monHelpQueueContainer" class="flex flex-col gap-2 text-xs"></div>
-          </div>
-        </div>
+  <!-- Perlu Perhatian & Antrean Bantuan -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-2.5 sm:gap-3">
+    <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-3 shadow-sm flex flex-col gap-2">
+      <h3 class="font-semibold text-xs sm:text-sm flex items-center gap-1.5 text-danger leading-tight">
+        <span class="material-symbols-outlined text-[16px]">warning</span>
+        <span>Perlu Perhatian Segera</span>
+      </h3>
+      <div id="monAttentionContainer" class="flex flex-col gap-1.5 text-[11px] sm:text-xs"></div>
+    </div>
+    <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-3 shadow-sm flex flex-col gap-2">
+      <h3 class="font-semibold text-xs sm:text-sm flex items-center gap-1.5 text-brand-primary leading-tight">
+        <span class="material-symbols-outlined text-[16px]">support_agent</span>
+        <span>Antrean Bantuan (Lanjut / Ulang)</span>
+      </h3>
+      <div id="monHelpQueueContainer" class="flex flex-col gap-1.5 text-[11px] sm:text-xs"></div>
+    </div>
+  </div>
+
 
         <!-- Super Admin Mass Action Toolbar -->
         <div id="adminMonitorMassToolbar" class="rounded-panel bg-brand-secondarySoft/70 border border-brand-border/70 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -2108,7 +2132,7 @@ function writeResponsesBatch_(sessionId, rows) {
       // All 14 Super Admin Menus
       return [
         {
-          group: 'Dashboard',
+          group: 'HOME',
           items: [
             { view: 'admin-dashboard', label: 'Dashboard Utama', icon: 'dashboard', color: 'text-brand-primary' }
           ]
