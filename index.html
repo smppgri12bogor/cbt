@@ -401,7 +401,7 @@ main,
   <div id="mobileSidebarBackdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 z-40 bg-black/40 hidden lg:hidden no-print"></div>
   <aside id="mobileSidebar" class="fixed inset-y-0 left-0 z-50 w-76 bg-brand-surfaceCard border-r border-brand-border p-4 -translate-x-full transition-transform duration-200 lg:hidden overflow-y-auto no-print">
     <div class="flex items-center justify-between pb-3 mb-3 border-b border-brand-border/60">
-      <span class="font-headline text-lg">Navigasi PHELAS</span>
+      <span class="font-headline text-lg">PHELAS</span>
       <button type="button" onclick="toggleMobileSidebar(false)" class="p-2 rounded-btn bg-brand-surfaceLow"><span class="material-symbols-outlined text-[20px]">close</span></button>
     </div>
     <div id="mobileNavContainer" class="flex flex-col gap-3"></div>
@@ -2114,14 +2114,14 @@ function writeResponsesBatch_(sessionId, rows) {
           ]
         },
         {
-          group: 'Data Master',
+          group: 'DATA',
           items: [
             { view: 'admin-akun', label: 'Akun & Hak Akses', icon: 'admin_panel_settings', color: 'text-info' },
             { view: 'admin-master', label: 'Data Master Sekolah', icon: 'school', color: 'text-brand-secondary' },
           ]
         },
         {
-          group: 'Administrasi Ujian',
+          group: 'ADM',
           items: [
             { view: 'admin-jadwal', label: 'Penjadwalan & Token', icon: 'event', color: 'text-warning' },
             { view: 'admin-peserta', label: 'Kartu Peserta', icon: 'groups', color: 'text-success' },
@@ -2132,14 +2132,14 @@ function writeResponsesBatch_(sessionId, rows) {
           ]
         },
         {
-          group: 'Data Asesmen & AI',
+          group: 'AI',
           items: [
             { view: 'guru-bank-soal', subTab: 'bank', label: 'Bank Soal & Koreksi', icon: 'quiz', color: 'text-brand-primary' },
             { view: 'kisi-ai', label: 'Kisi-Kisi, Kuota & AI', icon: 'auto_awesome', color: 'text-brand-primary' }
           ]
         },
         {
-          group: 'Laporan',
+          group: 'LAPOR',
           items: [
             { view: 'rekap', subTab: 'leger', label: 'Rekap, Leger & Analisis', icon: 'leaderboard', color: 'text-success' },
             { view: 'belum-ujian', label: 'BELUM UJIAN', icon: 'pending_actions', color: 'text-warning' },
@@ -2147,7 +2147,7 @@ function writeResponsesBatch_(sessionId, rows) {
           ]
         },
         {
-          group: 'Konfigurasi & Tools',
+          group: 'TOOLS',
           items: [
             { view: 'admin-pengaturan', label: 'Sekolah, Keamanan & Tema', icon: 'palette', color: 'text-brand-primary' },
             { view: 'admin-backup', label: 'Backup, Restore & Audit', icon: 'backup', color: 'text-warning' },
@@ -6703,8 +6703,8 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         const TYPES=[
           ['Pilihan Ganda','Pilihlah salah satu jawaban yang paling benar dengan memberi tanda silang (X) pada huruf A, B, C, atau D!'],
           ['Pilihan Ganda Kompleks','Pilihlah dua atau lebih jawaban yang benar dengan memberi tanda centang (✓) pada huruf jawaban yang tepat!'],
-          ['Benar/Salah','Tentukan setiap pernyataan berikut Benar (B) atau Salah (S) dengan memberi tanda centang (✓) pada kolom B atau S!'],
-          ['Menjodohkan','Jodohkan pernyataan pada kolom kiri dengan pasangan yang tepat pada kolom kanan dengan menarik garis!'],
+          ['Benar/Salah','Tentukan setiap pernyataan berikut Benar (B) atau Salah (S) !'],
+          ['Menjodohkan','Jodohkan pernyataan pada kolom kiri dengan pasangan yang tepat pada kolom kanan!'],
           ['Isian Singkat','Isilah titik-titik berikut dengan jawaban yang tepat dan singkat!'],
           ['Uraian','Jawablah pertanyaan-pertanyaan berikut dengan jelas dan benar!']
         ];
@@ -6879,7 +6879,9 @@ it.fromBank=false;state.paketBuilder.idPaket='';state.paketBuilder.items=[it];do
         // +sep
         +B('table_chart','Insert Table','psOpenTableModal()')
         +sel('Table Tools (letakkan kursor pada sel)',30,`const v=this.value;this.value='';if(v)psTbRun(${idx},()=>psTableAction(v))`,'<option value="" selected hidden>▦</option>'+tbl)
-        +B('image','Insert Picture (URL)','psRichImage()')+B('link','Link','psRichLink()')+B('function','Equation','psRichEquation()')+B('special_character','Symbol','psRichSymbol()')
+        // +B('image','Insert Picture (URL)','psRichImage()')
+        // +B('link','Link','psRichLink()')
+        +B('function','Equation','psRichEquation()')+B('special_character','Symbol','psRichSymbol()')
         +B('audiotrack','Insert Audio','psRichAudio()')+B('videocam','Insert Video','psRichVideo()')
         // +sep
         // +B('format_textdirection_l_to_r','Left-to-Right','psSetDirection(\'ltr\')')+B('format_textdirection_r_to_l','Right-to-Left','psSetDirection(\'rtl\')')
