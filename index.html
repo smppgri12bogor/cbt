@@ -4472,13 +4472,13 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         
         if(q.bentuk==='Benar/Salah'&&!/^(BENAR|SALAH|TRUE|FALSE)$/i.test(key))return true;
        
-        // if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
-        // return false;
-        
-      });
+      //   if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
+      //   return false;
+      // });
       
-      if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, kunci, serta kunci ideal dan rubrik uraian harus lengkap.';
-      return '';
+      // if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, kunci, serta kunci ideal dan rubrik uraian harus lengkap.';
+      // return '';
+      
     }
     function previewBatchPackage() {
       const err=validateBatchForPublish(); if(err)return notifyToast(err,'warning');
