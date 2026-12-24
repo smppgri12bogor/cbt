@@ -4472,13 +4472,13 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         
         if(q.bentuk==='Benar/Salah'&&!/^(BENAR|SALAH|TRUE|FALSE)$/i.test(key))return true;
        
-      //   if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
-      //   return false;
-      // });
+        // if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
+        // return false;
+      });
       
       // if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, kunci, serta kunci ideal dan rubrik uraian harus lengkap.';
       // return '';
-      
+
     }
     function previewBatchPackage() {
       const err=validateBatchForPublish(); if(err)return notifyToast(err,'warning');
@@ -6393,7 +6393,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     extra = `<div class="mt-3 rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><div class="flex flex-wrap justify-between gap-2 mb-2"></div>${it.Pasangan.map((p, j) => `<div class="grid grid-cols-2 gap-2 mb-2 items-center"><div class="flex gap-1"><span class="text-[11px] self-center">${j + 1}.</span><input value="${esc(psStrip(p.kiri))}" oninput="psEditPair(${idx},${j},'kiri',this.value)" placeholder="Istilah / pernyataan" class="w-full min-h-[36px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2 text-xs"></div><div class="flex gap-1"><input value="${esc(psStrip(p.kanan))}" oninput="psEditPair(${idx},${j},'kanan',this.value)" placeholder="Pasangan jawaban" class="w-full min-h-[36px] rounded-btn bg-brand-surfaceCard border border-brand-border px-2 text-xs"><button type="button" onclick="psDelPair(${idx},${j})" class="px-2 rounded-btn bg-danger-container text-danger-onContainer">×</button></div></div>`).join('')}<button type="button" onclick="psAddPair(${idx})" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-[11px] font-semibold">+ Tambah Pasangan</button></div>`;
   } else if (it.Bentuk === 'Uraian') {
     extra = `<div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2"><div><label class="text-[11px] font-semibold text-brand-muted block mb-1">Kunci Ideal</label><textarea oninput="psEditField(${idx},'KunciIdeal',this.value)" rows="2" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs">${esc(it.KunciIdeal)}</textarea></div>
-    <!-- <div><label class="text-[11px] font-semibold text-brand-muted block mb-1">Rubrik</label><textarea oninput="psEditField(${idx},'Rubrik',this.value)" rows="2" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs">${esc(it.Rubrik)}</textarea></div> -->
+    <div><label class="text-[11px] font-semibold text-brand-muted block mb-1">Rubrik</label><textarea oninput="psEditField(${idx},'Rubrik',this.value)" rows="2" class="w-full rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs">${esc(it.Rubrik)}</textarea></div>
   </div>`;
   } else {
     extra = `<div class="mt-2"><label class="text-[11px] font-semibold text-brand-muted block mb-1">Kunci Jawaban</label><input type="text" value="${esc(it.Kunci)}" oninput="psEditField(${idx},'Kunci',this.value)" class="w-full min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /></div>`;
