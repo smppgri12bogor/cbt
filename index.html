@@ -7150,8 +7150,10 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
           if(!keys.length)return 'Butir nomor '+n+': tandai jawaban yang benar (klik huruf opsi).';
           if(keys.some(k=>(k.charCodeAt(0)-65)>=(x.Opsi||[]).length||!plain((x.Opsi||[])[k.charCodeAt(0)-65])))return 'Butir nomor '+n+': kunci menunjuk opsi yang kosong atau sudah dihapus.';
         }
-        if(x.Bentuk==='Isian Singkat'&&!String(x.Kunci||'').trim())return 'Butir nomor '+n+': kunci isian singkat belum diisi.';
-        if(x.Bentuk==='Uraian'&&(!String(x.KunciIdeal||'').trim()||!String(x.Rubrik||'').trim()))return 'Butir nomor '+n+': kunci ideal dan rubrik uraian wajib diisi.';
+       
+        // if(x.Bentuk==='Isian Singkat'&&!String(x.Kunci||'').trim())return 'Butir nomor '+n+': kunci isian singkat belum diisi.';
+        // if(x.Bentuk==='Uraian'&&(!String(x.KunciIdeal||'').trim()||!String(x.Rubrik||'').trim()))return 'Butir nomor '+n+': kunci ideal dan rubrik uraian wajib diisi.';
+
         if(x.Bentuk==='Benar/Salah'&&(!x.Pernyataan||x.Pernyataan.length<2||x.Pernyataan.some(p=>!String(p.teks||'').trim())))return 'Butir nomor '+n+': minimal dua pernyataan dan semuanya harus terisi.';
         if(x.Bentuk==='Menjodohkan'&&(!x.Pasangan||x.Pasangan.filter(p=>String(p.kiri||'').trim()&&String(p.kanan||'').trim()).length<2))return 'Butir nomor '+n+': isi minimal dua pasangan lengkap.';
       }
