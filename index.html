@@ -1665,7 +1665,7 @@ main,
           <p id="examUnansweredWarning" class="hidden text-xs text-danger font-semibold"></p>
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="document.getElementById('examSubmitSummaryBox').classList.add('hidden')" class="flex-1 min-h-[44px] rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Periksa Kembali</button>
-            <button type="button" onclick="finalizeStudentSubmission()" class="flex-1 min-h-[44px] rounded-btn bg-success text-white text-xs font-semibold">Kirim Jawaban Sekarang</button>
+            <button type="button" id="btnExamKirim" onclick="finalizeStudentSubmission()" class="flex-1 min-h-[44px] rounded-btn bg-success text-white text-xs font-semibold">Kirim Jawaban Sekarang</button>
           </div>
         </div>
 
@@ -1675,7 +1675,7 @@ main,
             <button type="button" onclick="goPrevExamQuestion()" class="min-h-[46px] rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Sebelumnya</button>
             <button type="button" onclick="toggleDoubtExamQuestion()" class="min-h-[46px] rounded-btn bg-warning-container text-warning-onContainer text-xs font-semibold">Ragu-ragu</button>
             <button type="button" onclick="goNextExamQuestion()" class="min-h-[46px] rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Berikutnya</button>
-            <button type="button" onclick="openExamSubmitSummary()" class="min-h-[46px] rounded-btn bg-success text-white text-xs font-semibold">Selesai</button>
+            <button type="button" id="btnExamSelesai" onclick="openExamSubmitSummary()" class="min-h-[46px] rounded-btn bg-success text-white text-xs font-semibold">Selesai</button>
           </div>
         </div>
       </section>
@@ -4469,10 +4469,9 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         if(['Pilihan Ganda','Pilihan Ganda Kompleks','Menjodohkan'].includes(q.bentuk)&&opts.length<2)return true;
         if(q.bentuk!=='Uraian'&&!key)return true;
         if(q.bentuk==='Benar/Salah'&&!/^(BENAR|SALAH|TRUE|FALSE)$/i.test(key))return true;
-        if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
         return false;
       });
-      if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, kunci, serta kunci ideal dan rubrik uraian harus lengkap.';
+      if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, dan kunci harus lengkap.';
       return '';
     }
     function previewBatchPackage() {
@@ -4797,6 +4796,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           state.exam.remainingSec -= 1;
           const el = document.getElementById('examCountdownText');
           if (el) el.textContent = fmtTime(state.exam.remainingSec);
+          if (state.exam.remainingSec <= 0) updateExamFinishButtons();
         }
       }, 1000);
     }
@@ -4812,8 +4812,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       box.classList.toggle('hidden', !open);
       if (open) {
         document.getElementById('examNavButtonsGrid').innerHTML = state.questions.map((q, idx) => {
-          const ans = state.exam.answers[q.id];
-          const hasAns = Array.isArray(ans) ? ans.length > 0 : (ans !== undefined && String(ans).trim() !== '');
+          const hasAns = isExamQuestionAnswered(q);
           const isDoubt = !!state.exam.doubts[q.id];
           let cls = 'bg-danger-container text-danger-onContainer';
           if (isDoubt) cls = 'bg-warning-container text-warning-onContainer font-bold';
@@ -4849,6 +4848,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function setExamAnswer(qId, val) {
       state.exam.answers[qId] = val;
       persistState();
+      updateExamFinishButtons();
       document.getElementById('examSyncIndicator').innerHTML = '<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';
     }
 
@@ -4864,21 +4864,21 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (q.type === 'Menjodohkan') {
         const pairs=(q.options||[]).filter(x=>x&&typeof x==='object'), answers=cur&&typeof cur==='object'?cur:{};
         const choices=pairs.map(x=>x.kanan).filter(Boolean);
-        bodyHtml=`<div class="rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><p class="text-xs text-brand-muted mb-3">Pilih pasangan jawaban yang tepat untuk setiap pernyataan.</p><div class="space-y-3">${pairs.map((pair,i)=>`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center"><div class="p-3 rounded-panel bg-brand-surfaceCard border border-brand-border text-sm"><b>${i+1}.</b> ${psMedia(pair.kiri)}</div><select onchange="psMatchingAnswer('${q.id}','${esc(pair.kiri)}',this.value)" class="w-full min-h-[44px] rounded-panel bg-brand-surfaceCard border border-brand-border px-3 text-sm"><option value="">Pilih pasangan…</option>${choices.map(c=>`<option value="${esc(c)}" ${answers[pair.kiri]===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div></div>`;
+        bodyHtml=`<div class="rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><p class="text-xs text-brand-muted mb-3">Pilih pasangan jawaban yang tepat untuk setiap pernyataan.</p><div class="space-y-3">${pairs.map((pair,i)=>`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center"><div class="p-3 rounded-panel bg-brand-surfaceCard border border-brand-border text-sm"><b>${i+1}.</b> ${psMedia(pair.kiri)}</div><select data-qid="${esc(q.id)}" data-kiri="${esc(pair.kiri)}" onchange="psMatchingAnswer(this.dataset.qid,this.dataset.kiri,this.value)" class="w-full min-h-[44px] rounded-panel bg-brand-surfaceCard border border-brand-border px-3 text-sm"><option value="">Pilih pasangan…</option>${choices.map(c=>`<option value="${esc(c)}" ${answers[pair.kiri]===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div></div>`;
       } else if (q.type === 'Benar/Salah') {
         const answers=Array.isArray(cur)?cur:[];
         bodyHtml=`<div class="space-y-3">${(q.options||[]).map((statement,i)=>`<div class="rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><p class="text-sm font-medium mb-2">${i+1}. ${psMedia(statement)}</p><div class="flex gap-2"><label class="flex-1 p-2 rounded bg-brand-surfaceCard border border-brand-border text-xs"><input type="radio" name="tf_${q.id}_${i}" ${answers[i]==='BENAR'?'checked':''} onchange="psTrueFalseAnswer('${q.id}',${i},'BENAR')"> Benar</label><label class="flex-1 p-2 rounded bg-brand-surfaceCard border border-brand-border text-xs"><input type="radio" name="tf_${q.id}_${i}" ${answers[i]==='SALAH'?'checked':''} onchange="psTrueFalseAnswer('${q.id}',${i},'SALAH')"> Salah</label></div></div>`).join('')}</div>`;
       } else if (q.type === 'Pilihan Ganda') {
         bodyHtml = `<div class="flex flex-col gap-2.5">` + (q.options || []).map(opt => {
           const checked = cur === opt;
-          return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}"><input type="radio" name="ex_${q.id}" ${checked ? 'checked' : ''} onchange="setExamAnswer('${q.id}', '${esc(opt)}')" class="w-5 h-5 text-brand-primary" /><span class="${sizeCls}">${psMedia(opt)}</span></label>`;
+          return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}"><input type="radio" name="ex_${q.id}" ${checked ? 'checked' : ''} value="${esc(opt)}" data-qid="${esc(q.id)}" onchange="setExamAnswer(this.dataset.qid, this.value)" class="w-5 h-5 text-brand-primary" /><span class="${sizeCls}">${psMedia(opt)}</span></label>`;
         }).join('') + `</div>`;
       } else if (q.type === 'Pilihan Ganda Kompleks') {
         const arr = Array.isArray(cur) ? cur : [];
         bodyHtml = `<div class="flex flex-col gap-2.5">` + (q.options || []).map(opt => {
           const checked = arr.includes(opt);
           return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleComplexOption('${q.id}', '${esc(opt)}')" class="w-5 h-5 rounded text-brand-primary" />
+            <input type="checkbox" ${checked ? 'checked' : ''} value="${esc(opt)}" data-qid="${esc(q.id)}" onchange="toggleComplexOption(this.dataset.qid, this.value)" class="w-5 h-5 rounded text-brand-primary" />
             <span class="${sizeCls}">${psMedia(opt)}</span>
           </label>`;
         }).join('') + `</div>`;
@@ -4900,6 +4900,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         ${(q.gambar||q.media) && /^https?:\/\//i.test(q.gambar||q.media) ? `<img src="${esc(psImageSrc(q.gambar||q.media))}" alt="Gambar soal" class="max-w-full max-h-80 rounded-panel border border-brand-border object-contain" />` : ''}
         ${bodyHtml}
       `;
+      updateExamFinishButtons();
       if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([document.getElementById('examQuestionViewport')]);
     }
 
@@ -4936,12 +4937,35 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       notifyToast(`Permintaan ${type} dikirim ke pengawas ruang.`, 'info');
     }
 
+    // ----- Selesai hanya aktif bila semua soal sudah dijawab (atau waktu habis) -----
+    function isExamQuestionAnswered(q) {
+      const v = state.exam.answers[q.id], filled = x => x !== undefined && x !== null && String(x).trim() !== '';
+      if (q.type === 'Benar/Salah') return Array.isArray(v) && (q.options || []).every((_, i) => filled(v[i]));
+      if (q.type === 'Menjodohkan') return !!v && typeof v === 'object' && (q.options || []).filter(p => p && typeof p === 'object').every(p => filled(v[p.kiri]));
+      return Array.isArray(v) ? v.length > 0 : filled(v);
+    }
+    function unansweredExamNumbers() {
+      return (state.questions || []).map((q, i) => isExamQuestionAnswered(q) ? 0 : i + 1).filter(Boolean);
+    }
+    function canFinishExam() {
+      return (state.questions || []).length > 0 && (state.exam.remainingSec <= 0 || unansweredExamNumbers().length === 0);
+    }
+    function updateExamFinishButtons() {
+      const ok = canFinishExam();
+      ['btnExamSelesai', 'btnExamKirim'].forEach(id => {
+        const b = document.getElementById(id); if (!b) return;
+        b.disabled = !ok; b.style.opacity = ok ? '' : '0.45'; b.style.cursor = ok ? '' : 'not-allowed';
+        b.title = ok ? '' : 'Jawab semua soal terlebih dahulu';
+      });
+    }
+    function warnUnansweredExam() {
+      notifyToast('Belum bisa Selesai. Soal nomor ' + unansweredExamNumbers().join(', ') + ' belum dijawab lengkap.', 'warning');
+    }
+
     function openExamSubmitSummary() {
+      if (!canFinishExam()) { updateExamFinishButtons(); warnUnansweredExam(); return; }
       const total = state.questions.length;
-      const answered = state.questions.filter(q => {
-        const v = state.exam.answers[q.id];
-        return Array.isArray(v) ? v.length > 0 : (v !== undefined && String(v).trim() !== '');
-      }).length;
+      const answered = state.questions.filter(isExamQuestionAnswered).length;
       const doubts = Object.values(state.exam.doubts).filter(Boolean).length;
       const empty = total - answered;
       document.getElementById('examSummaryCounts').textContent = `Terjawab: ${answered} · Ragu-ragu: ${doubts} · Kosong: ${empty} (Total ${total} soal)`;
@@ -4955,7 +4979,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       document.getElementById('examSubmitSummaryBox').classList.remove('hidden');
     }
 
-    function finalizeStudentSubmission() {
+    function finalizeStudentSubmission(forced) {
+      if (forced !== true && !canFinishExam()) { warnUnansweredExam(); return; }
       const jitter = 250 + Math.floor(Math.random() * 400);
       setTimeout(() => {
         state.exam.submitted = true;
@@ -5597,7 +5622,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       { n: 'audit', sh: 'Log_Audit', k: ['Waktu'], wr: [], dep: ['Log_Audit'], items: () => [], row: i => i, load: () => { const a = D.Log_Audit || []; S().auditLogs = a.slice(-100).reverse().map(r => ({ ts: str(r.Waktu).slice(11, 16) + ' WIB', actor: r.Pengguna, action: r.Aksi + ' · ' + r.Rincian })); S().backups = a.filter(r => r.Aksi === 'Backup Manual').reverse().map(r => ({ id: 'BK' + r.Waktu, label: str(r.Rincian).split('|')[0], fileId: str(r.Rincian).split('|')[1] || '', time: str(r.Waktu).replace('T', ' ').slice(0, 16) + ' UTC', size: 'Salinan Spreadsheet (Drive)' })); } },
       { n: 'settings', sh: 'Pengaturan_Sistem', k: ['Kunci'], wr: AD, boot: true, dep: ['Pengaturan_Sistem'], items: () => ['schoolName', 'schoolYear', 'releaseMode', 'themeId', 'cornerStyle', 'kartuJudul', 'kartuSubjudul', 'kartuPanitia', 'kartuNamaPanitia'].map(k => ({ k: k, v: S()[k] })), row: i => ({ Kunci: i.k, Nilai: str(i.v) }), load: () => { const rows=D.Pengaturan_Sistem||[]; rows.forEach(r => { if(r.Kunci) S()[r.Kunci] = r.Nilai; }); const b=rows.find(r=>r.KepalaSekolah||r.Logo||r.KopSurat||r.TandaTangan)||rows[0]||{}; S().schoolPrincipal=b.KepalaSekolah||S().schoolPrincipal||''; S().schoolLogo=b.Logo||S().schoolLogo||''; S().schoolLetterhead=b.KopSurat||S().schoolLetterhead||''; S().schoolSignature=b.TandaTangan||S().schoolSignature||''; } }
     ];
-    const snap = {}; let busy = false, again = false, timer = null, hydrating = false, dirty = false, pulling = false, needRender = false; const H = {};
+    const snap = {}; let restoring = false, busy = false, again = false, timer = null, hydrating = false, dirty = false, pulling = false, needRender = false; const H = {};
     const hs = s => { let x = 5381; for (let i = 0; i < s.length; i++) x = ((x << 5) + x + s.charCodeAt(i)) | 0; return x; };
     const keyOf = (m, r) => m.k.map(f => str(r[f]).trim()).join('|');
     const cur = m => { const o = {}; (m.items() || []).forEach(i => { const r = {}; const x = m.row(i); Object.keys(x).forEach(f => { r[f] = str(x[f]); }); if (!m.k.some(f => !str(r[f]).trim())) o[keyOf(m, r)] = r; }); return o; };
@@ -5606,6 +5631,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
 
     async function hydrate(only, opt) {
       if (!on() || role() === 'siswa') return false;
+      if (restoring && !(opt && opt.afterRestore)) return false;
       await flush(); hydrating = true; dirty = false;
       try {
         const ms = MAPS.filter(m => !only || only.includes(m.n)), need = new Set(); ms.forEach(m => m.dep.forEach(d => need.add(d)));
@@ -5626,6 +5652,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       schedule(300); return true;
     }
     async function push() {
+      if (restoring) return;
       if (busy) { again = true; return; } busy = true;
       try {
         for (const m of MAPS) {
@@ -5638,7 +5665,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         }
       } catch (e) { toast('Sinkron tertunda: ' + e.message, 'warning'); } finally { busy = false; if (again) { again = false; schedule(2000); } }
     }
-    function schedule(ms) { if (!on() || role() === 'siswa') return; if (hydrating) { dirty = true; return; } clearTimeout(timer); timer = setTimeout(() => { timer = null; push(); }, ms || 800); }
+    function schedule(ms) { if (restoring || !on() || role() === 'siswa') return; if (hydrating) { dirty = true; return; } clearTimeout(timer); timer = setTimeout(() => { timer = null; push(); }, ms || 800); }
     async function flush() { if (timer) { clearTimeout(timer); timer = null; await push(); } }
     window.phelasRehydrate = async () => {
       // Batalkan push tertunda dari state lokal lama. Jika dibiarkan berjalan,
@@ -5677,9 +5704,18 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     wrap('addTimeAllActive', (o, a) => adm() ? api('monitorBulk', { op: 'addTime', seconds: 600 }).then(() => { toast('+10 menit untuk seluruh peserta aktif.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger')) : o.apply(null, a));
     wrap('sendBroadcastFromMonitor', (o, a) => { const t = ($('monBroadcastInput') || {}).value; if (adm() && t && t.trim()) api('monitorBulk', { op: 'broadcast', text: t.trim() }).catch(e => toast(e.message, 'danger')); return o.apply(null, a); });
     wrap('handleHelpRequest', (o, a) => { const h = (S().helpQueue || []).find(x => x.id === a[0]), r = o.apply(null, a); if (adm() && a[1] && h) api('adminAction', { subAction: 'unlock', targetKode: h.code }).catch(() => { }); return r; });
+    // kirim dulu semua perubahan di layar ke Spreadsheet
+    async function saveAllNow() {
+      clearTimeout(timer); timer = null;
+      while (busy) await new Promise(r => setTimeout(r, 100));
+      await push();
+    }
     wrap('createManualBackupNow', (o, a) => {
       if (!adm()) return o.apply(null, a);
-      return api('backupDatabase').then(r => { S().backups.unshift({ id: 'BK' + Date.now(), label: r.backupName, time: new Date().toLocaleString('id-ID') + ' WIB', size: 'Salinan Spreadsheet (Drive)', fileId: r.id }); window.persistState(); window.renderBackupSnapshots(); toast('Backup tersimpan di Google Drive: ' + r.backupName, 'success'); }).catch(e => toast(e.message, 'danger'));
+      return saveAllNow().then(() => api('backupDatabase')).then(async r => {
+        await hydrate(['audit']); window.renderBackupSnapshots(); window.renderAuditLogs();
+        toast('Backup tersimpan di Google Drive: ' + r.backupName, 'success');
+      }).catch(e => toast(e.message, 'danger'));
     });
     setInterval(() => { if (on() && role() !== 'siswa' && S().currentView === 'monitoring' && !document.hidden) refreshMon().catch(() => { }); }, 45000);
 
@@ -5712,8 +5748,20 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     window.phelasRestore = async id => {
       if (!adm()) return;
       if (!confirm('Pulihkan SEMUA data dari backup ini? Sistem membuat salinan pengaman otomatis lebih dulu. Peserta yang sedang ujian bisa terdampak.')) return;
-      try { toast('Memulihkan data... mohon tunggu.', 'info'); const r = await api('restoreBackup', { backupId: id }); toast('Restore selesai (' + r.restored + ' sheet). Pengaman: ' + r.safetyName, 'success'); await hydrate(); window.__baseNav(S().currentView); }
+      if (restoring) return;
+      try {
+        toast('Memulihkan data... mohon tunggu.', 'info');
+        await saveAllNow();
+        restoring = true; clearTimeout(timer); timer = null; // cegah data lama di layar menimpa hasil restore
+        const r = await api('restoreBackup', { backupId: id });
+        while (hydrating || pulling) await new Promise(res => setTimeout(res, 100));
+        Object.keys(H).forEach(k => delete H[k]);
+        await hydrate(null, { afterRestore: true });
+        window.__baseNav(S().currentView);
+        toast('Restore selesai (' + r.restored + ' sheet). Pengaman: ' + r.safetyName, 'success');
+      }
       catch (e) { toast(e.message, 'danger'); }
+      finally { restoring = false; }
     };
     wrap('renderBackupSnapshots', (o, a) => {
       const r = o.apply(null, a), el = $('backupSnapshotsList');
@@ -5728,7 +5776,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function payload() { const st = S(), ex = st.exam, ids = {}; (st.questions || []).forEach(q => { ids[String(q.id)] = 1; }); const n = Object.keys(ex.answers || {}).filter(k => { if (!ids[k]) return false; const v = ex.answers[k]; return v !== '' && v != null && !(Array.isArray(v) && !v.length); }).length; return { idJadwal: st.activeJadwalId, answers: ex.answers, sisaDetik: Math.round(ex.remainingSec), progres: n + '/' + st.questions.length, ruang: st.currentUser.ruang }; }
     function signals(r) {
       if (!r) return;
-      if (r.finished) { toast('Ujian diselesaikan oleh pengawas.', 'warning'); window.finalizeStudentSubmission(); }
+      if (r.finished) { toast('Ujian diselesaikan oleh pengawas.', 'warning'); window.finalizeStudentSubmission(true); }
       if (r.locked) { toast('Kode Anda dikunci pengawas.', 'danger'); stop(); window.logoutToLogin(); }
       if (r.addSeconds) { S().exam.remainingSec += r.addSeconds; toast('Pengawas menambah waktu ' + Math.round(r.addSeconds / 60) + ' menit.', 'info'); }
       if (r.announcement && $('globalAnnouncementText') && $('globalAnnouncementText').textContent !== '[Pesan] ' + r.announcement) { $('globalAnnouncementText').textContent = '[Pesan] ' + r.announcement; $('globalAnnouncementBar').dataset.dismissed = ''; $('globalAnnouncementBar').classList.remove('hidden'); }
@@ -5824,6 +5872,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     });
     wrap('finalizeStudentSubmission', async (o, a) => {
       if (!stu()) return o.apply(null, a);
+      if (a[0] !== true && !canFinishExam()) return warnUnansweredExam();
       stop(); await new Promise(r => setTimeout(r, 250 + Math.random() * 400));
       try {
         const r = await retry('submitExam', payload(), 6), st = S();
@@ -6482,8 +6531,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function psPickImage(idx,event){const f=event.target.files?.[0];if(f){if(psTarget()?.idx===idx&&event.target.parentElement.textContent.trim()!=='Ganti')psImageAtCursor(f);else psSetImageFromBlob(idx,f);}event.target.value='';}
     function psDropImage(idx,event){event.preventDefault();const f=event.dataTransfer?.files?.[0];if(f)psSetImageFromBlob(idx,f);}
     function psRemoveImage(idx){state.paketBuilder.items[idx].GambarURL='';psRenderItems();psMarkDirty();psPersistLocal();}
-    function psTrueFalseAnswer(qid,index,value){const cur=Array.isArray(state.exam.answers[qid])?state.exam.answers[qid]:[];cur[index]=value;state.exam.answers[qid]=cur;persistState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class=\"w-2 h-2 rounded-full bg-success\"></span> Tersimpan Lokal · Antre Batch Sync';}
-    function psMatchingAnswer(qid,left,right){const cur=state.exam.answers[qid]&&typeof state.exam.answers[qid]==='object'?state.exam.answers[qid]:{};cur[left]=right;state.exam.answers[qid]=cur;persistState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';}
+    function psTrueFalseAnswer(qid,index,value){const cur=Array.isArray(state.exam.answers[qid])?state.exam.answers[qid]:[];cur[index]=value;state.exam.answers[qid]=cur;persistState();updateExamFinishButtons();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class=\"w-2 h-2 rounded-full bg-success\"></span> Tersimpan Lokal · Antre Batch Sync';}
+    function psMatchingAnswer(qid,left,right){const cur=state.exam.answers[qid]&&typeof state.exam.answers[qid]==='object'?state.exam.answers[qid]:{};cur[left]=right;state.exam.answers[qid]=cur;persistState();updateExamFinishButtons();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';}
     function psDraftQuestionFromRow(r){
   const opts=(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),
         keys=String(r.Kunci||'').split(',').map(x=>x.trim().toUpperCase());
@@ -7149,7 +7198,6 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
           if(keys.some(k=>(k.charCodeAt(0)-65)>=(x.Opsi||[]).length||!plain((x.Opsi||[])[k.charCodeAt(0)-65])))return 'Butir nomor '+n+': kunci menunjuk opsi yang kosong atau sudah dihapus.';
         }
         if(x.Bentuk==='Isian Singkat'&&!String(x.Kunci||'').trim())return 'Butir nomor '+n+': kunci isian singkat belum diisi.';
-        if(x.Bentuk==='Uraian'&&(!String(x.KunciIdeal||'').trim()||!String(x.Rubrik||'').trim()))return 'Butir nomor '+n+': kunci ideal dan rubrik uraian wajib diisi.';
         if(x.Bentuk==='Benar/Salah'&&(!x.Pernyataan||x.Pernyataan.length<2||x.Pernyataan.some(p=>!String(p.teks||'').trim())))return 'Butir nomor '+n+': minimal dua pernyataan dan semuanya harus terisi.';
         if(x.Bentuk==='Menjodohkan'&&(!x.Pasangan||x.Pasangan.filter(p=>String(p.kiri||'').trim()&&String(p.kanan||'').trim()).length<2))return 'Butir nomor '+n+': isi minimal dua pasangan lengkap.';
       }
