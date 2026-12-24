@@ -4467,11 +4467,16 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         const opts=(q.opsi||[]).filter(Boolean), key=String(q.kunci||'').trim();
         if(!String(q.pertanyaan||'').trim())return true;
         if(['Pilihan Ganda','Pilihan Ganda Kompleks','Menjodohkan'].includes(q.bentuk)&&opts.length<2)return true;
-        if(q.bentuk!=='Uraian'&&!key)return true;
+       
+        // if(q.bentuk!=='Uraian'&&!key)return true;
+        
         if(q.bentuk==='Benar/Salah'&&!/^(BENAR|SALAH|TRUE|FALSE)$/i.test(key))return true;
-        if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
-        return false;
+       
+        // if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
+        // return false;
+        
       });
+      
       if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, kunci, serta kunci ideal dan rubrik uraian harus lengkap.';
       return '';
     }
