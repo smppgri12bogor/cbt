@@ -7012,7 +7012,8 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
         (r.saved||[]).forEach((id,i)=>{if(items[i])items[i].ID_Soal=id;});
         state.paketBuilder.dirty=false;psPersistLocal();if(badge)badge.textContent='✓ diarsipkan '
 
-        +new Date().toLocaleTimeString('id-ID');await psLoadBankData();
+        // +new Date().toLocaleTimeString('id-ID')
+        ;await psLoadBankData();
         badge.className='px-3 py-1 rounded-full bg-success-container text-success-onContainer border border-success text-[11px] font-mono';
         if(showToast)notifyToast('Paket dan seluruh butir berhasil disimpan ke Arsip.','success');return true;
       }catch(e){state.paketBuilder.lastError=e.message;if(badge)badge.textContent='❌ gagal sinkron';if(showToast)notifyToast(e.message,'error');return false;}
