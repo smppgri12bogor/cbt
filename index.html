@@ -874,13 +874,13 @@ main,
       <div id="monAttentionContainer" class="flex flex-col gap-1.5 text-[11px] sm:text-xs"></div>
     </div>
    
-    <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-3 shadow-sm flex flex-col gap-2">
+    <!-- <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-3 shadow-sm flex flex-col gap-2">
       <h3 class="font-semibold text-xs sm:text-sm flex items-center gap-1.5 text-brand-primary leading-tight">
         <span class="material-symbols-outlined text-[16px]">support_agent</span>
         <span>Antrean Bantuan (Lanjut / Ulang)</span>
       </h3>
       <div id="monHelpQueueContainer" class="flex flex-col gap-1.5 text-[11px] sm:text-xs"></div>
-    </div> 
+    </div> -->
   </div>
 
 
@@ -1462,7 +1462,7 @@ main,
             <p>Gunakan kolom template Excel atau tag kategori dan bentuk soal pada dokumen Word:</p>
             <ul class="list-disc pl-5 mt-2 space-y-1">
               <li>Kategori: Literasi atau Numerasi.</li><li>Bentuk: PG, PGK, Benar/Salah, Menjodohkan, Isian Singkat, atau Uraian.</li>
-              <li>PG/PGK/Jodoh: isi opsi dan Kunci. Uraian: Kunci Ideal dan Rubrik opsional.</li>
+              <li>PG/PGK/Jodoh: isi opsi dan Kunci. Uraian: isi Kunci Ideal dan Rubrik.</li>
               <li>Setiap butir hasil impor masuk ke Builder sebagai draf agar dapat diperiksa dan diedit sebelum diterbitkan.</li>
             </ul>
             <p class="mt-2 text-brand-muted">Untuk Word gunakan tag [LITERASI] atau [NUMERASI], lalu [PG], [PGK], [BS], [JODOH], [ISIAN], atau [URAIAN]. PDF teks dapat diimpor bila teks dapat diekstrak; PDF hasil scan memerlukan OCR di luar aplikasi.</p>
@@ -1665,7 +1665,7 @@ main,
           <p id="examUnansweredWarning" class="hidden text-xs text-danger font-semibold"></p>
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="document.getElementById('examSubmitSummaryBox').classList.add('hidden')" class="flex-1 min-h-[44px] rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Periksa Kembali</button>
-            <button type="button" onclick="confirmStudentSubmission()" class="flex-1 min-h-[44px] rounded-btn bg-success text-white text-xs font-semibold">Kirim Jawaban Sekarang</button>
+            <button type="button" onclick="finalizeStudentSubmission()" class="flex-1 min-h-[44px] rounded-btn bg-success text-white text-xs font-semibold">Kirim Jawaban Sekarang</button>
           </div>
         </div>
 
@@ -1675,7 +1675,7 @@ main,
             <button type="button" onclick="goPrevExamQuestion()" class="min-h-[46px] rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Sebelumnya</button>
             <button type="button" onclick="toggleDoubtExamQuestion()" class="min-h-[46px] rounded-btn bg-warning-container text-warning-onContainer text-xs font-semibold">Ragu-ragu</button>
             <button type="button" onclick="goNextExamQuestion()" class="min-h-[46px] rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Berikutnya</button>
-            <button type="button" id="examFinishBtn" onclick="openExamSubmitSummary()" class="min-h-[46px] rounded-btn bg-success text-white text-xs font-semibold">Selesai</button>
+            <button type="button" onclick="openExamSubmitSummary()" class="min-h-[46px] rounded-btn bg-success text-white text-xs font-semibold">Selesai</button>
           </div>
         </div>
       </section>
@@ -4019,7 +4019,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         ['BS: Opsi berisi pernyataan dipisah |; Kunci BENAR atau SALAH untuk setiap pernyataan, urut dan dipisah koma.','','','','','','','',''],
         ['JODOH: isi kolom Pasangan sebagai JSON array objek kiri/kanan; minimal dua pasangan.','','','','','','','',''],
         ['ISIAN: tulis jawaban tepat pada kolom Kunci; pisahkan alternatif jawaban dengan tanda | bila diperlukan.','','','','','','','',''],
-        ['URAIAN: Kunci Ideal dan Rubrik opsional (membantu penskoran).','','','','','','','',''],
+        ['URAIAN: isi Kunci Ideal dan Rubrik; keduanya wajib untuk penskoran.','','','','','','','',''],
         ['Stimulus opsional; gunakan bila bacaan/data/gambar menjadi dasar pertanyaan.','','','','','','','',''],
         ['Setelah impor, periksa kembali semua draf di Builder Paket Soal sebelum diterbitkan.','','','','','','','','']
       ];
@@ -4325,8 +4325,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           <label class="text-[11px] font-semibold">Kunci Jawaban<input data-field="kunci" value="${esc(q.kunci)}" placeholder="A atau A,C atau BENAR/SALAH" class="mt-1 w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs" /><span class="block mt-1 font-normal text-brand-muted">Kunci disimpan di server dan tidak dikirim ke browser siswa.</span></label>
           <label class="text-[11px] font-semibold">Pembahasan<textarea data-field="pembahasan" rows="2" placeholder="Penjelasan jawaban…" class="mt-1 w-full rounded-btn bg-brand-surfaceLow border border-brand-border p-2 text-xs">${esc(q.pembahasan)}</textarea></label>
           <label class="text-[11px] font-semibold">Skema Penskoran<select data-field="skemaPenskoran" class="mt-1 w-full min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs"><option ${q.skemaPenskoran==='Otomatis'?'selected':''}>Otomatis</option><option ${q.skemaPenskoran==='Parsial'?'selected':''}>Parsial</option><option ${q.skemaPenskoran==='Rubrik'?'selected':''}>Rubrik</option></select></label>
-          <label class="text-[11px] font-semibold ${isEssay?'':'md:col-span-2'}">Kunci Jawaban Ideal <textarea data-field="kunciIdeal" rows="2" placeholder="Opsional untuk uraian…" class="mt-1 w-full rounded-btn bg-brand-surfaceLow border border-brand-border p-2 text-xs">${esc(q.kunciIdeal)}</textarea></label>
-          <label class="text-[11px] font-semibold">Rubrik Penskoran <textarea data-field="rubrik" rows="2" placeholder="Kriteria dan bobot skor…" class="mt-1 w-full rounded-btn bg-brand-surfaceLow border border-brand-border p-2 text-xs">${esc(q.rubrik)}</textarea></label>
+          <label class="text-[11px] font-semibold ${isEssay?'':'md:col-span-2'}">Kunci Jawaban Ideal ${isEssay?'<span class="text-danger">*</span>':''}<textarea data-field="kunciIdeal" rows="2" placeholder="Wajib untuk uraian…" class="mt-1 w-full rounded-btn bg-brand-surfaceLow border border-brand-border p-2 text-xs">${esc(q.kunciIdeal)}</textarea></label>
+          <label class="text-[11px] font-semibold">Rubrik Penskoran ${isEssay?'<span class="text-danger">*</span>':''}<textarea data-field="rubrik" rows="2" placeholder="Kriteria dan bobot skor…" class="mt-1 w-full rounded-btn bg-brand-surfaceLow border border-brand-border p-2 text-xs">${esc(q.rubrik)}</textarea></label>
         </div>
       </article>`;
     }
@@ -4469,9 +4469,10 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         if(['Pilihan Ganda','Pilihan Ganda Kompleks','Menjodohkan'].includes(q.bentuk)&&opts.length<2)return true;
         if(q.bentuk!=='Uraian'&&!key)return true;
         if(q.bentuk==='Benar/Salah'&&!/^(BENAR|SALAH|TRUE|FALSE)$/i.test(key))return true;
+        if(q.bentuk==='Uraian'&&(!q.kunciIdeal||!q.rubrik))return true;
         return false;
       });
-      if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, serta kunci harus lengkap.';
+      if(bad>=0)return 'Periksa butir nomor '+(bad+1)+': pertanyaan, opsi/pasangan, kunci, serta kunci ideal dan rubrik uraian harus lengkap.';
       return '';
     }
     function previewBatchPackage() {
@@ -4796,7 +4797,6 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           state.exam.remainingSec -= 1;
           const el = document.getElementById('examCountdownText');
           if (el) el.textContent = fmtTime(state.exam.remainingSec);
-          if (state.exam.remainingSec <= 0) updateExamFinishState();
         }
       }, 1000);
     }
@@ -4812,7 +4812,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       box.classList.toggle('hidden', !open);
       if (open) {
         document.getElementById('examNavButtonsGrid').innerHTML = state.questions.map((q, idx) => {
-          const hasAns = isExamQuestionAnswered(q);
+          const ans = state.exam.answers[q.id];
+          const hasAns = Array.isArray(ans) ? ans.length > 0 : (ans !== undefined && String(ans).trim() !== '');
           const isDoubt = !!state.exam.doubts[q.id];
           let cls = 'bg-danger-container text-danger-onContainer';
           if (isDoubt) cls = 'bg-warning-container text-warning-onContainer font-bold';
@@ -4848,9 +4849,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function setExamAnswer(qId, val) {
       state.exam.answers[qId] = val;
       persistState();
-      const ind = document.getElementById('examSyncIndicator');
-      if (ind) ind.innerHTML = '<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';
-      updateExamFinishState();
+      document.getElementById('examSyncIndicator').innerHTML = '<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';
     }
 
     function renderExamQuestion() {
@@ -4865,21 +4864,21 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (q.type === 'Menjodohkan') {
         const pairs=(q.options||[]).filter(x=>x&&typeof x==='object'), answers=cur&&typeof cur==='object'?cur:{};
         const choices=pairs.map(x=>x.kanan).filter(Boolean);
-        bodyHtml=`<div class="rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><p class="text-xs text-brand-muted mb-3">Pilih pasangan jawaban yang tepat untuk setiap pernyataan.</p><div class="space-y-3">${pairs.map((pair,i)=>`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center"><div class="p-3 rounded-panel bg-brand-surfaceCard border border-brand-border text-sm"><b>${i+1}.</b> ${psMedia(pair.kiri)}</div><select data-kiri="${esc(pair.kiri)}" onchange="psMatchingAnswer('${q.id}',this.dataset.kiri,this.value)" class="w-full min-h-[44px] rounded-panel bg-brand-surfaceCard border border-brand-border px-3 text-sm"><option value="">Pilih pasangan…</option>${choices.map(c=>`<option value="${esc(c)}" ${answers[pair.kiri]===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div></div>`;
+        bodyHtml=`<div class="rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><p class="text-xs text-brand-muted mb-3">Pilih pasangan jawaban yang tepat untuk setiap pernyataan.</p><div class="space-y-3">${pairs.map((pair,i)=>`<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center"><div class="p-3 rounded-panel bg-brand-surfaceCard border border-brand-border text-sm"><b>${i+1}.</b> ${psMedia(pair.kiri)}</div><select onchange="psMatchingAnswer('${q.id}','${esc(pair.kiri)}',this.value)" class="w-full min-h-[44px] rounded-panel bg-brand-surfaceCard border border-brand-border px-3 text-sm"><option value="">Pilih pasangan…</option>${choices.map(c=>`<option value="${esc(c)}" ${answers[pair.kiri]===c?'selected':''}>${esc(c)}</option>`).join('')}</select></div>`).join('')}</div></div>`;
       } else if (q.type === 'Benar/Salah') {
         const answers=Array.isArray(cur)?cur:[];
         bodyHtml=`<div class="space-y-3">${(q.options||[]).map((statement,i)=>`<div class="rounded-panel border border-brand-border p-3 bg-brand-surfaceLow"><p class="text-sm font-medium mb-2">${i+1}. ${psMedia(statement)}</p><div class="flex gap-2"><label class="flex-1 p-2 rounded bg-brand-surfaceCard border border-brand-border text-xs"><input type="radio" name="tf_${q.id}_${i}" ${answers[i]==='BENAR'?'checked':''} onchange="psTrueFalseAnswer('${q.id}',${i},'BENAR')"> Benar</label><label class="flex-1 p-2 rounded bg-brand-surfaceCard border border-brand-border text-xs"><input type="radio" name="tf_${q.id}_${i}" ${answers[i]==='SALAH'?'checked':''} onchange="psTrueFalseAnswer('${q.id}',${i},'SALAH')"> Salah</label></div></div>`).join('')}</div>`;
       } else if (q.type === 'Pilihan Ganda') {
         bodyHtml = `<div class="flex flex-col gap-2.5">` + (q.options || []).map(opt => {
           const checked = cur === opt;
-          return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}"><input type="radio" name="ex_${q.id}" ${checked ? 'checked' : ''} value="${esc(opt)}" onchange="setExamAnswer('${q.id}', this.value)" class="w-5 h-5 text-brand-primary" /><span class="${sizeCls}">${psMedia(opt)}</span></label>`;
+          return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}"><input type="radio" name="ex_${q.id}" ${checked ? 'checked' : ''} onchange="setExamAnswer('${q.id}', '${esc(opt)}')" class="w-5 h-5 text-brand-primary" /><span class="${sizeCls}">${psMedia(opt)}</span></label>`;
         }).join('') + `</div>`;
       } else if (q.type === 'Pilihan Ganda Kompleks') {
         const arr = Array.isArray(cur) ? cur : [];
         bodyHtml = `<div class="flex flex-col gap-2.5">` + (q.options || []).map(opt => {
           const checked = arr.includes(opt);
           return `<label class="min-h-[48px] p-3.5 rounded-panel border flex items-center gap-3 cursor-pointer ${checked ? 'border-brand-primary bg-brand-secondarySoft/50 font-semibold' : 'border-brand-border bg-brand-surfaceLow/60'}">
-            <input type="checkbox" ${checked ? 'checked' : ''} value="${esc(opt)}" onchange="toggleComplexOption('${q.id}', this.value)" class="w-5 h-5 rounded text-brand-primary" />
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleComplexOption('${q.id}', '${esc(opt)}')" class="w-5 h-5 rounded text-brand-primary" />
             <span class="${sizeCls}">${psMedia(opt)}</span>
           </label>`;
         }).join('') + `</div>`;
@@ -4902,7 +4901,6 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         ${bodyHtml}
       `;
       if(window.MathJax?.typesetPromise)window.MathJax.typesetPromise([document.getElementById('examQuestionViewport')]);
-      updateExamFinishState();
     }
 
     function toggleComplexOption(qId, opt) {
@@ -4938,53 +4936,12 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       notifyToast(`Permintaan ${type} dikirim ke pengawas ruang.`, 'info');
     }
 
-    function isExamQuestionAnswered(q) {
-      const v = state.exam.answers[q.id], opts = q.options || [];
-      const filled = x => x !== undefined && x !== null && String(x).trim() !== '';
-      const isOpt = x => opts.some(o => String(o) === String(x));
-      if (q.type === 'Menjodohkan') {
-        const pairs = opts.filter(x => x && typeof x === 'object');
-        if (pairs.length) return !!v && typeof v === 'object' && pairs.every(p => filled(v[p.kiri]));
-      }
-      if (q.type === 'Benar/Salah' && opts.length) return Array.isArray(v) && opts.every((_, i) => v[i] === 'BENAR' || v[i] === 'SALAH');
-      if (q.type === 'Pilihan Ganda' && opts.length) return filled(v) && isOpt(v);
-      if (q.type === 'Pilihan Ganda Kompleks' && opts.length) return Array.isArray(v) && v.some(isOpt);
-      return Array.isArray(v) ? v.length > 0 : filled(v);
-    }
-
-    function unansweredExamNumbers() {
-      return state.questions.map((q, i) => isExamQuestionAnswered(q) ? 0 : i + 1).filter(Boolean);
-    }
-
-    // Waktu habis: pengiriman tetap dibuka agar siswa tidak terkunci
-    function canFinishExam() {
-      return state.exam.remainingSec <= 0 || unansweredExamNumbers().length === 0;
-    }
-
-    function updateExamFinishState() {
-      const btn = document.getElementById('examFinishBtn');
-      if (!btn) return;
-      const locked = !canFinishExam();
-      btn.classList.toggle('opacity-50', locked);
-      btn.classList.toggle('cursor-not-allowed', locked);
-      btn.setAttribute('aria-disabled', locked ? 'true' : 'false');
-    }
-
-    function blockIncompleteExam() {
-      if (canFinishExam()) return false;
-      document.getElementById('examSubmitSummaryBox').classList.add('hidden');
-      notifyToast('Belum bisa selesai. Jawab dulu soal nomor: ' + unansweredExamNumbers().join(', ') + '.', 'warning');
-      return true;
-    }
-
-    function confirmStudentSubmission() {
-      if (!blockIncompleteExam()) finalizeStudentSubmission();
-    }
-
     function openExamSubmitSummary() {
-      if (blockIncompleteExam()) return;
       const total = state.questions.length;
-      const answered = state.questions.filter(isExamQuestionAnswered).length;
+      const answered = state.questions.filter(q => {
+        const v = state.exam.answers[q.id];
+        return Array.isArray(v) ? v.length > 0 : (v !== undefined && String(v).trim() !== '');
+      }).length;
       const doubts = Object.values(state.exam.doubts).filter(Boolean).length;
       const empty = total - answered;
       document.getElementById('examSummaryCounts').textContent = `Terjawab: ${answered} · Ragu-ragu: ${doubts} · Kosong: ${empty} (Total ${total} soal)`;
@@ -5637,7 +5594,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       { n: 'aiDrafts', sh: 'Draft_AI', k: ['ID'], wr: AG, dep: ['Draft_AI'], items: () => S().aiDrafts, row: i => ({ ID: i.id, Mapel: i.mapel, Bentuk: i.cat, Pertanyaan: i.stem, Status: i.status }), load: () => { S().aiDrafts = (D.Draft_AI || []).map(r => ({ id: r.ID, mapel: r.Mapel, cat: r.Bentuk, stem: r.Pertanyaan, status: r.Status })); } },
       { n: 'berita', sh: 'Berita_Acara', k: ['ID'], wr: AD, dep: ['Berita_Acara'], items: () => S().beritaAcara, row: i => ({ ID: i.id, Judul:i.title, Tanggal: i.date, Ruang: i.room, Pengawas: i.proctor, Kejadian: i.notes, Status: 'Final' }), load: () => { S().beritaAcara = (D.Berita_Acara || []).map(r => ({ id: r.ID, title:r.Judul, room: r.Ruang, proctor: r.Pengawas, date: r.Tanggal, notes: r.Kejadian })); } },
       { n: 'ann', sh: 'Pengumuman', k: ['ID'], wr: AD, dep: ['Pengumuman'], items: () => S().announcements, row: i => ({ ID: i.id, Waktu: i.time, Judul: 'Pengumuman', Isi: i.text, Target: i.scope, Status: 'Aktif' }), load: () => { S().announcements = (D.Pengumuman || []).filter(r => r.Status !== 'Dihapus').map(r => ({ id: r.ID, scope: r.Target, time: str(r.Waktu), text: r.Isi })); } },
-      { n: 'audit', sh: 'Log_Audit', k: ['Waktu'], wr: [], dep: ['Log_Audit'], items: () => [], row: i => i, load: () => { const a = D.Log_Audit || []; S().auditLogs = a.slice(-100).reverse().map(r => ({ ts: str(r.Waktu).slice(11, 16) + ' WIB', actor: r.Pengguna, action: r.Aksi + ' · ' + r.Rincian })); const gone = a.filter(r => r.Aksi === 'Hapus Backup').map(r => str(r.Rincian).split('|')[1]); S().backups = a.filter(r => r.Aksi === 'Backup Manual' && gone.indexOf(str(r.Rincian).split('|')[1]) < 0).reverse().map(r => ({ id: 'BK' + r.Waktu, label: str(r.Rincian).split('|')[0], fileId: str(r.Rincian).split('|')[1] || '', time: str(r.Waktu).replace('T', ' ').slice(0, 16) + ' UTC', size: 'Salinan Spreadsheet (Drive)' })); } },
+      { n: 'audit', sh: 'Log_Audit', k: ['Waktu'], wr: [], dep: ['Log_Audit'], items: () => [], row: i => i, load: () => { const a = D.Log_Audit || []; S().auditLogs = a.slice(-100).reverse().map(r => ({ ts: str(r.Waktu).slice(11, 16) + ' WIB', actor: r.Pengguna, action: r.Aksi + ' · ' + r.Rincian })); S().backups = a.filter(r => r.Aksi === 'Backup Manual').reverse().map(r => ({ id: 'BK' + r.Waktu, label: str(r.Rincian).split('|')[0], fileId: str(r.Rincian).split('|')[1] || '', time: str(r.Waktu).replace('T', ' ').slice(0, 16) + ' UTC', size: 'Salinan Spreadsheet (Drive)' })); } },
       { n: 'settings', sh: 'Pengaturan_Sistem', k: ['Kunci'], wr: AD, boot: true, dep: ['Pengaturan_Sistem'], items: () => ['schoolName', 'schoolYear', 'releaseMode', 'themeId', 'cornerStyle', 'kartuJudul', 'kartuSubjudul', 'kartuPanitia', 'kartuNamaPanitia'].map(k => ({ k: k, v: S()[k] })), row: i => ({ Kunci: i.k, Nilai: str(i.v) }), load: () => { const rows=D.Pengaturan_Sistem||[]; rows.forEach(r => { if(r.Kunci) S()[r.Kunci] = r.Nilai; }); const b=rows.find(r=>r.KepalaSekolah||r.Logo||r.KopSurat||r.TandaTangan)||rows[0]||{}; S().schoolPrincipal=b.KepalaSekolah||S().schoolPrincipal||''; S().schoolLogo=b.Logo||S().schoolLogo||''; S().schoolLetterhead=b.KopSurat||S().schoolLetterhead||''; S().schoolSignature=b.TandaTangan||S().schoolSignature||''; } }
     ];
     const snap = {}; let busy = false, again = false, timer = null, hydrating = false, dirty = false, pulling = false, needRender = false; const H = {};
@@ -5661,7 +5618,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         ms.forEach(m => {
           if (m.dep.length && !m.dep.every(d => D[d] !== undefined)) return;
           const empty = m.dep.length && m.dep.every(d => !(D[d] || []).length);
-          if (m.boot && empty && m.wr.includes(role()) && !(opt && opt.noBoot)) { boot[m.n] = true; return; }   // sheet kosong: unggah isi bawaan layar
+          if (m.boot && empty && m.wr.includes(role())) { boot[m.n] = true; return; }   // sheet kosong: unggah isi bawaan layar
           m.load();
         });
         MAPS.forEach(m => { if (boot[m.n]) snap[m.n] = {}; else if (!only || ms.includes(m) || m.n === 'rapor' || m.n === 'koreksi') rebase(m); });
@@ -5720,19 +5677,9 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     wrap('addTimeAllActive', (o, a) => adm() ? api('monitorBulk', { op: 'addTime', seconds: 600 }).then(() => { toast('+10 menit untuk seluruh peserta aktif.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger')) : o.apply(null, a));
     wrap('sendBroadcastFromMonitor', (o, a) => { const t = ($('monBroadcastInput') || {}).value; if (adm() && t && t.trim()) api('monitorBulk', { op: 'broadcast', text: t.trim() }).catch(e => toast(e.message, 'danger')); return o.apply(null, a); });
     wrap('handleHelpRequest', (o, a) => { const h = (S().helpQueue || []).find(x => x.id === a[0]), r = o.apply(null, a); if (adm() && a[1] && h) api('adminAction', { subAction: 'unlock', targetKode: h.code }).catch(() => { }); return r; });
-    let backupBusy = false;
-    const reloadBackups = async () => { await hydrate(['audit']); window.renderBackupSnapshots(); window.renderAuditLogs(); };
-    // Satu proses backup/restore/hapus dalam satu waktu; sinkron otomatis ditahan selama proses
-    async function backupJob(fn) {
-      if (backupBusy) return toast('Proses backup sebelumnya masih berjalan.', 'warning');
-      backupBusy = true;
-      try { await flush(); while (busy) await new Promise(r => setTimeout(r, 100)); busy = true; try { await fn(); } finally { busy = false; } }
-      catch (e) { toast(e.message, 'danger'); }
-      finally { backupBusy = false; }
-    }
     wrap('createManualBackupNow', (o, a) => {
       if (!adm()) return o.apply(null, a);
-      return backupJob(async () => { toast('Membuat backup... mohon tunggu.', 'info'); const r = await api('backupDatabase'); await reloadBackups(); toast('Backup tersimpan di Google Drive: ' + r.backupName, 'success'); });
+      return api('backupDatabase').then(r => { S().backups.unshift({ id: 'BK' + Date.now(), label: r.backupName, time: new Date().toLocaleString('id-ID') + ' WIB', size: 'Salinan Spreadsheet (Drive)', fileId: r.id }); window.persistState(); window.renderBackupSnapshots(); toast('Backup tersimpan di Google Drive: ' + r.backupName, 'success'); }).catch(e => toast(e.message, 'danger'));
     });
     setInterval(() => { if (on() && role() !== 'siswa' && S().currentView === 'monitoring' && !document.hidden) refreshMon().catch(() => { }); }, 45000);
 
@@ -5765,23 +5712,12 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     window.phelasRestore = async id => {
       if (!adm()) return;
       if (!confirm('Pulihkan SEMUA data dari backup ini? Sistem membuat salinan pengaman otomatis lebih dulu. Peserta yang sedang ujian bisa terdampak.')) return;
-      await backupJob(async () => {
-        toast('Memulihkan data... mohon tunggu.', 'info');
-        const r = await api('restoreBackup', { backupId: id });
-        clearTimeout(timer); timer = null;
-        await hydrate(null, { noBoot: true });
-        window.persistState(); window.__baseNav(S().currentView);
-        toast('Restore selesai (' + r.restored + ' sheet). Pengaman: ' + r.safetyName, 'success');
-      });
-    };
-    window.phelasDeleteBackup = async id => {
-      if (!adm()) return;
-      if (!confirm('Hapus backup ini? File dipindahkan ke Sampah Google Drive.')) return;
-      await backupJob(async () => { const r = await api('deleteBackup', { backupId: id }); await reloadBackups(); toast('Backup dihapus: ' + r.name, 'success'); });
+      try { toast('Memulihkan data... mohon tunggu.', 'info'); const r = await api('restoreBackup', { backupId: id }); toast('Restore selesai (' + r.restored + ' sheet). Pengaman: ' + r.safetyName, 'success'); await hydrate(); window.__baseNav(S().currentView); }
+      catch (e) { toast(e.message, 'danger'); }
     };
     wrap('renderBackupSnapshots', (o, a) => {
       const r = o.apply(null, a), el = $('backupSnapshotsList');
-      if (adm() && el) el.innerHTML = S().backups.filter(b => b.fileId).map(b => '<div class="p-3 rounded-btn bg-brand-surfaceLow flex items-center justify-between gap-2"><div><p class="font-semibold">' + esc(b.label) + '</p><p class="text-brand-muted font-mono">' + esc(b.time) + ' · ' + esc(b.size) + '</p></div>' + '<div class="flex gap-1.5 shrink-0"><button type="button" onclick="phelasRestore(\'' + esc(b.fileId) + '\')" class="px-3 py-1 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Restore</button><button type="button" onclick="phelasDeleteBackup(\'' + esc(b.fileId) + '\')" class="px-3 py-1 rounded-btn bg-danger-container text-danger-onContainer font-semibold">Hapus</button></div></div>').join('') || '<p class="text-brand-muted">Belum ada backup.</p>';
+      if (adm() && el) el.innerHTML = S().backups.map(b => '<div class="p-3 rounded-btn bg-brand-surfaceLow flex items-center justify-between gap-2"><div><p class="font-semibold">' + esc(b.label) + '</p><p class="text-brand-muted font-mono">' + esc(b.time) + ' · ' + esc(b.size) + '</p></div>' + (b.fileId ? '<button type="button" onclick="phelasRestore(\'' + esc(b.fileId) + '\')" class="px-3 py-1 rounded-btn bg-brand-secondarySoft text-brand-onSecondarySoft font-semibold">Restore</button>' : '') + '</div>').join('');
       return r;
     });
 
@@ -6546,8 +6482,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     function psPickImage(idx,event){const f=event.target.files?.[0];if(f){if(psTarget()?.idx===idx&&event.target.parentElement.textContent.trim()!=='Ganti')psImageAtCursor(f);else psSetImageFromBlob(idx,f);}event.target.value='';}
     function psDropImage(idx,event){event.preventDefault();const f=event.dataTransfer?.files?.[0];if(f)psSetImageFromBlob(idx,f);}
     function psRemoveImage(idx){state.paketBuilder.items[idx].GambarURL='';psRenderItems();psMarkDirty();psPersistLocal();}
-    function psTrueFalseAnswer(qid,index,value){const cur=Array.isArray(state.exam.answers[qid])?state.exam.answers[qid]:[];cur[index]=value;state.exam.answers[qid]=cur;persistState();updateExamFinishState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class=\"w-2 h-2 rounded-full bg-success\"></span> Tersimpan Lokal · Antre Batch Sync';}
-    function psMatchingAnswer(qid,left,right){const cur=state.exam.answers[qid]&&typeof state.exam.answers[qid]==='object'?state.exam.answers[qid]:{};cur[left]=right;state.exam.answers[qid]=cur;persistState();updateExamFinishState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';}
+    function psTrueFalseAnswer(qid,index,value){const cur=Array.isArray(state.exam.answers[qid])?state.exam.answers[qid]:[];cur[index]=value;state.exam.answers[qid]=cur;persistState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class=\"w-2 h-2 rounded-full bg-success\"></span> Tersimpan Lokal · Antre Batch Sync';}
+    function psMatchingAnswer(qid,left,right){const cur=state.exam.answers[qid]&&typeof state.exam.answers[qid]==='object'?state.exam.answers[qid]:{};cur[left]=right;state.exam.answers[qid]=cur;persistState();const el=document.getElementById('examSyncIndicator');if(el)el.innerHTML='<span class="w-2 h-2 rounded-full bg-success"></span> Tersimpan Lokal · Antre Batch Sync';}
     function psDraftQuestionFromRow(r){
   const opts=(()=>{try{return JSON.parse(r.OpsiJSON||'[]')}catch(e){return[]}})(),
         keys=String(r.Kunci||'').split(',').map(x=>x.trim().toUpperCase());
@@ -7213,6 +7149,7 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
           if(keys.some(k=>(k.charCodeAt(0)-65)>=(x.Opsi||[]).length||!plain((x.Opsi||[])[k.charCodeAt(0)-65])))return 'Butir nomor '+n+': kunci menunjuk opsi yang kosong atau sudah dihapus.';
         }
         if(x.Bentuk==='Isian Singkat'&&!String(x.Kunci||'').trim())return 'Butir nomor '+n+': kunci isian singkat belum diisi.';
+        if(x.Bentuk==='Uraian'&&(!String(x.KunciIdeal||'').trim()||!String(x.Rubrik||'').trim()))return 'Butir nomor '+n+': kunci ideal dan rubrik uraian wajib diisi.';
         if(x.Bentuk==='Benar/Salah'&&(!x.Pernyataan||x.Pernyataan.length<2||x.Pernyataan.some(p=>!String(p.teks||'').trim())))return 'Butir nomor '+n+': minimal dua pernyataan dan semuanya harus terisi.';
         if(x.Bentuk==='Menjodohkan'&&(!x.Pasangan||x.Pasangan.filter(p=>String(p.kiri||'').trim()&&String(p.kanan||'').trim()).length<2))return 'Butir nomor '+n+': isi minimal dua pasangan lengkap.';
       }
