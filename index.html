@@ -7463,7 +7463,7 @@ function psResizeBox(input, idx) {
       const i = d.rows.indexOf(x);
       return `<details class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><summary class="cursor-pointer text-xs"><b>${esc(x.nama)}</b> · Kelas ${esc(x.kelas)} · ${esc(x.status)} · Nilai ${x.nilai === null ? '—' : esc(x.nilai)}</summary>
         <div class="mt-2 flex flex-col gap-2">${d.questions.map((q, n) => `<div class="text-xs"><p class="font-semibold">${n + 1}. ${esc(psPlain(q.pertanyaan))}</p><p>${mark(x, q)}${psMedia(psAnswerText(x.jawaban[q.id]))}</p></div>`).join('')}
-        <button type="button" onclick="psResetResponses([${i}])" class="w-fit px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px] font-semibold">Reset jawaban siswa ini</button></div></details>`;
+        ${state.currentRole === 'admin' ? `<button type="button" onclick="psResetResponses([${i}])" class="w-fit px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px] font-semibold">Reset jawaban siswa ini</button>` : ''}</div></details>`;
     }).join('');
     else content = d.questions.map((q, n) => {
       const tally = {}; rows.forEach(x => { const t = psAnswerText(x.jawaban[q.id]); (tally[t] = tally[t] || []).push(x); });
@@ -7473,7 +7473,7 @@ function psResizeBox(input, idx) {
       <div class="flex items-start justify-between gap-2"><div><h3 class="font-headline text-lg">${esc(d.judul || 'Paket Soal')}</h3><p class="text-xs text-brand-muted">${esc(d.mapel || '')} · ${rows.length} jawaban</p></div><button type="button" onclick="document.getElementById('psRespModal').remove()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Tutup</button></div>
       <div class="flex flex-wrap items-center gap-2">${tabBtn('siswa', 'Per Siswa')}${tabBtn('soal', 'Per Soal')}
         <select onchange="psResp.kelas=this.value;psRenderResponses()" class="min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs"><option value="">Semua Kelas</option>${classes.map(c => `<option value="${esc(c)}" ${c === psResp.kelas ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
-        <button type="button" onclick="psResetResponses(null)" class="ml-auto px-3 py-1.5 rounded-btn bg-danger-container text-danger-onContainer text-xs font-semibold">Reset Semua${psResp.kelas ? ' Kelas ' + esc(psResp.kelas) : ''}</button></div>
+        ${state.currentRole === 'admin' ? `<button type="button" onclick="psResetResponses(null)" class="ml-auto px-3 py-1.5 rounded-btn bg-danger-container text-danger-onContainer text-xs font-semibold">Reset Semua${psResp.kelas ? ' Kelas ' + esc(psResp.kelas) : ''}</button>` : ''}</div>
       ${content}</div>`;
   }
   async function psResetResponses(indexes) {
