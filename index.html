@@ -4017,15 +4017,15 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const img=new Image();img.onload=()=>{const side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2,canvas=document.createElement('canvas');canvas.width=Math.min(1200,side);canvas.height=Math.min(1200,side);const ctx=canvas.getContext('2d');ctx.drawImage(img,sx,sy,side,side,0,0,canvas.width,canvas.height);window.__questionImageData=canvas.toDataURL('image/jpeg',0.82);document.getElementById('bqImagePreview').innerHTML='<img alt="Gambar setelah crop" class="max-h-40 rounded-panel border border-brand-border" src="'+window.__questionImageData+'">';};img.src=src;
     }
     // ----- template & impor soal -----
-    const PS_TPL_COLS = ['Kategori','Bentuk','Stimulus','Pertanyaan','Opsi A','Opsi B','Opsi C','Opsi D','Opsi E','Kunci','Pasangan','Kunci Ideal','Rubrik','Bobot','Pembahasan','GambarURL'];
+    const PS_TPL_COLS = ['Kategori','Bentuk','Pertanyaan','Opsi A','Opsi B','Opsi C','Opsi D','Opsi E','Kunci','Pasangan','Kunci Ideal','Rubrik','Bobot','Pembahasan','GambarURL'];
     function psTemplateSamples() {
       return [
-        {Kategori:'Literasi',Bentuk:'PG',Stimulus:'Perpustakaan sekolah dibuka pukul 07.00–14.00.',Pertanyaan:'Kapan perpustakaan mulai dibuka?','Opsi A':'06.00','Opsi B':'07.00','Opsi C':'08.00','Opsi D':'09.00',Kunci:'B',Bobot:15},
-        {Kategori:'Numerasi',Bentuk:'PGK',Stimulus:'Data: 2, 4, 6, 8.',Pertanyaan:'Pilih semua pernyataan yang benar tentang data tersebut.','Opsi A':'Semua bilangan genap','Opsi B':'Jumlahnya 20','Opsi C':'Rata-ratanya 4','Opsi D':'Nilai terbesar 8',Kunci:'A,B,D',Bobot:15},
+        {Kategori:'Literasi',Bentuk:'PG',Pertanyaan:'Perpustakaan sekolah dibuka pukul 07.00–14.00. Kapan perpustakaan mulai dibuka?','Opsi A':'06.00','Opsi B':'07.00','Opsi C':'08.00','Opsi D':'09.00',Kunci:'B',Bobot:15},
+        {Kategori:'Numerasi',Bentuk:'PGK',Pertanyaan:'Perhatikan data: 2, 4, 6, 8. Pilih semua pernyataan yang benar tentang data tersebut.','Opsi A':'Semua bilangan genap','Opsi B':'Jumlahnya 20','Opsi C':'Rata-ratanya 4','Opsi D':'Nilai terbesar 8',Kunci:'A,B,D',Bobot:15},
         {Kategori:'Literasi',Bentuk:'BS',Pertanyaan:'Tentukan benar atau salah untuk setiap pernyataan.','Opsi A':'Air murni membeku pada 0°C','Opsi B':'Matahari terbit dari barat',Kunci:'BENAR,SALAH',Bobot:15},
         {Kategori:'Numerasi',Bentuk:'JODOH',Pertanyaan:'Jodohkan operasi hitung dengan hasilnya.',Pasangan:'2 × 3 = 6; 4 × 2 = 8; 5 × 2 = 10',Bobot:15},
         {Kategori:'Literasi',Bentuk:'ISIAN',Pertanyaan:'Sinonim kata “cermat” adalah _____.',Kunci:'teliti',Bobot:15},
-        {Kategori:'Numerasi',Bentuk:'URAIAN',Stimulus:'Persegi panjang memiliki panjang 8 cm dan lebar 5 cm.',Pertanyaan:'Jelaskan cara menghitung luasnya.','Kunci Ideal':'Luas = 8 × 5 = 40 cm².',Rubrik:'Rumus benar; substitusi benar; hasil dan satuan benar.',Bobot:25}
+        {Kategori:'Numerasi',Bentuk:'URAIAN',Pertanyaan:'Persegi panjang memiliki panjang 8 cm dan lebar 5 cm. Jelaskan cara menghitung luasnya.','Kunci Ideal':'Luas = 8 × 5 = 40 cm².',Rubrik:'Rumus benar; substitusi benar; hasil dan satuan benar.',Bobot:25}
       ];
     }
     const PS_TPL_GUIDE = [
@@ -4037,14 +4037,14 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       'ISIAN: tulis satu jawaban yang tepat pada Kunci.',
       'URAIAN: Kunci Ideal dan Rubrik opsional (boleh dikosongkan).',
       'Bobot: total bobot satu paket harus tepat 100 saat dipublikasikan.',
-      'Stimulus, Pembahasan, dan GambarURL opsional.',
+      'Teks bacaan ditulis langsung di Pertanyaan. Pembahasan dan GambarURL opsional.',
       'Hapus contoh soal sebelum mengisi soal Anda, lalu periksa hasil impor di Builder.'
     ];
     function downloadQuestionTemplate(kind) {
       const samples = psTemplateSamples();
       if (kind === 'xlsx' && window.XLSX) {
         const wb = XLSX.utils.book_new();
-        const sheet = rows => { const ws = XLSX.utils.json_to_sheet(rows, { header: PS_TPL_COLS }); ws['!cols'] = PS_TPL_COLS.map(c => ({ wch: ['Stimulus','Pertanyaan','Pasangan','Kunci Ideal','Rubrik'].includes(c) ? 36 : 14 })); return ws; };
+        const sheet = rows => { const ws = XLSX.utils.json_to_sheet(rows, { header: PS_TPL_COLS }); ws['!cols'] = PS_TPL_COLS.map(c => ({ wch: ['Pertanyaan','Pasangan','Kunci Ideal','Rubrik'].includes(c) ? 36 : 14 })); return ws; };
         XLSX.utils.book_append_sheet(wb, sheet(samples), 'Template_Soal');
         XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['PETUNJUK TEMPLATE SOAL']].concat(PS_TPL_GUIDE.map(x => [x]))), 'Petunjuk');
         XLSX.writeFile(wb, 'Template_Resmi_Soal_PHELAS.xlsx'); return;
@@ -4059,7 +4059,6 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         samples.forEach((q, i) => {
           add('');
           add((i + 1) + '. [' + q.Kategori.toUpperCase() + '] [' + q.Bentuk + ']', true);
-          if (q.Stimulus) add('Stimulus: ' + q.Stimulus);
           add('Pertanyaan: ' + q.Pertanyaan);
           ['A','B','C','D','E'].forEach((L, n) => { if (q['Opsi ' + L]) add(q.Bentuk === 'BS' ? 'Pernyataan ' + (n + 1) + ': ' + q['Opsi ' + L] : L + '. ' + q['Opsi ' + L]); });
           if (q.Pasangan) add('PASANGAN: ' + q.Pasangan);
@@ -7385,14 +7384,18 @@ function psResizeBox(input, idx) {
     const ALWAYS = /^(login|submitExam|backupDatabase|restoreBackup|deleteBackup|publishQuestionPackage|getStudentExamPackage|generateRaporPDF|generateAISoal|gradeEssayAI|regenerateStudentCodes)$/;
     let count = 0, timer = null;
     const box = () => document.getElementById('phelasBusy');
+    // Hanya tampil sekejap (maks. ±0,6 detik); proses tetap berjalan di belakang layar
+    let limit = null;
+    const hide = () => { clearTimeout(timer); clearTimeout(limit); timer = limit = null; box().style.display = 'none'; };
     function start() {
       count++;
-      if (!timer && box().style.display !== 'flex') timer = setTimeout(() => { timer = null; if (count) box().style.display = 'flex'; }, 200); // proses sangat cepat tidak berkedip
+      hide();
+      timer = setTimeout(() => { box().style.display = 'flex'; }, 150); // proses sangat cepat tidak berkedip
+      limit = setTimeout(hide, 750);
       let ended = false;
       return () => {
         if (ended) return; ended = true;
-        count--;
-        setTimeout(() => { if (!count) { clearTimeout(timer); timer = null; box().style.display = 'none'; } }, 150);
+        if (!--count) hide();
       };
     }
     window.phelasBusy = (action, quiet) => {
