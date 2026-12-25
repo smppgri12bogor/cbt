@@ -7285,7 +7285,9 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
         const ids=items.map(x=>x.ID_Soal).filter(Boolean);
         const r=await window.phelasApi('publishQuestionPackage',{packageId:state.paketBuilder.idPaket,judul:title,mapel,kelas:classes,tanggal,jamMulai,jamSelesai,examToken:document.getElementById('psPubToken').value.trim().toUpperCase(),modeRilis:document.getElementById('psPubRilis').value,durasiMenit:durasi,questionIds:ids});
         document.getElementById('psPublishModal').classList.add('hidden');state.paketBuilder.idPaket=r.idPaket;await psLoadBankData();await refreshSchedulesFromServer();notifyToast('Paket '+r.idPaket+' diterbitkan untuk '+r.jumlahKelas+' kelas. Jadwal masuk ke Daftar Jadwal Asesmen.','success');
-        const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
+
+        // const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
+        
       }catch(e){notifyToast('Gagal publikasi: '+e.message,'error');}
       finally{psSetPublishBusy(false);}
     }
