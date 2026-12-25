@@ -5796,6 +5796,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (!adm()) return;
       if (!confirm('Pulihkan SEMUA data dari backup ini? Sistem membuat salinan pengaman otomatis lebih dulu. Peserta yang sedang ujian bisa terdampak.')) return;
       if (restoring) return;
+      const done = window.phelasBusy('restoreBackup');
       try {
         toast('Memulihkan data... mohon tunggu.', 'info');
         await saveAllNow();
@@ -5808,7 +5809,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         toast('Restore selesai (' + r.restored + ' sheet). Pengaman: ' + r.safetyName, 'success');
       }
       catch (e) { toast(e.message, 'danger'); }
-      finally { restoring = false; }
+      finally { restoring = false; done(); }
     };
     window.phelasDeleteBackup = async id => {
       if (!adm() || restoring) return;
@@ -7380,27 +7381,23 @@ function psResizeBox(input, idx) {
   <div id="phelasBusy" role="status" aria-live="polite"><i></i><span>Harap Tunggu…</span></div>
   <script>
   (function () {
-    // Proses latar belakang otomatis: tidak perlu ditampilkan
-    const SILENT = /^(audit|syncStudentAnswers|getExamQuestions|reportViolation|crudImport|crudDelete|saveQuestionBatch)$/;
     // Proses penting: selalu ditampilkan
     const ALWAYS = /^(login|submitExam|backupDatabase|restoreBackup|deleteBackup|publishQuestionPackage|getStudentExamPackage|generateRaporPDF|generateAISoal|gradeEssayAI|regenerateStudentCodes)$/;
-    let count = 0, lastAct = Date.now(), lastEnd = 0, timer = null;
+    let count = 0, timer = null;
     const box = () => document.getElementById('phelasBusy');
-    ['click', 'change', 'submit'].forEach(t => document.addEventListener(t, () => { lastAct = Date.now(); }, true));
-    document.addEventListener('keydown', e => { if (e.key === 'Enter') lastAct = Date.now(); }, true);
     function start() {
       count++;
       if (!timer && box().style.display !== 'flex') timer = setTimeout(() => { timer = null; if (count) box().style.display = 'flex'; }, 200); // proses sangat cepat tidak berkedip
       let ended = false;
       return () => {
         if (ended) return; ended = true;
-        count--; lastEnd = Date.now();
+        count--;
         setTimeout(() => { if (!count) { clearTimeout(timer); timer = null; box().style.display = 'none'; } }, 150);
       };
     }
     window.phelasBusy = (action, quiet) => {
-      const now = Date.now(), name = String(action || '');
-      const show = !quiet && !SILENT.test(name) && (ALWAYS.test(name) || count > 0 || now - lastAct < 1500 || now - lastEnd < 500);
+      const name = String(action || '');
+      const show = !quiet && ALWAYS.test(name); // hanya proses penting; muat data latar tidak ditampilkan
       return show ? start() : () => { };
     };
     // Impor file soal dibaca di perangkat, jadi ditandai terpisah
