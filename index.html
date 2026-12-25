@@ -5648,7 +5648,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           const meanField = field => { const vals=mine.map(r=>r[field]).filter(v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number); return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null; };
           sc.obj=meanField('SkorOtomatis'); sc.essay=meanField('SkorUraian'); sc.final=meanField('NilaiAkhir');
           tg.forEach(j => {
-            if (multi && !String(j.Kelas||'').match(new RegExp('(^|[,; ]+)'+g+'([,; ]+|$)'))) return;
+            const kl = str(j && j.Kelas).split(/[,;]+/).map(x => x.trim().toLowerCase()).filter(Boolean);
+            if (multi && kl.length && !kl.includes(str(a.Kelas).trim().toLowerCase()) && !kl.includes(g)) return;
             const cur = mine.find(r => j && r.ID_Jadwal === j.ID_Jadwal) || {}, pr = str(cur.Progres || '0/0').split('/').map(num), p = rap[a.Kode] || {}, k = (j && kor[a.Kode + '|' + j.ID_Jadwal]) || {};
             let st = cur.StatusUjian || 'Belum Login';
             if (a.Status === 'Terkunci') st = 'Terkunci'; else if (st === 'Mengerjakan' && cur.WaktuKirim && now - Date.parse(cur.WaktuKirim) > 8 * 60000) st = 'Terputus';
@@ -7285,9 +7286,7 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
         const ids=items.map(x=>x.ID_Soal).filter(Boolean);
         const r=await window.phelasApi('publishQuestionPackage',{packageId:state.paketBuilder.idPaket,judul:title,mapel,kelas:classes,tanggal,jamMulai,jamSelesai,examToken:document.getElementById('psPubToken').value.trim().toUpperCase(),modeRilis:document.getElementById('psPubRilis').value,durasiMenit:durasi,questionIds:ids});
         document.getElementById('psPublishModal').classList.add('hidden');state.paketBuilder.idPaket=r.idPaket;await psLoadBankData();await refreshSchedulesFromServer();notifyToast('Paket '+r.idPaket+' diterbitkan untuk '+r.jumlahKelas+' kelas. Jadwal masuk ke Daftar Jadwal Asesmen.','success');
-
-        // const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
-        
+        const footerStatus=document.getElementById('psFooterStatus');if(footerStatus)footerStatus.textContent='Paket '+r.idPaket+' · '+r.jumlahSoal+' butir · '+r.jumlahKelas+' kelas.';
       }catch(e){notifyToast('Gagal publikasi: '+e.message,'error');}
       finally{psSetPublishBusy(false);}
     }
