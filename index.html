@@ -1042,6 +1042,33 @@ main,
 
       </section>
 
+      <section id="view-remedial" class="spa-view hidden flex flex-col gap-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-headline text-xl sm:text-2xl">Remedial</h2>
+            <p class="text-xs text-brand-muted">Siswa dengan nilai di bawah KKM per mata pelajaran sesuai cakupan Anda.</p>
+          </div>
+          <button type="button" onclick="exportRemedialExcel()" class="min-h-[40px] px-4 py-2 rounded-btn bg-success-container text-success-onContainer text-xs font-semibold">ToExcel</button>
+        </div>
+        <div class="rounded-card bg-brand-surfaceCard border border-brand-border/70 p-4 shadow-sm flex flex-col gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <input id="remSearch" type="search" oninput="renderRemedial()" placeholder="Cari nama atau kode..." class="flex-1 min-w-[180px] min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs" />
+            <select id="remKelas" onchange="renderRemedial()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs"></select>
+            <select id="remMapel" onchange="renderRemedial()" class="min-h-[38px] rounded-btn bg-brand-surfaceLow border border-brand-border px-3 text-xs"></select>
+            <button type="button" onclick="loadRemedial()" class="min-h-[36px] px-3 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Muat Ulang</button>
+          </div>
+          <div id="remAdminBar" class="hidden flex flex-wrap items-center gap-2">
+            <button type="button" onclick="remedialAction('open')" class="min-h-[38px] px-3.5 rounded-btn bg-brand-primary text-brand-onPrimary text-xs font-semibold">Ulang Kerjakan (terpilih)</button>
+            <button type="button" onclick="remedialAction('cancel')" class="min-h-[38px] px-3.5 rounded-btn bg-brand-surfaceHigh border border-brand-border text-xs font-semibold">Batalkan Remedial (terpilih)</button>
+            <span id="remSelInfo" class="text-xs text-brand-muted"></span>
+          </div>
+          <div class="overflow-x-auto"><table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-brand-surfaceLow text-brand-muted uppercase"><tr><th id="remChkTh" class="p-2.5 w-8"><input type="checkbox" id="remAll" onchange="remedialSelectAll(this.checked)" aria-label="Pilih semua"></th><th class="p-2.5">Nama Siswa</th><th class="p-2.5">Kelas</th><th class="p-2.5">Mata Pelajaran</th><th class="p-2.5">Nilai</th><th class="p-2.5">KKM</th><th class="p-2.5">Status</th></tr></thead>
+            <tbody id="remBody"><tr><td colspan="7" class="p-3 text-center text-brand-muted">Memuat data...</td></tr></tbody>
+          </table></div>
+        </div>
+      </section>
+
       <section id="view-admin-berita" class="spa-view hidden flex flex-col gap-5">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div><h2 class="font-headline text-xl sm:text-2xl">Berita Acara Pelaksanaan Ujian</h2><p class="text-xs text-brand-muted">Form berita acara pelaksanaan asesmen berbasis format administrasi ANBK: identitas, kehadiran, pengawas, kejadian, dan pengesahan.</p></div>
@@ -2123,6 +2150,7 @@ function writeResponsesBatch_(sessionId, rows) {
               
               { view: 'rekap', subTab: 'leger', label: 'Hasil Kelas Diampu', icon: 'leaderboard', color: 'text-success' },
               { view: 'belum-ujian', label: 'BELUM UJIAN', icon: 'pending_actions', color: 'text-warning' },
+              { view: 'remedial', label: 'Remedial', icon: 'replay', color: 'text-danger' },
               { view: 'monitoring', label: 'Monitoring', icon: 'visibility', color: 'text-danger', badge: 'LIVE' },
               { view: 'rapor', label: 'Data & Cetak Rapor A4', icon: 'print', color: 'text-brand-secondary' }
             ]
@@ -2168,6 +2196,7 @@ function writeResponsesBatch_(sessionId, rows) {
           items: [
             { view: 'rekap', subTab: 'leger', label: 'Rekap, Leger & Analisis', icon: 'leaderboard', color: 'text-success' },
             { view: 'belum-ujian', label: 'BELUM UJIAN', icon: 'pending_actions', color: 'text-warning' },
+            { view: 'remedial', label: 'Remedial', icon: 'replay', color: 'text-danger' },
             { view: 'rapor', label: 'Cetak Rapor A4', icon: 'print', color: 'text-info' }
           ]
         },
@@ -2305,6 +2334,7 @@ function writeResponsesBatch_(sessionId, rows) {
       if (viewName === 'monitoring') renderMonitoringTable();
       if (viewName === 'rekap') { renderRekapModule(true); loadItemAnalysis(); loadDomainDiagnostics(); if (subTab) switchRekapSubTab(subTab); }
       if (viewName === 'belum-ujian') loadWaliExamProgress();
+      if (viewName === 'remedial') loadRemedial();
       if (viewName === 'admin-berita') { populateBeritaAcaraInputs(); loadBeritaAcaraFromServer(); }
       if (viewName === 'admin-pengumuman') renderAnnouncementsList();
       if (viewName === 'admin-backup') { renderBackupSnapshots(); renderAuditLogs(); }
@@ -3289,7 +3319,7 @@ async function printStudentCards(side = 'front', size = 'A1') {
       document.getElementById('adminMonitorMassToolbar').classList.toggle('hidden', !isAdmin);
       document.getElementById('monActionTh').classList.toggle('hidden', !isAdmin);
 
-      const all = state.monitoring;
+      const all = state.monitoring.filter(x => x.inScope !== false);
       document.getElementById('cntMonTotal').textContent = all.length;
       document.getElementById('cntMonIdle').textContent = all.filter(x => x.status === 'Belum Login').length;
       document.getElementById('cntMonActive').textContent = all.filter(x => x.status === 'Mengerjakan').length;
@@ -3336,7 +3366,7 @@ async function printStudentCards(side = 'front', size = 'A1') {
           ${isAdmin ? `<td class="px-4 py-3 text-right whitespace-nowrap text-xs">
             <button type="button" onclick="execMonitorAction('${x.id}','reset')" class="text-brand-primary font-semibold hover:underline">Reset Login</button> ·
             <button type="button" onclick="execMonitorAction('${x.id}','time')" class="text-info font-semibold hover:underline">+5m</button> ·
-            <button type="button" onclick="execMonitorAction('${x.id}','lock')" class="text-warning font-semibold hover:underline">${x.status === 'Terkunci' ? 'Buka' : 'Kunci'}</button> ·
+            <button type="button" onclick="execMonitorAction('${x.id}','lock')" class="text-warning font-semibold hover:underline">${(x.locked || x.status === 'Terkunci') ? 'Buka' : 'Kunci'}</button> ·
             <button type="button" onclick="execMonitorAction('${x.id}','finish')" class="text-danger font-semibold hover:underline">Paksa Selesai</button> ·
             <button type="button" onclick="if(confirm('Reset jawaban peserta ini hanya untuk jadwal yang sedang dipantau? Jawaban pada jadwal/paket lain tetap aman.'))execMonitorAction('${x.id}','answers')" class="text-brand-secondary font-semibold hover:underline">Reset Jawaban</button>
           </td>` : ''}
@@ -4010,53 +4040,72 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const img=new Image();img.onload=()=>{const side=Math.min(img.width,img.height),sx=(img.width-side)/2,sy=(img.height-side)/2,canvas=document.createElement('canvas');canvas.width=Math.min(1200,side);canvas.height=Math.min(1200,side);const ctx=canvas.getContext('2d');ctx.drawImage(img,sx,sy,side,side,0,0,canvas.width,canvas.height);window.__questionImageData=canvas.toDataURL('image/jpeg',0.82);document.getElementById('bqImagePreview').innerHTML='<img alt="Gambar setelah crop" class="max-h-40 rounded-panel border border-brand-border" src="'+window.__questionImageData+'">';};img.src=src;
     }
     function downloadQuestionTemplate(kind) {
-      const guideRows = [
-        ['PETUNJUK TEMPLATE SOAL PHELAS CBT','','','','','','','',''],
-        ['Isi satu baris untuk satu butir soal. Kategori wajib Literasi atau Numerasi.','','','','','','','',''],
-        ['Bentuk soal yang didukung: PG, PGK, BS, JODOH, ISIAN, URAIAN.','','','','','','','',''],
-        ['PG: Opsi berisi A|B|C|D; Kunci satu huruf, contoh B.','','','','','','','',''],
-        ['PGK: Opsi berisi A|B|C|D; Kunci beberapa huruf dipisah koma, contoh A,C.','','','','','','','',''],
-        ['BS: Opsi berisi pernyataan dipisah |; Kunci BENAR atau SALAH untuk setiap pernyataan, urut dan dipisah koma.','','','','','','','',''],
-        ['JODOH: isi kolom Pasangan sebagai JSON array objek kiri/kanan; minimal dua pasangan.','','','','','','','',''],
-        ['ISIAN: tulis jawaban tepat pada kolom Kunci; pisahkan alternatif jawaban dengan tanda | bila diperlukan.','','','','','','','',''],
-        ['URAIAN: Kunci Ideal dan Rubrik opsional (membantu penskoran).','','','','','','','',''],
-        ['Stimulus opsional; gunakan bila bacaan/data/gambar menjadi dasar pertanyaan.','','','','','','','',''],
-        ['Setelah impor, periksa kembali semua draf di Builder Paket Soal sebelum diterbitkan.','','','','','','','','']
+      const guide = [
+        'Satu butir soal = satu baris. Format mengikuti Builder Paket Soal (tanpa Stimulus: bacaan/data ditulis langsung di Pertanyaan).',
+        'Bentuk: PG, PGK, BS, JODOH, ISIAN, URAIAN. Kategori: Literasi atau Numerasi.',
+        'Bobot: total seluruh soal dalam satu paket harus tepat 100.',
+        'PG: isi Opsi A–E seperlunya; Kunci satu huruf, contoh B.',
+        'PGK: Kunci beberapa huruf dipisah koma, contoh A,C.',
+        'BS: Opsi A–E diisi pernyataan; Kunci BENAR/SALAH urut, dipisah koma.',
+        'JODOH: tiap kolom Opsi diisi satu pasangan dengan format  kiri = kanan.',
+        'ISIAN: tulis jawaban tepat pada Kunci.',
+        'URAIAN: Kunci Ideal dan Rubrik opsional.'
       ];
-      const sampleRows = [
-        {Kategori:'Literasi',Bentuk:'PG',Stimulus:'Bacaan: Perpustakaan sekolah dibuka pukul 07.00–14.00.',Pertanyaan:'Kapan perpustakaan mulai dibuka?',Opsi:'A. 06.00|B. 07.00|C. 08.00|D. 09.00',Kunci:'B','Kunci Ideal':'',Rubrik:'',Pasangan:''},
-        {Kategori:'Numerasi',Bentuk:'PGK',Stimulus:'Data: 2, 4, 6, 8.',Pertanyaan:'Pilih semua pernyataan yang benar tentang data tersebut.',Opsi:'A. Semua bilangan genap|B. Jumlahnya 20|C. Rata-ratanya 5|D. Nilai terbesar 8',Kunci:'A,B,C,D','Kunci Ideal':'',Rubrik:'',Pasangan:''},
-        {Kategori:'Literasi',Bentuk:'BS',Stimulus:'Informasi: Air mendidih pada kondisi normal sekitar 100°C.',Pertanyaan:'Tentukan benar atau salah untuk setiap pernyataan.',Opsi:'Air membeku pada 0°C|Matahari terbit dari barat',Kunci:'BENAR,SALAH','Kunci Ideal':'',Rubrik:'',Pasangan:''},
-        {Kategori:'Numerasi',Bentuk:'JODOH',Stimulus:'',Pertanyaan:'Jodohkan istilah dengan hasil yang tepat.',Opsi:'',Kunci:'', 'Kunci Ideal':'',Rubrik:'',Pasangan:'[{"kiri":"2 × 3","kanan":"6"},{"kiri":"4 × 2","kanan":"8"},{"kiri":"5 × 2","kanan":"10"}]'},
-        {Kategori:'Literasi',Bentuk:'ISIAN',Stimulus:'',Pertanyaan:'Sinonim kata “cermat” adalah _____.',Opsi:'',Kunci:'teliti','Kunci Ideal':'',Rubrik:'',Pasangan:''},
-        {Kategori:'Numerasi',Bentuk:'URAIAN',Stimulus:'Sebuah persegi panjang memiliki panjang 8 cm dan lebar 5 cm.',Pertanyaan:'Jelaskan cara menghitung luas persegi panjang tersebut.',Opsi:'',Kunci:'','Kunci Ideal':'Luas = panjang × lebar = 8 × 5 = 40 cm².','Rubrik':'Rumus benar (2); substitusi angka benar (1); hasil dan satuan benar (1).',Pasangan:''}
+      const head = ['Bentuk','Kategori','Bobot','Pertanyaan','Opsi A','Opsi B','Opsi C','Opsi D','Opsi E','Kunci','Kunci Ideal','Rubrik'];
+      const rows = [
+        ['PG','Literasi',15,'Kapan perpustakaan sekolah mulai dibuka jika jam layanannya 07.00–14.00?','06.00','07.00','08.00','09.00','','B','',''],
+        ['PGK','Numerasi',15,'Data: 2, 4, 6, 8. Pilih semua pernyataan yang benar.','Semua bilangan genap','Jumlahnya 20','Rata-ratanya 4','Nilai terbesar 8','','A,B,D','',''],
+        ['BS','Literasi',15,'Tentukan benar atau salah untuk setiap pernyataan.','Air membeku pada 0°C','Matahari terbit dari barat','','','','BENAR,SALAH','',''],
+        ['JODOH','Numerasi',15,'Jodohkan operasi hitung dengan hasilnya.','2 × 3 = 6','4 × 2 = 8','5 × 2 = 10','','','','',''],
+        ['ISIAN','Literasi',15,'Sinonim kata “cermat” adalah _____.','','','','','','teliti','',''],
+        ['URAIAN','Numerasi',25,'Persegi panjang memiliki panjang 8 cm dan lebar 5 cm. Jelaskan cara menghitung luasnya.','','','','','','','Luas = 8 × 5 = 40 cm²','Rumus (10); substitusi (10); hasil dan satuan (5)']
       ];
       if(kind==='xlsx' && window.XLSX) {
-        const wb=XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet(sampleRows,[ 'Kategori','Bentuk','Stimulus','Pertanyaan','Opsi','Pasangan','Kunci','Kunci Ideal','Rubrik' ]),'Template_Soal');
-        XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(guideRows),'Petunjuk');
-        const blank={Kategori:'',Bentuk:'PG / PGK / BS / JODOH / ISIAN / URAIAN',Stimulus:'',Pertanyaan:'',Opsi:'',Pasangan:'',Kunci:'','Kunci Ideal':'',Rubrik:''};
-        XLSX.utils.book_append_sheet(wb,XLSX.utils.json_to_sheet([blank]),'Template_Kosong');
-        XLSX.writeFile(wb,'Template_Resmi_Soal_PHELAS.xlsx');return;
+        const wb=XLSX.utils.book_new(), widths=[{wch:9},{wch:11},{wch:7},{wch:60},{wch:22},{wch:22},{wch:22},{wch:22},{wch:14},{wch:14},{wch:28},{wch:32}];
+        const ws=XLSX.utils.aoa_to_sheet([head,...rows]);ws['!cols']=widths;
+        XLSX.utils.book_append_sheet(wb,ws,'Template_Soal');
+        XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['PETUNJUK'],...guide.map(x=>[x])]),'Petunjuk');
+        const blank=XLSX.utils.aoa_to_sheet([head]);blank['!cols']=widths;
+        XLSX.utils.book_append_sheet(wb,blank,'Template_Kosong');
+        XLSX.writeFile(wb,'Template_Soal_PHELAS.xlsx');return;
       }
       if(kind==='docx' && window.docx) {
         const {Document,Packer,Paragraph,TextRun}=window.docx;
         const para=[];
         const add=(text,bold=false)=>para.push(new Paragraph({children:[new TextRun({text,bold})]}));
-        add('TEMPLATE RESMI SOAL PHELAS CBT',true);
-        add('PETUNJUK UMUM',true);
-        add('Gunakan tag kategori [LITERASI] atau [NUMERASI] dan tag bentuk soal berikut. Satu butir soal ditulis dalam satu blok. Setelah impor, periksa kembali draf di Builder Paket Soal.');
-        add('1. PILIHAN GANDA (PG)',true);add('[LITERASI] [PG]');add('Stimulus: Perpustakaan sekolah dibuka pukul 07.00–14.00.');add('Pertanyaan: Kapan perpustakaan mulai dibuka?');add('A. 06.00');add('B. 07.00');add('C. 08.00');add('D. 09.00');add('KUNCI: B');
-        add('2. PILIHAN GANDA KOMPLEKS (PGK)',true);add('[NUMERASI] [PGK]');add('Stimulus: Data 2, 4, 6, 8.');add('Pertanyaan: Pilih semua pernyataan yang benar.');add('A. Semua bilangan genap');add('B. Jumlahnya 20');add('C. Rata-ratanya 5');add('D. Nilai terbesar 8');add('KUNCI: A,B,C,D (pisahkan semua huruf jawaban benar dengan koma).');
-        add('3. BENAR / SALAH (BS)',true);add('[LITERASI] [BS]');add('Pertanyaan: Tentukan benar atau salah untuk setiap pernyataan.');add('Pernyataan 1: Air membeku pada 0°C.');add('Pernyataan 2: Matahari terbit dari barat.');add('KUNCI: BENAR,SALAH (urut sesuai urutan pernyataan).');
-        add('4. MENJODOHKAN (JODOH)',true);add('[NUMERASI] [JODOH]');add('Pertanyaan: Jodohkan operasi hitung dengan hasilnya.');add('PASANGAN: 2 × 3 = 6; 4 × 2 = 8; 5 × 2 = 10.');add('Untuk Excel, isi kolom Pasangan dengan JSON array berisi objek kiri dan kanan.');
-        add('5. ISIAN SINGKAT (ISIAN)',true);add('[LITERASI] [ISIAN]');add('Pertanyaan: Sinonim kata “cermat” adalah _____.');add('KUNCI: teliti (isi jawaban tepat; alternatif dapat dipisahkan dengan |).');
-        add('6. URAIAN',true);add('[NUMERASI] [URAIAN]');add('Stimulus: Persegi panjang memiliki panjang 8 cm dan lebar 5 cm.');add('Pertanyaan: Jelaskan cara menghitung luasnya.');add('KUNCI IDEAL: Luas = 8 × 5 = 40 cm².');add('RUBRIK: Rumus benar (2); substitusi angka benar (1); hasil dan satuan benar (1).');
-        add('DAFTAR TAG BENTUK: [PG], [PGK], [BS], [JODOH], [ISIAN], [URAIAN].');
+        add('TEMPLATE SOAL PHELAS CBT',true);
+        add('Petunjuk: tulis soal di bawah garis MULAI SOAL. Awali tiap butir dengan nomor, [bentuk], [kategori], dan Bobot. Total bobot harus 100.');
+        add('Bentuk: PG, PGK, BS, JODOH, ISIAN, URAIAN. Kategori: LITERASI atau NUMERASI.');
+        add('=== MULAI SOAL ===',true);
+        const block=lines=>{lines.forEach(t=>add(t));add('');};
+        block(['1. [PG] [LITERASI] Bobot: 15','Kapan perpustakaan sekolah mulai dibuka jika jam layanannya 07.00–14.00?','A. 06.00','B. 07.00','C. 08.00','D. 09.00','KUNCI: B']);
+        block(['2. [PGK] [NUMERASI] Bobot: 15','Data: 2, 4, 6, 8. Pilih semua pernyataan yang benar.','A. Semua bilangan genap','B. Jumlahnya 20','C. Rata-ratanya 4','D. Nilai terbesar 8','KUNCI: A,B,D']);
+        block(['3. [BS] [LITERASI] Bobot: 15','Tentukan benar atau salah untuk setiap pernyataan.','A. Air membeku pada 0°C','B. Matahari terbit dari barat','KUNCI: BENAR,SALAH']);
+        block(['4. [JODOH] [NUMERASI] Bobot: 15','Jodohkan operasi hitung dengan hasilnya.','PASANGAN: 2 × 3 = 6; 4 × 2 = 8; 5 × 2 = 10']);
+        block(['5. [ISIAN] [LITERASI] Bobot: 15','Sinonim kata “cermat” adalah _____.','KUNCI: teliti']);
+        block(['6. [URAIAN] [NUMERASI] Bobot: 25','Persegi panjang memiliki panjang 8 cm dan lebar 5 cm. Jelaskan cara menghitung luasnya.','KUNCI IDEAL: Luas = 8 × 5 = 40 cm²','RUBRIK: Rumus (10); substitusi (10); hasil dan satuan (5)']);
         const doc=new Document({sections:[{children:para}]});
-        Packer.toBlob(doc).then(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Resmi_Soal_PHELAS.docx';a.click();URL.revokeObjectURL(a.href);});return;
+        Packer.toBlob(doc).then(blob=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Soal_PHELAS.docx';a.click();URL.revokeObjectURL(a.href);});return;
       }
       notifyToast('Library pembuat template Word/Excel belum tersedia pada browser ini.', 'error');
+    }
+    // Baris Excel -> butir Builder (mendukung template baru "Opsi A–E" dan template lama "Opsi/Pasangan/Stimulus")
+    function psRowToParsed(r){
+      const get=(...k)=>{for(const x of k){if(r[x]!==undefined&&r[x]!==null&&String(r[x]).trim()!=='')return r[x];}return '';};
+      const bentuk=normalizeImportedQuestionType(get('Bentuk','BentukSoal','Tipe'));
+      const cols=['A','B','C','D','E'].map(L=>String(get('Opsi '+L,'Opsi'+L)).trim()).filter(Boolean);
+      const json=v=>{try{const a=JSON.parse(v);return Array.isArray(a)?a:null;}catch(e){return null;}};
+      let options=[],pairs=[];
+      const oldOps=String(get('Opsi','OpsiJSON'));
+      if(cols.length) options=cols.map((t,i)=>String.fromCharCode(65+i)+'. '+t.replace(/^[A-E][.)]\s*/i,''));
+      else if(oldOps) options=json(oldOps)||oldOps.split('|').map(x=>x.trim()).filter(Boolean).map((t,i)=>bentuk==='Benar/Salah'?t:String.fromCharCode(65+i)+'. '+t.replace(/^[A-E][.)]\s*/i,''));
+      if(bentuk==='Menjodohkan'){
+        pairs=json(String(get('Pasangan')))||cols.map(t=>{const a=t.split(/\s*(?:→|->|=)\s*/);return a.length>1?{kiri:a[0],kanan:a.slice(1).join('=')}:null;}).filter(Boolean);
+        options=[];
+      }
+      const stim=String(get('Stimulus')).trim(), stem=String(get('Pertanyaan','Soal')).trim();
+      return {category:/num/i.test(String(get('Kategori','kategori')))?'Numerasi':'Literasi',type:bentuk,stem:stem?(stim?stim+'\n'+stem:stem):'',options,pairs,
+        gambarURL:get('GambarURL','Gambar'),kunci:String(get('Kunci')),ideal:get('Kunci Ideal','KunciIdeal'),rubric:get('Rubrik'),bobot:get('Bobot')};
     }
     function normalizeImportedQuestionType(value) {
       const v=String(value||'PG').trim().toUpperCase().replace(/^\[|\]$/g,'');
@@ -5104,6 +5153,8 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const isRead = READ_ACTION_RE.test(String(action || ''));
       const maxTry = isRead ? 3 : 1;
       let lastErr = null;
+      const done = window.phelasBusy ? window.phelasBusy.forAction(action, body) : null;
+      try {
       for (let n = 0; n < maxTry; n++) {
         if (n) await new Promise(r => setTimeout(r, 900 * n * n + Math.random() * 500));
         const ctl = typeof AbortController !== 'undefined' ? new AbortController() : null;
@@ -5112,7 +5163,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           if (typeof navigator !== 'undefined' && navigator.onLine === false) throw netError('Perangkat sedang offline. Periksa koneksi internet lalu coba lagi.');
           let r;
           try {
-            r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, signal: ctl ? ctl.signal : undefined });
+            r = await fetch(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: payload, signal: ctl ? ctl.signal : undefined, keepalive: action === 'reportViolation' });
           } catch (fe) {
             if (fe && fe.name === 'AbortError') throw netError('Server tidak merespons tepat waktu.' + (isRead ? '' : ' Data mungkin sudah tersimpan; muat ulang untuk memastikan.'));
             throw netError('Tidak dapat terhubung ke server (Apps Script). Periksa koneksi internet atau URL Web App.');
@@ -5131,6 +5182,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         } finally { if (timer) clearTimeout(timer); }
       }
       throw lastErr;
+      } finally { if (done) done(); }
     }
     window.phelasApi = api; window.phelasConnected = connected; window.phelasSession = SES;
    async function meta() {
@@ -5390,6 +5442,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
 
     function selRows(p) { const rs = view(p); return p.sel.size ? rs.filter(r => p.sel.has(keyOf(p.cfg.s, r))) : rs; }
     async function run(p, host, fn, okMsg) {
+      const done = window.phelasBusy && window.phelasBusy.begin();
       try {
         await fn();
         // Setelah server mengonfirmasi penyimpanan, sinkronkan state dari server
@@ -5402,7 +5455,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         toast(okMsg, 'success');
       } catch (e) {
         toast(e.message, 'error');
-      }
+      } finally { if (done) done(); }
     }
 
     // Tutup dropdown multi-select ketika klik di luar menu
@@ -5609,7 +5662,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       master('rooms', 'Ruang', r => ({ id: r.Kode, name: r.Nama, cap: num(r.Kapasitas) }), i => ({ Nama: i.name, Kapasitas: i.cap })),
       master('sessions', 'Sesi', r => ({ id: r.Kode, name: r.Nama, time: str(r.Keterangan) }), i => ({ Nama: i.name, Keterangan: i.time })),
       { n: 'schedules', sh: 'Jadwal_Ujian', k: ['ID_Jadwal'], wr: AD, dep: ['Jadwal_Ujian'], items: () => S().schedules, row: i => ({ ID_Jadwal: i.id, Mapel: i.mapel, Kelas:i.kelas||'', Ruang:i.ruang||'Semua Ruang', ID_Paket:i.idPaket||i.paket||'', Sesi: '', Tanggal:i.date||'', JamMulai:i.startTime||'', JamSelesai:i.endTime||'', DurasiMenit: i.durasi, Token: i.token, TokenAktif: i.tokenActive ? 'YA' : 'TIDAK', ModeRilis:i.modeRilis||S().releaseMode||'Manual', Status: i.status }), load: () => { S().schedules = (D.Jadwal_Ujian || []).map(r => ({ id: r.ID_Jadwal, mapel: r.Mapel, kelas: r.Kelas||'', ruang:r.Ruang||'', idPaket:r.ID_Paket||'', paket:r.ID_Paket||'', date:String(r.Tanggal||'').slice(0,10), startTime:r.JamMulai?formatCleanTime(r.JamMulai):'', endTime:r.JamSelesai?formatCleanTime(r.JamSelesai):'', durasi: num(r.DurasiMenit), token: r.Token, tokenActive: r.TokenAktif === 'YA', modeRilis:r.ModeRilis||'Manual', status: r.Status })); const a = activeJ(); if (a && a.Token) S().sessionToken = a.Token; } },
-      { n: 'monitoring', sh: 'Respons_Siswa', k: ['ID_Respons'], wr: [], dep: ['Akun', 'Respons_Siswa', 'Jadwal_Ujian', 'Data_Pendukung_Rapor', 'Koreksi_Uraian'], items: () => [], row: i => i, load: () => {
+      { n: 'monitoring', sh: 'Respons_Siswa', k: ['ID_Respons'], wr: [], dep: ['Akun', 'Respons_Siswa', 'Jadwal_Ujian', 'Data_Pendukung_Rapor', 'Koreksi_Uraian', 'Paket_Soal'], items: () => [], row: i => i, load: () => {
         const sel = window.__monSel || '', js = D.Jadwal_Ujian || [], rs = D.Respons_Siswa || [], rap = {}, kor = {}, now = Date.now(), seen = {}, out = [];
         (D.Data_Pendukung_Rapor || []).forEach(r => { rap[r.KodeSiswa] = r; }); (D.Koreksi_Uraian || []).forEach(r => { kor[r.KodeSiswa + '|' + r.ID_Jadwal] = r; });
         let tg = sel === '*' ? js.filter(j => j.Status === 'Berlangsung') : [js.find(j => j.ID_Jadwal === sel) || activeJ()].filter(Boolean);
@@ -5619,12 +5672,22 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
           mine.forEach(r => { const j = js.find(x => x.ID_Jadwal === r.ID_Jadwal), m = str(j && j.Mapel).toLowerCase(), v = r.NilaiAkhir === '' ? null : num(r.NilaiAkhir); if (m.includes('matematika')) sc.mtk = v; else if (m.includes('indonesia')) sc.ind = v; else if (m.includes('arab')) sc.arb = v; });
           const meanField = field => { const vals=mine.map(r=>r[field]).filter(v=>v!==''&&v!==null&&v!==undefined&&Number.isFinite(Number(v))).map(Number); return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null; };
           sc.obj=meanField('SkorOtomatis'); sc.essay=meanField('SkorUraian'); sc.final=meanField('NilaiAkhir');
-          tg.forEach(j => {
-            if (multi && !String(j.Kelas||'').match(new RegExp('(^|[,; ]+)'+g+'([,; ]+|$)'))) return;
-            const cur = mine.find(r => j && r.ID_Jadwal === j.ID_Jadwal) || {}, pr = str(cur.Progres || '0/0').split('/').map(num), p = rap[a.Kode] || {}, k = (j && kor[a.Kode + '|' + j.ID_Jadwal]) || {};
+          const sameClass = j => !j || !str(j.Kelas).trim() || str(j.Kelas).split(/[,;|]/).map(x => x.trim().toLowerCase()).includes(str(a.Kelas).trim().toLowerCase());
+          let mineTg = tg.filter(sameClass); const inScope = mineTg.length > 0; if (!inScope) mineTg = [tg[0]];
+          mineTg.forEach(j => {
+            const cur = mine.find(r => j && r.ID_Jadwal === j.ID_Jadwal) || {}, pr = str(cur.Progres || '').split('/').map(num), p = rap[a.Kode] || {}, k = (j && kor[a.Kode + '|' + j.ID_Jadwal]) || {};
+            // Progres dihitung dari jawaban yang benar-benar tersimpan
+            let ans = {}; try { ans = JSON.parse(cur.JawabanJSON || '{}') || {}; } catch (e) { }
+            const filled = Object.values(ans).filter(v => Array.isArray(v) ? v.some(x => x) : (v && typeof v === 'object') ? Object.values(v).some(x => x) : str(v).trim() !== '').length;
+            const nSoal = (/^\d+\/\d+$/.test(str(cur.Progres)) && pr[1]) || (j && j.ID_Paket ? (D.Paket_Soal || []).filter(x => str(x.ID_Paket) === str(j.ID_Paket)).length : 0) || pr[1] || 0;
+            const locked = a.Status === 'Terkunci', age = cur.WaktuKirim ? now - Date.parse(cur.WaktuKirim) : 0;
             let st = cur.StatusUjian || 'Belum Login';
-            if (a.Status === 'Terkunci') st = 'Terkunci'; else if (st === 'Mengerjakan' && cur.WaktuKirim && now - Date.parse(cur.WaktuKirim) > 8 * 60000) st = 'Terputus';
-            out.push({ id: 'M-' + a.Kode + (multi ? '-' + j.ID_Jadwal : ''), code: a.Kode, nis: str(a.NIS), name: a.Nama + (multi ? ' · ' + str(j.Mapel).replace(/\(.*?\)/g, '').trim() : ''), _nm: a.Nama, kelas: a.Kelas, ruang: a.Ruang, status: st, answered: pr[0] || 0, totalQ: pr[1] || 0, remainingSec: num(cur.SisaDetik) + num(cur.TambahDetik), violations: num(a.Pelanggaran), essayScore: k.Skor === undefined || k.Skor === '' ? null : num(k.Skor), essayComment: k.Komentar || '', scores: sc, sick: num(p.Sakit), permit: num(p.Izin), absent: num(p.Alfa), ekskul: p.PengembanganDiri || '', akhlak: p.Akhlak || '', catatan: p.CatatanWali || '', _jid: j ? j.ID_Jadwal : '', _dup: !!seen[a.Kode] });
+            if (st !== 'Selesai') { if (locked) st = 'Terkunci'; else if (st === 'Mengerjakan' && age > 8 * 60000) st = 'Terputus'; }
+            let sisa = num(cur.SisaDetik) + num(cur.TambahDetik);
+            if (!cur.StatusUjian) sisa = j ? num(j.DurasiMenit) * 60 : 0;
+            else if (st === 'Selesai') sisa = 0;
+            else if (st === 'Mengerjakan' && age > 0) sisa = Math.max(0, sisa - Math.round(age / 1000));
+            out.push({ id: 'M-' + a.Kode + (multi ? '-' + (j ? j.ID_Jadwal : '') : ''), code: a.Kode, nis: str(a.NIS), name: a.Nama + (multi && inScope ? ' · ' + str(j.Mapel).replace(/\(.*?\)/g, '').trim() : ''), _nm: a.Nama, kelas: a.Kelas, ruang: a.Ruang, status: st, locked: locked, inScope: inScope, answered: nSoal ? Math.min(filled, nSoal) : filled, totalQ: nSoal, remainingSec: sisa, violations: num(a.Pelanggaran), essayScore: k.Skor === undefined || k.Skor === '' ? null : num(k.Skor), essayComment: k.Komentar || '', scores: sc, sick: num(p.Sakit), permit: num(p.Izin), absent: num(p.Alfa), ekskul: p.PengembanganDiri || '', akhlak: p.Akhlak || '', catatan: p.CatatanWali || '', _jid: j ? j.ID_Jadwal : '', _dup: !!seen[a.Kode] });
             seen[a.Kode] = 1;
           });
         });
@@ -5702,7 +5765,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     wrap('addAuditLog', (o, a) => { const r = o.apply(null, a); if (on()) api('audit', { aksi: a[1] }).catch(() => { }); return r; });
     wrap('submitSingleLogin', (o, a) => { window.__hy = true; return o.apply(null, a); });
     wrap('navigateTo', (nav, a) => {
-      if (window.__hy && on() && a[0] !== 'login' && role() !== 'siswa') { window.__hy = false; toast('DALAM PROSES', 'info'); return hydrate().catch(() => { }).then(() => nav.apply(null, a)); }
+      if (window.__hy && on() && a[0] !== 'login' && role() !== 'siswa') { window.__hy = false; const done = window.phelasBusy && window.phelasBusy.begin(); return hydrate().catch(() => { }).then(() => { if (done) done(); return nav.apply(null, a); }); }
       const r = nav.apply(null, a); if (a[0] === 'rapor' && on()) raporBtn(); if (a[0] === 'monitoring' && on() && role() !== 'siswa') monSelUI(); return r;
     });
 
@@ -5713,7 +5776,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
     wrap('execMonitorAction', (o, a) => {
       if (!adm()) return o.apply(null, a);
       const m = S().monitoring.find(x => x.id === a[0]); if (!m) return;
-      const mp = { reset: ['reset'], time: ['addTime', { seconds: 300 }], lock: [m.status === 'Terkunci' ? 'unlock' : 'lock'], finish: ['force'], answers: ['resetAnswers', { idJadwal: m._jid || '' }] }[a[1]]; if (!mp) return;
+      const mp = { reset: ['reset'], time: ['addTime', { seconds: 300, idJadwal: m._jid || '' }], lock: [(m.locked || m.status === 'Terkunci') ? 'unlock' : 'lock'], finish: ['force', { idJadwal: m._jid || '' }], answers: ['resetAnswers', { idJadwal: m._jid || '' }] }[a[1]]; if (!mp) return;
       return api('adminAction', Object.assign({ subAction: mp[0], targetKode: m.code }, mp[1] || {})).then(() => { toast(a[1] === 'answers' ? 'Jawaban ' + m.name + ' pada jadwal ' + m._jid + ' saja direset.' : 'Aksi ' + a[1] + ' diterapkan pada ' + m.name + '.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger'));
     });
     wrap('massResumeWithJitter', (o, a) => adm() ? api('monitorBulk', { op: 'resume' }).then(() => { toast('Peserta terputus dilanjutkan.', 'success'); return refreshMon(); }).catch(e => toast(e.message, 'danger')) : o.apply(null, a));
@@ -5883,6 +5946,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
         if (!qs.length) return toast('Paket soal belum disetujui/kosong. Hubungi pengawas.', 'warning');
         const st = S(), rs = r.resume || {}; st.questions = qs; st.activeJadwalId = j.ID_Jadwal;
         st.exam = { idx: 0, remainingSec: rs.sisaDetik > 0 ? rs.sisaDetik : num(r.jadwal.DurasiMenit) * 60, answers: rs.answers || {}, doubts: {}, fontScale: 0, violations: 0, submitted: false, finalScore: null };
+        st.examOpen = { kode: st.currentUser.code, jid: j.ID_Jadwal };
         window.persistState(); window.navigateTo('siswa-ujian'); startSync(); startQuestionPoll(); toast('Paket soal dimuat sekali ke perangkat. Selamat mengerjakan!', 'success');
       }).catch(e => toast(e.message, 'danger'));
     });
@@ -5891,7 +5955,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       stop(); await new Promise(r => setTimeout(r, 250 + Math.random() * 400));
       try {
         const r = await retry('submitExam', payload(), 6), st = S();
-        st.exam.submitted = true; st.exam.finalScore = r.pending ? 'Menunggu koreksi' : r.nilai; st.releaseMode = r.released ? 'Dirilis' : 'Ditahan';
+        st.examOpen = null; st.exam.submitted = true; st.exam.finalScore = r.pending ? 'Menunggu koreksi' : r.nilai; st.releaseMode = r.released ? 'Dirilis' : 'Ditahan';
         if (typeof examTimerHandle !== 'undefined' && examTimerHandle) clearInterval(examTimerHandle);
         if ($('examSubmitSummaryBox')) $('examSubmitSummaryBox').classList.add('hidden');
         window.persistState(); window.navigateTo('siswa-hasil'); toast('Ujian berhasil dikirim.', 'success');
@@ -5960,6 +6024,25 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       if (k === 'printscreen') return violate('Screenshot');
       if (type === 'keydown' && (k === 'f12' || ((e.ctrlKey || e.metaKey) && 'cvxapsu'.indexOf(k) >= 0 && k.length === 1))) { e.preventDefault(); violate('Tombol Pintas Terlarang'); }
     }, true));
+    // Keluar (tombol Keluar) saat ujian belum selesai = pelanggaran
+    document.addEventListener('click', e => {
+      const btn = e.target.closest && e.target.closest('[onclick*="logoutToLogin()"]');
+      if (!btn || !stu()) return;
+      const st = S(), open = st.examOpen;
+      if (!open || open.kode !== st.currentUser.code || (st.exam && st.exam.submitted)) return;
+      lastHit = Date.now();
+      const ok = confirm('Ujian Anda belum selesai.\nKeluar sekarang akan dicatat sebagai PELANGGARAN (3 kali = akun terkunci).\n\nTetap keluar?');
+      lastHit = Date.now();
+      if (!ok) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+      api('reportViolation', { reason: 'logout', idJadwal: open.jid }).catch(() => { });
+    }, true);
+    // ----- progres di Monitoring diperbarui tak lama setelah siswa menjawab (dibatasi agar server tidak penuh) -----
+    let ansT = null, ansLast = 0;
+    const queueProgress = () => {
+      if (ansT || !inExam()) return;
+      ansT = setTimeout(async () => { ansT = null; if (!inExam()) return; ansLast = Date.now(); await doSync(); }, Math.max(20000, 90000 - (Date.now() - ansLast)) + Math.random() * 10000);
+    };
+    ['setExamAnswer', 'psTrueFalseAnswer', 'psMatchingAnswer'].forEach(n => wrap(n, (o, a) => { const r = o.apply(null, a); queueProgress(); return r; }));
     // Layar penuh diminta saat siswa menekan "Mulai Ujian" (browser mewajibkan sentuhan)
     document.addEventListener('click', e => {
       if (!stu() || !e.target.closest) return;
@@ -6581,7 +6664,7 @@ const RAPOR_PREDIKAT=['Sangat Baik','Baik','Cukup'];
       const rows=(psPackages||[]).filter(x=>(!q||[x.Judul,x.Mapel,x.Status].join(' ').toLowerCase().includes(q))&&psPackageVisible(x)&&(state.currentRole!=='guru'||x._local||String(x.ID_Pembuat||'')===String(state.currentUser?.code||'')));
       const localOnly=(()=>{try{return JSON.parse(localStorage.getItem(PS_LIBRARY_KEY)||'[]').filter(x=>x._local&&(state.currentRole!=='guru'||String(x.ID_Pembuat||'')===String(state.currentUser?.code||'')))}catch(e){return[]}})();
       const all=[...rows,...localOnly.filter(x=>!rows.some(r=>String(r.ID_Paket)===String(x.ID_Paket)))];
-      el.innerHTML=all.map(x=>{let kelas='';try{kelas=JSON.parse(x.KelasJSON||'[]').join(', ')}catch(e){};return `<article class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold">${esc(x.Judul||'Paket tanpa judul')}</p><p class="text-[11px] text-brand-muted">${esc(x.Mapel||'—')} · Kelas ${esc(kelas||'Belum dipilih')} · ${Number(x.JumlahSoal||x.questions?.length||0)} soal</p><p class="text-[10px] text-brand-muted mt-1">${esc(x.Status||'Diarsipkan')}</p></div><span class="px-2 py-1 rounded-full text-[10px] bg-brand-surfaceHigh text-brand-muted">${esc(x.Status||'Diarsipkan')}</span></div><div class="flex flex-wrap gap-1 mt-3"><button type="button" onclick="psOpenPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-primary text-white text-[11px]">Edit</button><button type="button" onclick="psDuplicatePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-surfaceHigh text-brand-muted text-[11px]">Gandakan</button><button type="button" onclick="psRemovePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></article>`}).join('')||'<p class="text-xs text-brand-muted">Belum ada paket tersimpan. Buat soal melalui Builder Paket Soal lalu tekan Simpan.</p>';
+      el.innerHTML=all.map(x=>{let kelas='';try{kelas=JSON.parse(x.KelasJSON||'[]').join(', ')}catch(e){};return `<article class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><div class="flex items-start justify-between gap-2"><div class="min-w-0"><p class="text-sm font-semibold">${esc(x.Judul||'Paket tanpa judul')}</p><p class="text-[11px] text-brand-muted">${esc(x.Mapel||'—')} · Kelas ${esc(kelas||'Belum dipilih')} · ${Number(x.JumlahSoal||x.questions?.length||0)} soal</p><p class="text-[10px] text-brand-muted mt-1">${esc(x.Status||'Diarsipkan')}</p></div><span class="px-2 py-1 rounded-full text-[10px] bg-brand-surfaceHigh text-brand-muted">${esc(x.Status||'Diarsipkan')}</span></div><div class="flex flex-wrap gap-1 mt-3"><button type="button" onclick="psOpenPackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-primary text-white text-[11px]">Edit</button><button type="button" onclick="psDuplicatePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-surfaceHigh text-brand-muted text-[11px]">Gandakan</button>${x._local?'':`<button type="button" onclick="psOpenResponses('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-brand-secondarySoft text-brand-onSecondarySoft text-[11px]">📋 Jawaban Siswa</button>`}<button type="button" onclick="psRemovePackage('${esc(x.ID_Paket)}')" class="px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px]">Hapus</button></div></article>`}).join('')||'<p class="text-xs text-brand-muted">Belum ada paket tersimpan. Buat soal melalui Builder Paket Soal lalu tekan Simpan.</p>';
       const count=document.getElementById('psDraftCount');if(count)count.textContent=all.length+' paket';
     }
     async function psOpenPackage(id){
@@ -7251,7 +7334,8 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
       state.paketBuilder.items.push(...incoming);psRenderItems();psMarkDirty();psPersistLocal();psScheduleAutoSave();return incoming.length;
     }
     function psParseGeneralQuestionText(raw){
-      const lines=String(raw||'').replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),out=[];let cur=null;
+      const body=String(raw||'').split(/={2,}\s*MULAI SOAL\s*={2,}/i);
+      const lines=body[body.length-1].replace(/\r/g,'').split('\n').map(x=>x.trim()).filter(Boolean),out=[];let cur=null;
       const flush=()=>{if(cur&&String(cur.stem||'').trim())out.push(cur);cur=null;};
       const ensure=()=>{if(!cur)cur={category:'Literasi',type:'PG',stem:'',options:[],pairs:[],kunci:'',ideal:'',rubric:'',stimulus:''};};
       lines.forEach(original=>{
@@ -7261,11 +7345,13 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
         const cat=line.match(/\[(LITERASI|NUMERASI)\]/i),type=line.match(/\[(PGK|PG|BS|JODOH|ISIAN|URAIAN)\]/i);
         if(cat||type){ensure();if(cat)cur.category=cat[1].toUpperCase()==='NUMERASI'?'Numerasi':'Literasi';if(type)cur.type=type[1].toUpperCase();line=line.replace(/\[(?:LITERASI|NUMERASI|PGK|PG|BS|JODOH|ISIAN|URAIAN)\]/ig,'').trim();if(!line)return;}
         ensure();
-        if(/^stimulus\s*[:=]/i.test(line)){cur.stimulus=line.split(/[:=]/).slice(1).join(':').trim();return;}
-        if(/^pertanyaan\s*[:=]/i.test(line)){cur.stem=line.split(/[:=]/).slice(1).join(':').trim();return;}
-        if(/^kunci ideal\s*[:=]/i.test(line)){cur.ideal=line.split(/[:=]/).slice(1).join(':').trim();return;}
-        if(/^rubrik\s*[:=]/i.test(line)){cur.rubric=line.split(/[:=]/).slice(1).join(':').trim();return;}
-        if(/^(kunci|jawaban)\s*[:=]/i.test(line)){cur.kunci=line.split(/[:=]/).slice(1).join(':').trim().replace(/\s/g,'');return;}
+        const bb=line.match(/^\(?\s*bobot\s*[:=]\s*(\d+(?:[.,]\d+)?)\s*\)?$/i);
+        if(bb){cur.bobot=Number(bb[1].replace(',','.'));return;}
+        if(/^stimulus\s*[:=]/i.test(line)){const t=line.replace(/^[^:=]*[:=]/,'').trim();cur.stem=cur.stem?cur.stem+'\n'+t:t;return;}
+        if(/^pertanyaan\s*[:=]/i.test(line)){const t=line.replace(/^[^:=]*[:=]/,'').trim();cur.stem=cur.stem?cur.stem+'\n'+t:t;return;}
+        if(/^kunci ideal\s*[:=]/i.test(line)){cur.ideal=line.replace(/^[^:=]*[:=]/,'').trim();return;}
+        if(/^rubrik\s*[:=]/i.test(line)){cur.rubric=line.replace(/^[^:=]*[:=]/,'').trim();return;}
+        if(/^(kunci|jawaban)\s*[:=]/i.test(line)){const k=line.replace(/^[^:=]*[:=]/,'').trim();cur.kunci=/^(?:[A-E]|BENAR|SALAH)(?:\s*,\s*(?:[A-E]|BENAR|SALAH))*$/i.test(k)?k.replace(/\s/g,''):k;return;}
         if(/^pasangan\s*[:=]/i.test(line)){
           const rawPairs=line.replace(/^pasangan\s*[:=]\s*/i,'').split(';').map(x=>x.trim()).filter(Boolean);
           cur.pairs=rawPairs.map(x=>{const a=x.split(/\s*(?:→|->|=)\s*/);return a.length>=2?{kiri:a[0],kanan:a.slice(1).join('=')} : null;}).filter(Boolean);return;
@@ -7280,7 +7366,7 @@ document.querySelectorAll('img.ps-img[data-ps-idx]').forEach((img)=>{
     async function importQuestionFile(ev){
       const f=ev.target.files?.[0];if(!f)return;const report=document.getElementById('questionImportReport'),builderReport=document.getElementById('psImportReport');[report,builderReport].filter(Boolean).forEach(x=>{x.classList.remove('hidden');x.textContent='Membaca dan memvalidasi file…';});
       try{let parsed=[];
-        if(/\.xlsx?$/i.test(f.name)&&window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:''});parsed=rows.map(r=>({category:r.Kategori||r.kategori||'Literasi',type:r.Bentuk||r.BentukSoal||r.Tipe||'PG',stimulus:r.Stimulus||'',stem:r.Pertanyaan||r.Soal||'',options:(()=>{const v=r.Opsi||r.OpsiJSON||'';try{const a=JSON.parse(v);if(Array.isArray(a))return a;}catch(e){}return psParseOptionsBlock(String(v).replace(/\s*\|\s*/g,'\n'));})(),pairs:(()=>{const v=String(r.Pasangan||'').trim();if(!v)return [];try{const a=JSON.parse(v);return Array.isArray(a)?a:[];}catch(e){return [];}})(),gambarURL:r.GambarURL||r.Gambar||'',kunci:r.Kunci||'',ideal:r.KunciIdeal||r['Kunci Ideal']||'',rubric:r.Rubrik||'',bobot:r.Bobot===undefined||r.Bobot===null||r.Bobot===''?2:r.Bobot,stimulus:r.Stimulus||''}));}
+        if(/\.xlsx?$/i.test(f.name)&&window.XLSX){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{defval:''});parsed=rows.map(psRowToParsed);}
         else if(/\.docx?$/i.test(f.name)&&window.mammoth){const raw=(await window.mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()})).value;parsed=psParseGeneralQuestionText(raw);}
         else if(/\.pdf$/i.test(f.name)&&window.pdfjsLib){if(window.pdfjsLib.GlobalWorkerOptions)window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;let raw='';for(let n=1;n<=pdf.numPages;n++){const page=await pdf.getPage(n),c=await page.getTextContent();raw+=c.items.map(x=>x.str).join(' ').replace(/\s+(?=(?:\d{1,3}[.)]|[A-E][.)])\s)/g,'\n')+'\n';}parsed=psParseGeneralQuestionText(raw);}
         else throw new Error('Format tidak didukung atau pustaka pembaca file belum tersedia.');
@@ -7321,5 +7407,141 @@ function psResizeBox(input, idx) {
 
 </script>
 
+
+  <!-- ===== Harap Tunggu, Jawaban Siswa per Paket, Remedial ===== -->
+  <div id="phelasWait" role="status" aria-live="polite" style="display:none;position:fixed;inset:0;z-index:100;align-items:center;justify-content:center;pointer-events:none">
+    <div class="rounded-card bg-brand-surfaceCard border border-brand-border shadow-md px-5 py-3 flex items-center gap-3 text-sm font-semibold">
+      <span class="w-5 h-5 rounded-full border-2 border-brand-primary animate-spin" style="border-top-color:transparent"></span>Harap Tunggu…
+    </div>
+  </div>
+  <script>
+  // ----- indikator "Harap Tunggu": hanya proses penting, tidak menghalangi klik di belakangnya -----
+  (function () {
+    let count = 0, timer = null, lastClick = 0;
+    const box = () => document.getElementById('phelasWait');
+    document.addEventListener('click', () => { lastClick = Date.now(); }, true);
+    const ALWAYS = /^(login|getStudentExamPackage|submitExam|publishQuestionPackage|backupDatabase|restoreBackup|deleteBackup|generateAISoal|generateRaporPDF|getExamDocAssets|regenerateStudentCodes|getRekapNilai|getPackageResponses|resetPackageResponses|getRemedialData|remedialAction|savePengaturanSistem)$/;
+    // Aksi ini juga dipakai sinkron otomatis: tampilkan hanya bila berasal dari klik pengguna
+    const ON_CLICK = /^(saveQuestionBatch|adminAction|monitorBulk|manageScoreRelease|saveWaliRaporData|saveEssayGrade|saveEssayGradesBatch|teacherQuestionPackageAction|saveAccessSettings|saveSchoolBranding)$/;
+    function begin() {
+      let finished = false; count++;
+      if (!timer) timer = setTimeout(() => { if (count > 0 && box()) box().style.display = 'flex'; }, 150);
+      return () => { if (finished) return; finished = true; if (--count <= 0) { count = 0; clearTimeout(timer); timer = null; if (box()) box().style.display = 'none'; } };
+    }
+    window.phelasBusy = { begin: begin, forAction: a => (ALWAYS.test(a) || (ON_CLICK.test(a) && Date.now() - lastClick < 1500)) ? begin() : null };
+  })();
+
+  // ----- Jawaban siswa per paket soal -----
+  let psResp = null;
+  const psPlain = v => String(v == null ? '' : v).replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  function psAnswerText(v) {
+    if (v === undefined || v === null || v === '') return '—';
+    if (Array.isArray(v)) return v.map(x => x || '—').join(' | ');
+    if (typeof v === 'object') return Object.keys(v).map(k => k + ' → ' + v[k]).join(' | ');
+    return String(v);
+  }
+  async function psOpenResponses(id) {
+    if (!window.phelasApi || !window.phelasSession?.token) return notifyToast('Hubungkan dan login terlebih dahulu.', 'warning');
+    try {
+      const r = await window.phelasApi('getPackageResponses', { packageId: id });
+      const keep = psResp && psResp.id === id ? psResp : { kelas: '', tab: 'siswa' };
+      psResp = { id: id, data: r, kelas: keep.kelas, tab: keep.tab };
+      let o = document.getElementById('psRespModal');
+      if (!o) { o = document.createElement('div'); o.id = 'psRespModal'; o.className = 'fixed inset-0 z-[60] bg-black/50 flex items-end sm:items-center justify-center p-3'; document.body.appendChild(o); o.addEventListener('click', e => { if (e.target === o) o.remove(); }); }
+      psRenderResponses();
+    } catch (e) { notifyToast(e.message, 'danger'); }
+  }
+  function psRespRows() { return psResp.data.rows.filter(x => !psResp.kelas || x.kelas === psResp.kelas); }
+  function psRenderResponses() {
+    const o = document.getElementById('psRespModal'); if (!o || !psResp) return;
+    const d = psResp.data, rows = psRespRows(), classes = [...new Set(d.rows.map(x => x.kelas))];
+    const tabBtn = (t, l) => `<button type="button" onclick="psResp.tab='${t}';psRenderResponses()" class="px-3 py-1.5 rounded-btn text-xs font-semibold ${psResp.tab === t ? 'bg-brand-primary text-brand-onPrimary' : 'bg-brand-surfaceHigh'}">${l}</button>`;
+    const mark = (x, q) => x.benar[q.id] === true ? '<span class="text-success font-bold">✓</span> ' : x.benar[q.id] === false ? '<span class="text-danger font-bold">✗</span> ' : '';
+    let content;
+    if (!rows.length) content = '<p class="text-xs text-brand-muted">Belum ada jawaban siswa.</p>';
+    else if (psResp.tab === 'siswa') content = rows.map(x => {
+      const i = d.rows.indexOf(x);
+      return `<details class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3"><summary class="cursor-pointer text-xs"><b>${esc(x.nama)}</b> · Kelas ${esc(x.kelas)} · ${esc(x.status)} · Nilai ${x.nilai === null ? '—' : esc(x.nilai)}</summary>
+        <div class="mt-2 flex flex-col gap-2">${d.questions.map((q, n) => `<div class="text-xs"><p class="font-semibold">${n + 1}. ${esc(psPlain(q.pertanyaan))}</p><p>${mark(x, q)}${psMedia(psAnswerText(x.jawaban[q.id]))}</p></div>`).join('')}
+        <button type="button" onclick="psResetResponses([${i}])" class="w-fit px-3 py-1.5 rounded bg-danger-container text-danger-onContainer text-[11px] font-semibold">Reset jawaban siswa ini</button></div></details>`;
+    }).join('');
+    else content = d.questions.map((q, n) => {
+      const tally = {}; rows.forEach(x => { const t = psAnswerText(x.jawaban[q.id]); (tally[t] = tally[t] || []).push(x); });
+      return `<div class="rounded-panel border border-brand-border bg-brand-surfaceLow p-3 text-xs"><p class="font-semibold mb-2">${n + 1}. ${esc(psPlain(q.pertanyaan))}</p>${Object.keys(tally).map(t => `<div class="mb-1.5"><p>${psMedia(t)} <span class="text-brand-muted">(${tally[t].length})</span></p><p class="text-[10px] text-brand-muted">${tally[t].map(x => esc(x.nama) + ' – ' + esc(x.kelas)).join(', ')}</p></div>`).join('')}</div>`;
+    }).join('');
+    o.innerHTML = `<div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-card bg-brand-surfaceCard p-4 flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2"><div><h3 class="font-headline text-lg">${esc(d.judul || 'Paket Soal')}</h3><p class="text-xs text-brand-muted">${esc(d.mapel || '')} · ${rows.length} jawaban</p></div><button type="button" onclick="document.getElementById('psRespModal').remove()" class="px-3 py-1.5 rounded-btn bg-brand-surfaceHigh text-xs font-semibold">Tutup</button></div>
+      <div class="flex flex-wrap items-center gap-2">${tabBtn('siswa', 'Per Siswa')}${tabBtn('soal', 'Per Soal')}
+        <select onchange="psResp.kelas=this.value;psRenderResponses()" class="min-h-[34px] rounded-btn bg-brand-surfaceLow border border-brand-border px-2 text-xs"><option value="">Semua Kelas</option>${classes.map(c => `<option value="${esc(c)}" ${c === psResp.kelas ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+        <button type="button" onclick="psResetResponses(null)" class="ml-auto px-3 py-1.5 rounded-btn bg-danger-container text-danger-onContainer text-xs font-semibold">Reset Semua${psResp.kelas ? ' Kelas ' + esc(psResp.kelas) : ''}</button></div>
+      ${content}</div>`;
+  }
+  async function psResetResponses(indexes) {
+    const rows = indexes ? indexes.map(i => psResp.data.rows[i]) : psRespRows();
+    if (!rows.length) return notifyToast('Tidak ada jawaban untuk direset.', 'warning');
+    if (!confirm('Hapus jawaban dan nilai ' + (rows.length === 1 ? rows[0].nama : rows.length + ' jawaban siswa') + '? Tindakan ini tidak dapat dibatalkan.')) return;
+    try {
+      const r = await window.phelasApi('resetPackageResponses', { packageId: psResp.id, items: rows.map(x => ({ kode: x.kode, idJadwal: x.idJadwal })) });
+      notifyToast(r.removed + ' jawaban direset.', 'success');
+      await psOpenResponses(psResp.id);
+    } catch (e) { notifyToast(e.message, 'danger'); }
+  }
+
+  // ----- Remedial -----
+  let remRows = []; const remSel = new Set();
+  const remKey = x => x.kode + '|' + x.idJadwal;
+  function remFiltered() {
+    const q = (document.getElementById('remSearch').value || '').toLowerCase(), k = document.getElementById('remKelas').value, m = document.getElementById('remMapel').value;
+    return remRows.filter(x => (!q || (x.nama + ' ' + x.kode).toLowerCase().includes(q)) && (!k || x.kelas === k) && (!m || x.mapel === m));
+  }
+  const remMsg = (t, c) => { document.getElementById('remBody').innerHTML = `<tr><td colspan="7" class="p-3 text-center ${c || 'text-brand-muted'}">${esc(t)}</td></tr>`; };
+  async function loadRemedial() {
+    const admin = state.currentRole === 'admin';
+    document.getElementById('remAdminBar').classList.toggle('hidden', !admin);
+    document.getElementById('remChkTh').classList.toggle('hidden', !admin);
+    remSel.clear(); remRows = [];
+    if (!window.phelasApi || !window.phelasSession?.token) return remMsg('Hubungkan untuk memuat data.');
+    remMsg('Memuat data...');
+    try {
+      remRows = (await window.phelasApi('getRemedialData', {})).rows || [];
+      [['remKelas', 'kelas', 'Semua Kelas'], ['remMapel', 'mapel', 'Semua Mapel']].forEach(([id, f, label]) => {
+        const el = document.getElementById(id), old = el.value, list = [...new Set(remRows.map(x => x[f]))].sort((a, b) => a.localeCompare(b, 'id', { numeric: true }));
+        el.innerHTML = '<option value="">' + label + '</option>' + list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join(''); el.value = list.includes(old) ? old : '';
+      });
+      renderRemedial();
+    } catch (e) { remMsg(e.message || 'Gagal memuat data remedial.', 'text-danger'); }
+  }
+  function renderRemedial() {
+    const admin = state.currentRole === 'admin', rows = remFiltered();
+    const shown = new Set(rows.map(remKey)); remSel.forEach(k => { if (!shown.has(k)) remSel.delete(k); }); // pilihan tersembunyi tidak ikut diproses
+    document.getElementById('remAll').checked = !!rows.length && rows.every(x => remSel.has(remKey(x)));
+    document.getElementById('remSelInfo').textContent = remSel.size ? remSel.size + ' dipilih' : '';
+    if (!rows.length) return remMsg('Tidak ada siswa di bawah KKM.', 'text-success');
+    document.getElementById('remBody').innerHTML = rows.map((x, i) => `<tr class="border-t border-brand-border/50">${admin ? `<td class="p-2.5"><input type="checkbox" ${remSel.has(remKey(x)) ? 'checked' : ''} onchange="remedialToggle(${i},this.checked)" aria-label="Pilih"></td>` : ''}<td class="p-2.5"><div class="font-semibold">${esc(x.nama)}</div><div class="text-[10px] text-brand-muted">${esc(x.kode)}</div></td><td class="p-2.5">${esc(x.kelas)}</td><td class="p-2.5">${esc(x.mapel)}<div class="text-[10px] text-brand-muted">${esc(x.tanggal)}</div></td><td class="p-2.5 font-bold text-danger tabular-nums">${esc(x.nilai)}</td><td class="p-2.5 tabular-nums">${esc(x.kkm)}</td><td class="p-2.5"><span class="px-2 py-1 rounded bg-warning-container text-warning-onContainer">${esc(x.status)}</span></td></tr>`).join('');
+  }
+  function remedialToggle(i, on) { const k = remKey(remFiltered()[i]); if (on) remSel.add(k); else remSel.delete(k); renderRemedial(); }
+  function remedialSelectAll(on) { remSel.clear(); if (on) remFiltered().forEach(x => remSel.add(remKey(x))); renderRemedial(); }
+  async function remedialAction(op) {
+    const isOpen = x => x.status === 'Sedang remedial' || x.status === 'Remedial dibuka';
+    const rows = remFiltered().filter(x => remSel.has(remKey(x)) && (op === 'open' ? !isOpen(x) : isOpen(x)));
+    if (!rows.length) return notifyToast(op === 'open' ? 'Pilih siswa yang belum dibuka remedialnya.' : 'Pilih siswa yang remedialnya sedang dibuka.', 'warning');
+    const msg = op === 'open' ? 'Buka kembali paket soal untuk ' + rows.length + ' data terpilih? Nilai lama diarsipkan dan diganti nilai remedial.' : 'Batalkan remedial ' + rows.length + ' data dan kembalikan nilai lama? Jawaban remedial yang belum dikirim akan hilang.';
+    if (!confirm(msg)) return;
+    try {
+      const r = await window.phelasApi('remedialAction', { op: op, items: rows.map(x => ({ kode: x.kode, idJadwal: x.idJadwal })) });
+      notifyToast(r.done + ' data ' + (op === 'open' ? 'dibuka untuk remedial.' : 'dibatalkan.'), 'success');
+      await loadRemedial();
+    } catch (e) { notifyToast(e.message, 'danger'); }
+  }
+  function exportRemedialExcel() {
+    if (!window.XLSX) return notifyToast('Library Excel belum tersedia.', 'error');
+    const rows = remFiltered();
+    if (!rows.length) return notifyToast('Tidak ada data remedial untuk diekspor.', 'warning');
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, rekapSheet('DAFTAR SISWA REMEDIAL (DI BAWAH KKM)', rekapSub(), ['No', 'Nama Siswa', 'Kode', 'Kelas', 'Mata Pelajaran', 'Nilai', 'KKM', 'Status'],
+      rows.map((x, i) => [i + 1, x.nama, x.kode, x.kelas, x.mapel, x.nilai, x.kkm, x.status]), [6, 30, 14, 9, 28, 9, 8, 26]), 'Remedial');
+    rekapXlsxSave(wb, 'Remedial');
+  }
+  </script>
 </body>
 </html>
